@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -26,13 +26,13 @@ const editorGroups = [
     ["identity", "Name & identity"], ["avatar", "Profile photo"], ["banner", "Banner"], ["bio", "About me"], ["status", "Status"],
   ] },
   { label: "MAKE IT YOURS", items: [
-    ["layout", "Page layout"], ["accent", "Colors"], ["background", "Background"],
+    ["layout", "Page layout"], ["accent", "Colors"], ["background", "Background"], ["card-design", "Profile card"], ["fonts", "Custom fonts"], ["click-entry", "Click-to-enter"],
   ] },
   { label: "YOUR CONTENT", items: [
-    ["links", "Social links"], ["projects", "Projects"], ["gallery", "Photo gallery"],
+    ["links", "Social links"], ["projects", "Projects"], ["gallery", "Photo gallery"], ["widgets", "Custom widgets"],
   ] },
   { label: "MORE SETTINGS", items: [
-    ["skills", "Skills & interests"], ["privacy", "Privacy"], ["community", "Community widget"], ["usernames", "Extra usernames"],
+    ["skills", "Skills & interests"], ["privacy", "Privacy"], ["badges", "Badge showcase"], ["community", "Community widget"], ["usernames", "Extra usernames"],
     ["music", "Profile music"], ["sounds", "Sounds"], ["cursor", "Cursor"], ["effects", "Effects"], ["animation", "Entrance animation"],
     ["preview", "Preview"], ["backup", "Backups"],
   ] },
@@ -41,7 +41,7 @@ type EditorCategory = (typeof editorGroups)[number]["items"][number][0];
 const editorCategoryLabels: Record<EditorCategory, string> = {
   identity: "Identity", avatar: "Avatar", banner: "Banner", bio: "About me",
   status: "Status", skills: "Skills", privacy: "Privacy", layout: "Layout",
-  accent: "Colors", background: "Background", links: "Social links",
+  accent: "Colors", background: "Background", "click-entry": "Click-to-enter", "card-design": "Profile card", links: "Social links", badges: "Badge showcase", fonts: "Custom fonts", widgets: "Custom widgets",
   projects: "Projects", gallery: "Gallery", community: "Community", usernames: "Username slots", music: "Music",
   sounds: "Sound design", cursor: "Cursor", effects: "Visual effects",
   animation: "Animation", preview: "Preview", backup: "Backup & tools",
@@ -245,6 +245,28 @@ function Editor() {
   const [usernameSlotLimit, setUsernameSlotLimit] = useState(3);
   const [newSlotUsername, setNewSlotUsername] = useState("");
   const [slotBusy, setSlotBusy] = useState(false);
+  const [newSkill, setNewSkill] = useState("");
+  const [newInterest, setNewInterest] = useState("");
+  const [newWidgetTitle, setNewWidgetTitle] = useState("");
+  const [newWidgetValue, setNewWidgetValue] = useState("");
+  const [newWidgetType, setNewWidgetType] = useState<"text" | "roblox" | "game" | "playing" | "account">("text");
+  const [fontNameDraft, setFontNameDraft] = useState("");
+  const [badgeDirectory, setBadgeDirectory] = useState<Array<{ id: string; name: string; description: string; color: string; visible: number }>>([]);
+  const autosaveAttempt = useRef("");
+  const latestDraft = useRef<Member | null>(null);
+
+  useEffect(() => {
+    latestDraft.current = draft;
+  }, [draft]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/badges?directory=1", { cache: "no-store" })
+      .then(async response => response.ok ? await response.json() as { badges?: typeof badgeDirectory } : { badges: [] })
+      .then(data => { if (active) setBadgeDirectory(data.badges ?? []); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -412,17 +434,23 @@ function Editor() {
     });
 
   async function uploadImage(
-    category: "avatar" | "banner" | "background" | "project" | "music",
+    category: "avatar" | "banner" | "background" | "project" | "music" | "font" | "entry",
     file?: File,
     projectIndex?: number,
   ) {
     if (!file) return;
-    const maxBytes = category === "music" ? 15 * 1024 * 1024 : category === "avatar" ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (category === "font" && (draft?.customization?.customFonts?.length ?? 0) >= 8) {
+      setError("You can upload up to 8 custom fonts.");
+      return;
+    }
+    const maxBytes = category === "music" ? 15 * 1024 * 1024 : category === "avatar" || category === "font" || category === "entry" ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
     const allowedMime = category === "music"
       ? ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/wav", "audio/x-wav", "audio/ogg", "audio/aac", "audio/flac", "audio/webm"]
-      : ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
+      : category === "font"
+        ? ["font/ttf", "application/x-font-ttf", "font/otf", "application/vnd.ms-opentype", "application/x-font-otf", "font/opentype", "font/woff2", "application/font-woff2", "application/x-font-woff2"]
+        : ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
     if (!allowedMime.includes(file.type.toLowerCase())) {
-      setError(category === "music" ? "Use MP3, M4A, AAC, WAV, OGG, FLAC, or WebM audio." : "Use a PNG, JPG, WebP, GIF, or AVIF image.");
+      setError(category === "music" ? "Use MP3, M4A, AAC, WAV, OGG, FLAC, or WebM audio." : category === "font" ? "Use a TTF, OTF, or WOFF2 font." : "Use a PNG, JPG, WebP, GIF, or AVIF image.");
       return;
     }
     if (file.size < 1 || file.size > maxBytes) {
@@ -459,6 +487,13 @@ function Editor() {
           src: result.url,
           volume: draft?.music?.volume ?? 0.25,
         });
+      } else if (category === "font") {
+        const extension = file.name.toLowerCase().split(".").pop();
+        const font = { id: crypto.randomUUID(), name: fontNameDraft.trim() || file.name.replace(/\.(ttf|otf|woff2)$/i, ""), url: result.url, format: extension === "woff2" ? "woff2" as const : extension === "otf" ? "opentype" as const : "truetype" as const };
+        updateCustomization({ customFonts: [...(draft?.customization?.customFonts ?? []), font].slice(0, 8) });
+        setFontNameDraft("");
+      } else if (category === "entry") {
+        updateCustomization({ clickEnterBackground: result.url });
       } else if (category === "project" && projectIndex !== undefined) {
         set(
           "projects",
@@ -469,7 +504,7 @@ function Editor() {
           ),
         );
       }
-      setNotice("File uploaded. Save your profile to publish the change.");
+      setNotice("File uploaded. Changes will autosave.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "File upload failed.");
     } finally {
@@ -479,6 +514,7 @@ function Editor() {
 
   async function save() {
     if (!draft) return;
+    const submittedDraft = draft;
     const validationError = validateProfileDraft(draft);
     if (validationError) {
       setError(validationError);
@@ -506,7 +542,9 @@ function Editor() {
       let cloudHistorySaved = false;
       try { const historyResponse = await fetch('/api/member/profile-history', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(nextVersion) }); cloudHistorySaved = historyResponse.ok; } catch { /* Browser history remains available if cloud history is unavailable. */ }
       try { localStorage.setItem("eth-profile-history-v1:" + body.member.username, JSON.stringify(nextVersions)); } catch { /* local history is optional */ }
-      setMember(body.member); setDraft(body.member);
+      setMember(body.member);
+      autosaveAttempt.current = "";
+      if (JSON.stringify(latestDraft.current) === JSON.stringify(submittedDraft)) setDraft(body.member);
       setNotice(cloudHistorySaved ? "Profile changes saved. Version history synced to your account and this browser." : "Profile saved. A browser-local snapshot was added; cloud history could not sync.");
     } catch (cause) {
       setError(
@@ -518,6 +556,17 @@ function Editor() {
       setSaving(false);
     }
   }
+
+  useEffect(() => {
+    if (!dirty || saving || loading || !draft) return;
+    const snapshot = JSON.stringify(draft);
+    if (autosaveAttempt.current === snapshot) return;
+    const timer = window.setTimeout(() => {
+      autosaveAttempt.current = snapshot;
+      document.getElementById("eth-publish-button")?.click();
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [dirty, saving, loading, draft]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -585,9 +634,9 @@ function Editor() {
           <p className="mt-1 text-[11px] text-text-3">Profile studio <span className="mx-1.5">/</span> {editorCategoryLabels[activeCategory]}</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={cn("text-xs", dirty ? "text-[#e3b98a]" : "text-text-3")} aria-live="polite">{dirty ? "Unsaved changes" : "All changes saved"}</span>
+          <span className={cn("text-xs", dirty ? "text-[#e3b98a]" : "text-text-3")} aria-live="polite">{saving ? "Saving…" : dirty ? "Changes will autosave" : "All changes saved"}</span>
           <button type="button" disabled={!dirty || saving} onClick={() => setDraft(member)} className="h-8 rounded-md border border-border px-3 text-xs text-text-2 hover:text-foreground disabled:opacity-40">Discard</button>
-          <button id="eth-publish-button" type="button" disabled={!dirty || saving} onClick={() => void save()} className="h-8 rounded-md bg-foreground px-3 text-xs font-medium text-background disabled:opacity-40">{saving ? "Saving…" : "Publish changes"}</button>
+          <button id="eth-publish-button" type="button" disabled={!dirty || saving} onClick={() => void save()} className="h-8 rounded-md bg-foreground px-3 text-xs font-medium text-background disabled:opacity-40">{saving ? "Saving…" : "Save now"}</button>
         </div>
       </div>
       {error && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-sm text-rose-200">{error}</p>}
@@ -723,6 +772,7 @@ function Editor() {
                 <div className="flex flex-wrap gap-2">{["Building something", "Available", "Busy", "Away", "Creating", "Do not disturb"].map((value) => <ToolButton key={value} label={value} onClick={() => set("status", value)} />)}</div>
                 <TextField label="Location" value={draft.location ?? ""} onChange={(value) => set("location", value.slice(0, 60) || undefined)} />
                 <TextField label="Profile category" value={draft.category} onChange={(value) => set("category", value.slice(0, 40))} />
+                <label className="block text-xs text-text-2">Profile timezone<select value={draft.customization?.timezone ?? ""} onChange={event => updateCustomization({ timezone: event.target.value })} className="mt-1 h-9 w-full rounded-lg border border-border bg-background/60 px-3 text-xs text-foreground"><option value="">Off</option>{["UTC","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Toronto","Europe/London","Europe/Paris","Europe/Berlin","Asia/Tokyo","Asia/Singapore","Asia/Kolkata","Australia/Sydney","Pacific/Auckland"].map(zone => <option key={zone} value={zone}>{zone.replaceAll("_"," ")}</option>)}</select></label>
                 <div className="flex flex-wrap gap-2">
                   <ToolButton label="Clear status" onClick={() => set("status", undefined)} />
                   <ToolButton label="Clear location" onClick={() => set("location", undefined)} />
@@ -739,28 +789,28 @@ function Editor() {
                 </div>
               </EditorPanel>}
 
-              {activeCategory === "skills" && <EditorPanel title="Skills & interests" description="Manage the tags that describe what you do. Separate items with commas.">
-                <TextField label="Skills" value={draft.skills.join(", ")} onChange={(value) => set("skills", value.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40))} />
-                <div className="flex flex-wrap gap-2">
-                  <ToolButton label="Sort A–Z" onClick={() => set("skills", [...draft.skills].sort((a,b) => a.localeCompare(b)))} />
-                  <ToolButton label="Sort Z–A" onClick={() => set("skills", [...draft.skills].sort((a,b) => b.localeCompare(a)))} />
-                  <ToolButton label="Remove duplicates" onClick={() => set("skills", [...new Map(draft.skills.map((skill) => [skill.toLowerCase(), skill] as const)).values()])} />
-                  <ToolButton label="Trim all tags" onClick={() => set("skills", draft.skills.map((skill) => skill.trim()).filter(Boolean))} />
-                  <ToolButton label="Title Case" onClick={() => set("skills", draft.skills.map((skill) => skill.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase())))} />
-                  <ToolButton label="lowercase" onClick={() => set("skills", draft.skills.map((skill) => skill.toLowerCase()))} />
-                  <ToolButton label="UPPERCASE" onClick={() => set("skills", draft.skills.map((skill) => skill.toUpperCase()))} />
-                  <ToolButton label="Remove short tags" onClick={() => set("skills", draft.skills.filter((skill) => skill.trim().length >= 3))} />
-                  <ToolButton label="Limit to 30 chars" onClick={() => set("skills", draft.skills.map((skill) => skill.slice(0, 30)))} />
-                  <ToolButton label="Remove empty tags" onClick={() => set("skills", draft.skills.filter((skill) => skill.trim()))} />
-                  <ToolButton label="Reverse order" onClick={() => set("skills", [...draft.skills].reverse())} />
-                  <ToolButton label="Copy as list" onClick={() => void copyValue(draft.skills.map((skill) => "• " + skill).join("\n"))} /><ToolButton label="Copy as JSON" onClick={() => void copyValue(JSON.stringify(draft.skills,null,2))} /><ToolButton label="Sort by length" onClick={() => set("skills",[...draft.skills].sort((a,b)=>a.length-b.length||a.localeCompare(b)))} />
-                  <ToolButton label="Copy hashtags" onClick={() => void copyValue(draft.skills.map((skill) => "#" + skill.replace(/\s+/g, "")).join(" "))} />
-                  <ToolButton label="Clear all skills" onClick={() => set("skills", [])} />
+              {activeCategory === "skills" && <EditorPanel title="Skills & interests" description="Add individual tags. Duplicate entries are ignored automatically.">
+                <div className="space-y-2">
+                  <label className="block text-xs text-text-2">Add a skill<div className="mt-1 flex gap-2"><input value={newSkill} onChange={event=>setNewSkill(event.target.value)} maxLength={60} placeholder="e.g. TypeScript" className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-xs"/><button type="button" onClick={()=>{const value=newSkill.trim();if(value&&!draft.skills.some(item=>item.toLowerCase()===value.toLowerCase())&&draft.skills.length<40)set("skills",[...draft.skills,value]);setNewSkill("");}} className="rounded-md border border-border px-3 text-xs">Add</button></div></label>
+                  <div className="flex flex-wrap gap-1.5">{draft.skills.map((skill,index)=><button key={skill.toLowerCase()} type="button" onClick={()=>set("skills",draft.skills.filter((_,i)=>i!==index))} className="rounded-full border border-border px-2.5 py-1 text-[10px] text-text-2 hover:border-rose-400/40">{skill} ×</button>)}</div>
+                  <label className="block pt-3 text-xs text-text-2">Add an interest<div className="mt-1 flex gap-2"><input value={newInterest} onChange={event=>setNewInterest(event.target.value)} maxLength={60} placeholder="e.g. Basketball" className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-xs"/><button type="button" onClick={()=>{const value=newInterest.trim();const list=draft.customization?.interests??[];if(value&&!list.some(item=>item.toLowerCase()===value.toLowerCase())&&list.length<40)updateCustomization({interests:[...list,value]});setNewInterest("");}} className="rounded-md border border-border px-3 text-xs">Add</button></div></label>
+                  <div className="flex flex-wrap gap-1.5">{(draft.customization?.interests??[]).map((interest,index)=><button key={interest.toLowerCase()} type="button" onClick={()=>updateCustomization({interests:(draft.customization?.interests??[]).filter((_,i)=>i!==index)})} className="rounded-full border border-border px-2.5 py-1 text-[10px] text-text-2 hover:border-rose-400/40">{interest} ×</button>)}</div>
                 </div>
-                <div className="rounded-lg border border-border p-3"><div className="mb-2 flex items-center justify-between"><span className="text-[10px] font-medium uppercase tracking-wider text-text-3">Your skill tags</span><span className="font-mono text-[10px] text-text-3">{draft.skills.length}/40</span></div><div className="flex flex-wrap gap-1.5">{draft.skills.map((skill, index) => <button key={skill + index} type="button" onClick={() => set("skills", draft.skills.filter((_, itemIndex) => itemIndex !== index))} title="Remove skill" className="rounded-full border border-border px-2.5 py-1 text-[10px] text-text-2 hover:border-rose-400/40 hover:text-rose-200">{skill} ×</button>)}</div></div>
+                <div className="flex flex-wrap gap-2"><ToolButton label="Sort skills A–Z" onClick={()=>set("skills",[...draft.skills].sort((a,b)=>a.localeCompare(b)))} /><ToolButton label="Clear skills" onClick={()=>set("skills",[])} /><ToolButton label="Clear interests" onClick={()=>updateCustomization({interests:[]})} /></div>
               </EditorPanel>}
-
               {activeCategory === "privacy" && <EditorPanel title="Privacy & visibility" description="Control whether people can discover your profile by its public address.">
+                <ToggleRow
+                  label="Show badge names"
+                  checked={draft.customization?.showBadgeNames === true}
+                  onChange={(checked) => updateCustomization({ showBadgeNames: checked })}
+                />
+                <p className="text-[11px] text-text-3">
+                  Off shows badge icons only. Hover or focus an icon to see its name.
+                </p>
+                <ToggleRow label="Hide username on public profile" checked={draft.customization?.showUsername === false} onChange={checked=>updateCustomization({showUsername:!checked})} />
+                <ToggleRow label="Hide joined date" checked={draft.customization?.hideJoinedDate===true} onChange={checked=>updateCustomization({hideJoinedDate:checked})} />
+                <ToggleRow label="Hide location" checked={draft.customization?.hideLocation===true} onChange={checked=>updateCustomization({hideLocation:checked})} />
+                <p className="text-[10px] text-text-3">Your username remains available in your account and profile URL. These controls only change public display.</p>
                 <ChoiceGroup label="Profile visibility" value={draft.visibility} options={[["public","Public"],["unlisted","Unlisted"],["hidden","Hidden"]]} onChange={(value) => set("visibility", value as Visibility)} />
                 <div className="rounded-lg border border-border bg-background/30 p-3"><p className="text-xs font-medium text-foreground">{draft.visibility === "public" ? "Public profile" : draft.visibility === "unlisted" ? "Unlisted profile" : draft.visibility === "hidden" ? "Hidden profile" : draft.visibility === "disabled" ? "Disabled profile" : "Draft profile"}</p><p className="mt-1 text-[11px] leading-relaxed text-text-3">{draft.visibility === "public" ? "Your profile can be discovered and opened by visitors." : draft.visibility === "unlisted" ? "People with your direct link can reach your profile, but it is not listed publicly." : "Your profile is not presented as a normal public profile."}</p></div>
                 <div className="flex flex-wrap gap-2">
@@ -782,6 +832,38 @@ function Editor() {
                 <div className="rounded-lg border border-border p-3"><p className="text-xs font-medium text-foreground">Privacy checklist</p><ul className="mt-2 space-y-1.5 text-[11px] text-text-3"><li>{draft.visibility==="public"?"Public and discoverable":draft.visibility==="unlisted"?"Direct link only":"Profile hidden"}</li><li>{draft.location&&draft.customization?.showMeta!==false?"Location is visible":"Location is hidden or empty"}</li><li>{draft.status&&draft.customization?.showStatus!==false?"Status is visible":"Status is hidden or empty"}</li><li>{draft.customization?.showDiscordWidget!==false&&draft.customization?.discordWidgetEnabled?"Discord widget enabled":"Discord widget disabled"}</li></ul></div>
               </EditorPanel>}
 
+              {activeCategory === "badges" && <EditorPanel title="Badge showcase" description="Review every available badge, see what it represents, and choose the order shown on your profile.">
+                <div className="space-y-2">{badgeDirectory.map(badge=>{const earned=draft.badges.includes(badge.id);const ordered=[...(draft.customization?.badgeOrder??[]).filter(id=>draft.badges.includes(id)),...draft.badges.filter(id=>!(draft.customization?.badgeOrder??[]).includes(id))];const orderIndex=ordered.indexOf(badge.id);const requirement:Record<string,string>={owner:"ETH platform owner",og:"One of the first ETH members",dev:"Recognized ETH developer",creator:"Recognized creator",designer:"Recognized designer",early:"Joined during the first supporter wave",verified:"Identity confirmed by ETH staff"};return <div key={badge.id} draggable={earned} onDragStart={event=>event.dataTransfer.setData("text/plain",badge.id)} onDragOver={event=>{if(earned)event.preventDefault();}} onDrop={event=>{event.preventDefault();const moving=event.dataTransfer.getData("text/plain");if(!moving||moving===badge.id)return;const current=[...ordered];const from=current.indexOf(moving);const to=current.indexOf(badge.id);if(from>=0&&to>=0){const next=moveItem(current,from,to-from);updateCustomization({badgeOrder:next});}}} className="rounded-lg border border-border p-3"><div className="flex items-start gap-3"><span className="mt-0.5 size-3 shrink-0 rounded-full" style={{background:badge.color}}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-xs font-medium text-foreground">{badge.name}</span><span className="text-[9px] text-text-3">{earned?"UNLOCKED":"LOCKED"}</span></div><p className="mt-1 text-[11px] text-text-3">{badge.description}</p><p className="mt-1 text-[10px] text-text-3">How to obtain: {requirement[badge.id]??"Awarded manually by ETH staff."}</p></div></div>{earned&&<div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={()=>updateCustomization({featuredBadge:badge.id})} className="rounded border border-border px-2 py-1 text-[10px]">{draft.customization?.featuredBadge===badge.id?"Featured":"Feature badge"}</button><button type="button" disabled={orderIndex===0} onClick={()=>updateCustomization({badgeOrder:moveItem(ordered,orderIndex,-1)})} className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-30">Move up</button><button type="button" disabled={orderIndex===ordered.length-1} onClick={()=>updateCustomization({badgeOrder:moveItem(ordered,orderIndex,1)})} className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-30">Move down</button></div>}</div>})}</div>
+                <p className="text-[10px] text-text-3">Only earned badges appear on your public profile. Locked badges are visible here as a directory, not as profile awards.</p>
+              </EditorPanel>}
+
+              {activeCategory === "fonts" && <EditorPanel title="Custom fonts" description="Upload a font and choose where it appears. TTF, OTF and WOFF2 are supported up to 5 MB.">
+                <div className="flex gap-2"><input value={fontNameDraft} onChange={event=>setFontNameDraft(event.target.value)} placeholder="Font name (optional)" maxLength={40} className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-xs"/><label className="cursor-pointer rounded-md border border-border px-3 py-2 text-xs"><input type="file" accept=".ttf,.otf,.woff2,font/ttf,font/otf,font/woff2" className="sr-only" disabled={!!uploading} onChange={event=>{void uploadImage("font",event.target.files?.[0]);event.currentTarget.value="";}}/>{uploading==="font"?"Uploading…":"Upload font"}</label></div>
+                {(draft.customization?.customFonts??[]).map(font=><div key={font.id} className="flex items-center justify-between gap-2 rounded-lg border border-border p-3"><span className="text-xs">{font.name}</span><button type="button" onClick={()=>updateCustomization({customFonts:(draft.customization?.customFonts??[]).filter(item=>item.id!==font.id),nameFont:draft.customization?.nameFont===font.id?"default":draft.customization?.nameFont,bioFont:draft.customization?.bioFont===font.id?"default":draft.customization?.bioFont,linksFont:draft.customization?.linksFont===font.id?"default":draft.customization?.linksFont})} className="text-[10px] text-rose-200">Remove</button></div>)}
+                {(["nameFont","bioFont","linksFont"] as const).map((field,index)=><label key={field} className="block text-xs text-text-2">{["Name font","Bio font","Links font"][index]}<select value={draft.customization?.[field]??"default"} onChange={event=>updateCustomization({[field]:event.target.value})} className="mt-1 h-9 w-full rounded-lg border border-border bg-background/60 px-3 text-xs text-foreground"><option value="default">ETH default</option>{(draft.customization?.customFonts??[]).map(font=><option key={font.id} value={font.id}>{font.name}</option>)}</select></label>)}
+              </EditorPanel>}
+
+              {activeCategory === "widgets" && <EditorPanel title="Custom widgets" description="Add compact profile cards for Roblox stats, games, current activity, account details or custom text. Values are member-managed.">
+                <ChoiceGroup label="Widget grid" value={String(draft.customization?.customWidgetColumns??2)} options={[["1","One column"],["2","Two columns"],["3","Three columns"]]} onChange={value=>updateCustomization({customWidgetColumns:Number(value) as 1|2|3})}/>
+                <TextField label="Widget title" value={newWidgetTitle} onChange={setNewWidgetTitle}/>
+                <label className="block text-xs text-text-2">Widget type<select value={newWidgetType} onChange={event=>setNewWidgetType(event.target.value as typeof newWidgetType)} className="mt-1 h-9 w-full rounded-lg border border-border bg-background/60 px-3 text-xs text-foreground">{[["text","Custom text"],["roblox","Roblox stats"],["game","Game stats"],["playing","Currently playing"],["account","Account info"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+                <label className="block text-xs text-text-2">Displayed value<textarea value={newWidgetValue} onChange={event=>setNewWidgetValue(event.target.value)} rows={3} maxLength={500} placeholder="Add the value or status to display…" className="mt-1 w-full rounded-lg border border-border bg-background/60 p-3 text-xs"/></label>
+                <button type="button" disabled={!newWidgetTitle.trim()||!newWidgetValue.trim()||(draft.customization?.customWidgets??[]).length>=12} onClick={()=>{const current=draft.customization?.customWidgets??[];updateCustomization({customWidgets:[...current,{id:crypto.randomUUID(),type:newWidgetType,title:newWidgetTitle.trim(),value:newWidgetValue.trim(),visible:true}]});setNewWidgetTitle("");setNewWidgetValue("");}} className="rounded-md border border-border px-3 py-2 text-xs disabled:opacity-40">Add widget</button>
+                {(draft.customization?.customWidgets??[]).map((widget,index)=><div key={widget.id} className="space-y-2 rounded-lg border border-border p-3"><div className="flex items-center justify-between"><span className="text-[10px] text-text-3">WIDGET {index+1}</span><div className="flex items-center gap-2"><ToggleRow label="Visible" checked={widget.visible} onChange={visible=>updateCustomization({customWidgets:(draft.customization?.customWidgets??[]).map(item=>item.id===widget.id?{...item,visible}:item)})}/><button type="button" disabled={index===0} onClick={()=>updateCustomization({customWidgets:moveItem(draft.customization?.customWidgets??[],index,-1)})} className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-30">↑</button><button type="button" disabled={index===(draft.customization?.customWidgets??[]).length-1} onClick={()=>updateCustomization({customWidgets:moveItem(draft.customization?.customWidgets??[],index,1)})} className="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-30">↓</button><button type="button" onClick={()=>updateCustomization({customWidgets:(draft.customization?.customWidgets??[]).filter(item=>item.id!==widget.id)})} className="text-[10px] text-rose-200">Remove</button></div></div><TextField label="Widget title" value={widget.title} onChange={title=>updateCustomization({customWidgets:(draft.customization?.customWidgets??[]).map(item=>item.id===widget.id?{...item,title}:item)})}/><label className="block text-xs text-text-2">Widget type<select value={widget.type} onChange={event=>updateCustomization({customWidgets:(draft.customization?.customWidgets??[]).map(item=>item.id===widget.id?{...item,type:event.target.value as typeof widget.type}:item)})} className="mt-1 h-9 w-full rounded-lg border border-border bg-background/60 px-3 text-xs text-foreground"><option value="text">Custom text</option><option value="roblox">Roblox stats</option><option value="game">Game stats</option><option value="playing">Currently playing</option><option value="account">Account info</option></select></label><label className="block text-xs text-text-2">Widget content<textarea value={widget.value} onChange={event=>updateCustomization({customWidgets:(draft.customization?.customWidgets??[]).map(item=>item.id===widget.id?{...item,value:event.target.value}:item)})} maxLength={500} rows={2} className="mt-1 w-full rounded-lg border border-border bg-background/60 p-3 text-xs"/></label></div>)}
+              </EditorPanel>}
+
+              {activeCategory === "click-entry" && <EditorPanel title="Click-to-enter page" description="Show a custom entrance screen before visitors see your profile.">
+                <ToggleRow label="Enable click-to-enter" checked={draft.customization?.clickEnterEnabled===true} onChange={checked=>updateCustomization({clickEnterEnabled:checked})}/>
+                <label className="flex items-center justify-between text-xs text-text-2">Background color<input type="color" value={draft.customization?.clickEnterColor??"#050505"} onChange={event=>updateCustomization({clickEnterColor:event.target.value})}/></label>
+                <TextField label="Background image URL" value={draft.customization?.clickEnterBackground??""} onChange={value=>updateCustomization({clickEnterBackground:value})}/>
+                <label className="block rounded-lg border border-dashed border-border p-3 text-xs text-text-2">Upload entrance background<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" disabled={!!uploading} onChange={event=>{void uploadImage("entry",event.target.files?.[0]);event.currentTarget.value="";}} className="mt-2 block w-full text-[11px]"/></label>
+              </EditorPanel>}
+
+              {activeCategory === "card-design" && <EditorPanel title="Profile card design" description="Choose a presentation style. Your profile colors, textures and content remain intact.">
+                <ChoiceGroup label="Card style" value={draft.customization?.cardDesign??"default"} options={[["default","Default"],["id","ID card"],["polaroid","Polaroid"],["ticket","Concert ticket"],["receipt","Receipt"],["trading","Trading card"]]} onChange={value=>updateCustomization({cardDesign:value as ProfileCustomization["cardDesign"]})}/>
+                <div className="grid grid-cols-3 gap-2">{[["default","Clean"],["id","Identity"],["polaroid","Photo"],["ticket","Ticket"],["receipt","Receipt"],["trading","Collectible"]].map(([value,label])=><button key={value} type="button" onClick={()=>updateCustomization({cardDesign:value as ProfileCustomization["cardDesign"]})} className={cn("rounded-lg border p-3 text-center text-[10px]",draft.customization?.cardDesign===value?"border-foreground bg-white/[.08]":"border-border")}>{label}</button>)}</div>
+              </EditorPanel>}
+
               {activeCategory === "layout" && <EditorPanel title="Profile layout" description="Choose the structure that best fits how you want to present yourself.">
                 <div className="grid gap-2">{layouts.map((layout) => <button key={layout.id} type="button" aria-pressed={draft.layout === layout.id} onClick={() => set("layout", layout.id)} className={cn("rounded-lg border p-4 text-left transition-colors", draft.layout === layout.id ? "border-[#758DEB]/50 bg-[#758DEB]/[0.08]" : "border-border hover:bg-white/[0.03]")}><span className="flex items-center justify-between text-sm font-medium text-foreground">{layout.label}{draft.layout === layout.id && <span className="text-[10px] text-[#94A6F4]">SELECTED</span>}</span><span className="mt-1 block text-xs text-text-3">{layout.hint}</span></button>)}</div>
                 <ChoiceGroup label="Identity alignment" value={draft.customization?.layoutAlignment??"center"} options={[["center","Centered"],["left","Left aligned"]]} onChange={(value)=>updateCustomization({layoutAlignment:value as ProfileCustomization["layoutAlignment"]})} />
@@ -795,7 +877,7 @@ function Editor() {
                   <ToggleRow label="Projects" checked={draft.customization?.showProjects!==false} onChange={(checked)=>updateCustomization({showProjects:checked})} />
                   <ToggleRow label="Skills" checked={draft.customization?.showSkills!==false} onChange={(checked)=>updateCustomization({showSkills:checked})} />
                   <ToggleRow label="Status" checked={draft.customization?.showStatus!==false} onChange={(checked)=>updateCustomization({showStatus:checked})} />
-                  <ToggleRow label="Joined and location details" checked={draft.customization?.showMeta!==false} onChange={(checked)=>updateCustomization({showMeta:checked})} />
+                  <ToggleRow label="Profile metadata" checked={draft.customization?.showMeta!==false} onChange={(checked)=>updateCustomization({showMeta:checked})} />
                   <ToggleRow label="Likes and views" checked={draft.customization?.showReactions!==false} onChange={(checked)=>updateCustomization({showReactions:checked})} />
                   <ToggleRow label="Discord server widget" checked={draft.customization?.showDiscordWidget!==false} onChange={(checked)=>updateCustomization({showDiscordWidget:checked})} />
                 </div>
@@ -1040,7 +1122,7 @@ function Editor() {
 
         <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-eth-bg-2">
           <div className="flex items-center justify-between border-b border-border px-4 py-3"><div><p className="text-xs font-medium text-foreground">Live preview</p><p className="mt-0.5 text-[10px] text-text-3">Updates as you edit · {device}</p></div><Link to="/$username" params={{username:draft.username}} target="_blank" className="inline-flex items-center gap-1 text-xs text-text-2 hover:text-foreground">Open page <ArrowUpRight className="size-3"/></Link></div>
-          <div className="flex justify-center bg-background p-3"><div style={{width:device==="mobile"?Math.min(previewWidth,430):previewWidth,maxWidth:"100%"}} className="relative isolate h-[680px] overflow-y-auto overflow-x-hidden rounded-lg border border-border transition-[width] duration-300" inert><ProfileBackdrop m={draft} contained/><ProfileView key={previewReplayKey} m={draft}/></div></div>
+          <div className="flex justify-center bg-background p-3"><div style={{width:device==="mobile"?Math.min(previewWidth,430):previewWidth,maxWidth:"100%"}} className="relative isolate h-[680px] min-h-0 touch-pan-y overscroll-contain overflow-y-auto overflow-x-hidden rounded-lg border border-border transition-[width] duration-300" onClickCapture={event=>{event.preventDefault();event.stopPropagation();}}><ProfileBackdrop m={draft} contained/><ProfileView key={previewReplayKey} m={draft}/></div></div>
         </section>
       </div>
     </div>

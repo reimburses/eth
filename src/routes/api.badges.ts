@@ -142,15 +142,19 @@ export const Route = createFileRoute("/api/badges")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const actor = await verifyOwner(request);
-        if (!actor || !isPrimaryOwnerEmail(actor))
-          return json(
-            { error: "Only a primary owner can manage this section." },
-            403,
-          );
+        const directory = new URL(request.url).searchParams.get("directory") === "1";
+        if (!directory) {
+          const actor = await verifyOwner(request);
+          if (!actor || !isPrimaryOwnerEmail(actor))
+            return json(
+              { error: "Only a primary owner can manage this section." },
+              403,
+            );
+        }
 
         try {
-          return json({ badges: await listBadges() });
+          const badges = await listBadges();
+          return json({ badges: directory ? badges.filter(badge => badge.visible === 1) : badges });
         } catch {
           return json({ error: "Could not load badge definitions." }, 500);
         }

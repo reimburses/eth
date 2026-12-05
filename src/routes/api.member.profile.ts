@@ -77,6 +77,15 @@ function socialUrl(platform: string, value: unknown): string | null {
   return urls[platform] ?? null
 }
 
+function isValidTimezone(value: string) {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value }).format();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const reserved = new Set([
   'owner', 'admin', 'api', 'login', 'invite', 'discover', 'members',
   'account', 'settings', 'terms', 'privacy', 'assets', 'support', '404', 'img',
@@ -267,6 +276,7 @@ export const Route = createFileRoute('/api/member/profile')({
             linkStyle: ["icons", "list"].includes(String(rawCustomization.linkStyle)) ? String(rawCustomization.linkStyle) : "icons",
             projectColumns: [1, 2, 3].includes(Number(rawCustomization.projectColumns)) ? Number(rawCustomization.projectColumns) : 2,
             sectionSpacing: ["compact", "normal", "relaxed"].includes(String(rawCustomization.sectionSpacing)) ? String(rawCustomization.sectionSpacing) : "normal",
+            showBadgeNames: rawCustomization.showBadgeNames === true,
             showBio: rawCustomization.showBio !== false,
             showLinks: rawCustomization.showLinks !== false,
             showProjects: rawCustomization.showProjects !== false,
@@ -277,13 +287,45 @@ export const Route = createFileRoute('/api/member/profile')({
             showDiscordWidget: rawCustomization.showDiscordWidget !== false,
             showGallery: rawCustomization.showGallery !== false,
             showGuestbook: rawCustomization.showGuestbook !== false,
+            showHighlights: rawCustomization.showHighlights !== false,
+            showActivity: rawCustomization.showActivity !== false,
+            showOnline: rawCustomization.showOnline !== false,
+            showProfileViews: rawCustomization.showProfileViews !== false,
+            showFollowers: rawCustomization.showFollowers !== false,
+            themePreset: ['default', 'midnight', 'mono', 'glass', 'terminal', 'soft'].includes(String(rawCustomization.themePreset)) ? String(rawCustomization.themePreset) : 'default',
+            statusExpiresAt: rawCustomization.statusExpiresAt === null ? null : Number.isFinite(Number(rawCustomization.statusExpiresAt)) ? Number(rawCustomization.statusExpiresAt) : null,
             galleryImages: Array.isArray(rawCustomization.galleryImages) ? [...new Set(rawCustomization.galleryImages.slice(0,12).map(safeAsset).filter((value): value is string => Boolean(value)))] : [],
             discordWidgetTheme: ["dark", "light"].includes(String(rawCustomization.discordWidgetTheme)) ? String(rawCustomization.discordWidgetTheme) : "dark",
             discordWidgetHeight: Number.isFinite(Number(rawCustomization.discordWidgetHeight)) ? Math.round(Math.max(200, Math.min(500, Number(rawCustomization.discordWidgetHeight)))) : 350,
+            interests: Array.isArray(rawCustomization.interests) ? [...new Map(rawCustomization.interests.slice(0, 40).map(value => String(value).trim()).filter(value => value && value.length <= 60).map(value => [value.toLowerCase(), value])).values()] : [],
+            timezone: typeof rawCustomization.timezone === 'string' && rawCustomization.timezone.length <= 64 && isValidTimezone(rawCustomization.timezone) ? rawCustomization.timezone : '',
+            hideJoinedDate: rawCustomization.hideJoinedDate === true,
+            hideLocation: rawCustomization.hideLocation === true,
+            showUsername: rawCustomization.showUsername !== false,
+            badgeOrder: Array.isArray(rawCustomization.badgeOrder) ? [...new Set(rawCustomization.badgeOrder.slice(0, 40).map(value => String(value).slice(0, 80)))] : [],
+            featuredBadge: typeof rawCustomization.featuredBadge === 'string' ? rawCustomization.featuredBadge.slice(0, 80) : '',
+            cardDesign: ['default', 'id', 'polaroid', 'ticket', 'receipt', 'trading'].includes(String(rawCustomization.cardDesign)) ? String(rawCustomization.cardDesign) : 'default',
+            customFonts: Array.isArray(rawCustomization.customFonts) ? rawCustomization.customFonts.slice(0, 8).map((value) => {
+              const font = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+              const fontUrl = safeAsset(font.url);
+              return { id: String(font.id ?? '').slice(0, 80), name: String(font.name ?? 'Custom font').trim().slice(0, 40), url: fontUrl && /^\/api\/media\/[0-9a-f-]{36}$/i.test(fontUrl) ? fontUrl : '', format: ['woff2', 'opentype', 'truetype'].includes(String(font.format)) ? String(font.format) : 'truetype' };
+            }).filter(font => font.id && font.name && font.url) : [],
+            nameFont: typeof rawCustomization.nameFont === 'string' ? rawCustomization.nameFont.slice(0, 80) : 'default',
+            bioFont: typeof rawCustomization.bioFont === 'string' ? rawCustomization.bioFont.slice(0, 80) : 'default',
+            linksFont: typeof rawCustomization.linksFont === 'string' ? rawCustomization.linksFont.slice(0, 80) : 'default',
+            customWidgetColumns: [1, 2, 3].includes(Number(rawCustomization.customWidgetColumns)) ? Number(rawCustomization.customWidgetColumns) : 2,
+            customWidgets: Array.isArray(rawCustomization.customWidgets) ? rawCustomization.customWidgets.slice(0, 12).map((value) => {
+              const widget = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+              const type = ['text', 'roblox', 'game', 'playing', 'account'].includes(String(widget.type)) ? String(widget.type) : 'text';
+              return { id: String(widget.id ?? crypto.randomUUID()).slice(0, 80), type, title: String(widget.title ?? '').trim().slice(0, 50), value: String(widget.value ?? '').trim().slice(0, 500), visible: widget.visible !== false };
+            }).filter(widget => widget.title && widget.value) : [],
+            clickEnterEnabled: rawCustomization.clickEnterEnabled === true,
+            clickEnterBackground: safeAsset(rawCustomization.clickEnterBackground) ?? '',
+            clickEnterColor: /^#[0-9a-f]{6}$/i.test(String(rawCustomization.clickEnterColor ?? '')) ? String(rawCustomization.clickEnterColor) : '#050505',
           }
 
           const skills = Array.isArray(profile.skills)
-            ? [...new Set(profile.skills.slice(0, 40).map((value) => String(value).trim()).filter((value) => value && value.length <= 60))]
+            ? [...new Map(profile.skills.slice(0, 40).map((value) => String(value).trim()).filter((value) => value && value.length <= 60).map(value => [value.toLowerCase(), value])).values()]
             : []
           const links = Array.isArray(profile.links) ? profile.links.slice(0, 30) : []
           const avatarUrl = safeAsset(profile.avatarUrl)

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/media/$assetId")({
 
         const asset = await database
           .prepare(
-            "SELECT key AS object_key, content_type, category FROM media_assets WHERE id = ? AND category IN ('avatar', 'banner', 'background', 'badge', 'project', 'music', 'social', 'social_message', 'gallery') LIMIT 1",
+            "SELECT key AS object_key, content_type, category FROM media_assets WHERE id = ? AND category IN ('avatar', 'banner', 'background', 'badge', 'project', 'music', 'social', 'social_message', 'gallery', 'font', 'entry') LIMIT 1",
           )
           .bind(params.assetId)
           .first<{
@@ -73,7 +73,11 @@ export const Route = createFileRoute("/api/media/$assetId")({
           /^audio\/(mpeg|mp4|x-m4a|wav|x-wav|ogg|aac|flac|webm)$/i.test(
             asset.content_type,
           );
-        if (!asset || (!validImage && !validAudio)) {
+        const validFont =
+          !!asset &&
+          asset.category === "font" &&
+          /^(font\/(ttf|otf|opentype|woff2)|application\/(x-font-ttf|vnd\.ms-opentype|x-font-otf|font-woff2|x-font-woff2))$/i.test(asset.content_type);
+        if (!asset || (!validImage && !validAudio && !validFont)) {
           return new Response("Not found", { status: 404 });
         }
 

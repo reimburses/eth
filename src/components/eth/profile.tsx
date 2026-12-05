@@ -178,11 +178,11 @@ function Identity({ m, align = 'center' }: { m: Member; align?: 'center' | 'left
         <Avatar name={m.displayName} accent={m.accent} url={m.avatarUrl || m.discord?.avatarUrl} size="xl" ring shape={m.customization?.avatarShape} fit={m.customization?.avatarFit} zoom={m.customization?.avatarZoom} border={m.customization?.avatarBorder} glow={m.customization?.avatarGlow} />
         {collectibles.find(item => item.slot === 'frame') && <span aria-label={collectibles.find(item => item.slot === 'frame')?.name} className="pointer-events-none absolute -inset-1 rounded-full border-2 border-amber-200/70 shadow-[0_0_22px_rgba(251,191,36,.28)]" />}
       </div>
-      <h1 className="mt-5 text-2xl font-semibold tracking-tight text-foreground">{m.displayName}</h1>
+      <h1 className="mt-5 text-2xl font-semibold tracking-tight text-foreground" style={{ fontFamily: 'var(--profile-name-font, inherit)' }}>{m.displayName}</h1>
       {collectibles.find(item => item.slot === 'nameplate') && <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-200/20 bg-gradient-to-r from-violet-300/15 to-fuchsia-300/10 px-3 py-1 text-[10px] text-violet-100/80"><span>{collectibles.find(item => item.slot === 'nameplate')?.icon}</span>{collectibles.find(item => item.slot === 'nameplate')?.name}</span>}
       {collectibles.find(item => item.slot === 'decoration') && <span className="mt-2 text-sm" aria-label="Profile decoration">{collectibles.find(item => item.slot === 'decoration')?.icon}</span>}
-      <p className="mt-0.5 font-mono text-xs text-text-3">@{m.username}</p>
-      {m.usernameSlots && m.usernameSlots.length > 0 && <p className={cn("mt-1.5 max-w-full text-xs leading-relaxed text-text-3", center && "text-center")} aria-label="Additional usernames"><span className="mr-1">also</span>{m.usernameSlots.map((slot, index) => <span key={slot.id}>{index > 0 && <span className="text-text-3">, </span>}<Link to="/$username" params={{ username: slot.username }} className="font-mono text-text-2 transition-colors hover:text-foreground hover:underline underline-offset-4">@{slot.username}</Link></span>)}</p>}
+      {m.customization?.showUsername !== false && <p className="mt-0.5 font-mono text-xs text-text-3">@{m.username}</p>}
+      {m.customization?.showUsername !== false && m.usernameSlots && m.usernameSlots.length > 0 && <p className={cn("mt-1.5 max-w-full text-xs leading-relaxed text-text-3", center && "text-center")} aria-label="Additional usernames"><span className="mr-1">also</span>{m.usernameSlots.map((slot, index) => <span key={slot.id}>{index > 0 && <span className="text-text-3">, </span>}<Link to="/$username" params={{ username: slot.username }} className="font-mono text-text-2 transition-colors hover:text-foreground hover:underline underline-offset-4">@{slot.username}</Link></span>)}</p>}
       {m.discord && <div className={cn('mt-2 flex flex-wrap items-center gap-2 text-[11px] text-text-3', center && 'justify-center')}>
         <a href={`https://discord.com/users/${m.discord.id}`} target="_blank" rel="noopener noreferrer" className="font-mono transition hover:text-foreground">Discord · @{m.discord.username}</a>
         {m.customization?.showOnline !== false && <span className="rounded-full border border-border px-2 py-0.5">{m.discord.presenceStatus === 'unknown' ? 'Presence unavailable' : m.discord.presenceStatus === 'dnd' ? 'Do Not Disturb' : m.discord.presenceStatus}</span>}
@@ -192,7 +192,7 @@ function Identity({ m, align = 'center' }: { m: Member; align?: 'center' | 'left
       </div>}
       {m.customization?.showActivity !== false && m.discord?.activities?.[0] && <p className="mt-2 max-w-full truncate text-[11px] text-text-2">{m.discord.activities[0].name}{m.discord.activities[0].details ? ` · ${m.discord.activities[0].details}` : ''}</p>}
       {m.title && <p className="mt-3 text-sm text-text-2">{m.title}</p>}
-      <BadgeRow ids={m.badges} definitions={m.badgeDetails} className={cn('mt-4', center && 'justify-center')} />
+      <BadgeRow ids={orderedBadges(m)} definitions={m.badgeDetails} showNames={m.customization?.showBadgeNames === true} className={cn('mt-4', center && 'justify-center')} />
       {m.status && m.customization?.showStatus !== false && (
         <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-white/[0.03] px-3 py-1 text-xs text-text-2">
           <span className="size-1.5 rounded-full" style={{ background: m.accent }} aria-hidden="true" />
@@ -412,28 +412,70 @@ function CommentsPanel({ m }: { m: Member }) {
 }
 
 function Meta({ m }: { m: Member }) {
-  if (m.customization?.showMeta === false) return null
+  const [clock, setClock] = useState<number | null>(null)
+  const timezone = m.customization?.timezone ?? ''
+  useEffect(() => {
+    const updateClock = () => setClock(Date.now())
+    const initial = window.setTimeout(updateClock, 0)
+    const timer = window.setInterval(updateClock, 30_000)
+    return () => {
+      window.clearTimeout(initial)
+      window.clearInterval(timer)
+    }
+  }, [])
+  const city = timezone.split('/').at(-1)?.replaceAll('_', ' ') ?? timezone
+  const region = timezone.split('/')[0] ?? ''
+  const country = ({ "America/New_York":"United States", "America/Chicago":"United States", "America/Denver":"United States", "America/Los_Angeles":"United States", "America/Toronto":"Canada", "Europe/London":"United Kingdom", "Europe/Paris":"France", "Europe/Berlin":"Germany", "Asia/Tokyo":"Japan", "Asia/Singapore":"Singapore", "Asia/Kolkata":"India", "Australia/Sydney":"Australia", "Pacific/Auckland":"New Zealand", "UTC":"UTC" } as Record<string,string>)[timezone] ?? region
+  let offset = 'UTC'
+  let time = ''
+  try {
+    if (timezone) {
+      if (clock !== null) {
+        offset = new Intl.DateTimeFormat('en', { timeZone: timezone, timeZoneName: 'shortOffset' }).formatToParts(new Date(clock)).find(part => part.type === 'timeZoneName')?.value ?? 'UTC'
+        time = new Intl.DateTimeFormat('en', { timeZone: timezone, hour: 'numeric', minute: '2-digit' }).format(new Date(clock))
+      }
+    }
+  } catch { /* Invalid legacy timezone falls back to UTC. */ }
+  const showLocation = m.customization?.showMeta !== false && m.customization?.hideLocation !== true && Boolean(m.location)
+  const showJoined = m.customization?.showMeta !== false && m.customization?.hideJoinedDate !== true
+  const showTimezone = m.customization?.showMeta !== false && Boolean(timezone)
+  if (!showLocation && !showJoined && !showTimezone) return null
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-3">
-      {m.location && (
-        <span className="inline-flex items-center gap-1.5">
-          <MapPin className="size-3.5" aria-hidden="true" /> {m.location}
-        </span>
-      )}
-      <span>Joined {new Date(m.joined).toLocaleDateString('en', { timeZone: 'UTC', month: 'long', year: 'numeric' })}</span>
+      {showLocation && <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden="true" /> {m.location}</span>}
+      {showJoined && <span>Joined {new Date(m.joined).toLocaleDateString('en', { timeZone: 'UTC', month: 'long', year: 'numeric' })}</span>}
+      {showTimezone && <span className="inline-flex items-center gap-1.5" title={`${timezone} · ${offset}`}><span aria-hidden="true">◷</span>{city}, {country}{time ? ` · ${time} (${offset.replace('GMT','UTC')})` : ''}</span>}
     </div>
   )
 }
 
+function orderedBadges(m: Member) {
+  const order = m.customization?.badgeOrder ?? []
+  const featured = m.customization?.featuredBadge
+  return [...m.badges].sort((a, b) => {
+    if (a === featured) return -1
+    if (b === featured) return 1
+    const ai = order.indexOf(a)
+    const bi = order.indexOf(b)
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi)
+  })
+}
+
 function Skills({ m }: { m: Member }) {
-  if (m.customization?.showSkills === false || !m.skills.length) return null
+  const interests = m.customization?.interests ?? []
+  if (m.customization?.showSkills === false || (!m.skills.length && !interests.length)) return null
   return (
-    <ul className="flex flex-wrap gap-1.5">
-      {m.skills.map((s) => (
-        <li key={s} className="rounded-md border border-border px-2 py-1 text-[11px] text-text-2">{s}</li>
-      ))}
-    </ul>
+    <div className="space-y-4">
+      {m.skills.length > 0 && <section><h2 className="mb-2 text-[10px] font-medium uppercase tracking-[.16em] text-text-3">Skills</h2><ul className="flex flex-wrap gap-1.5">{m.skills.map((skill) => <li key={skill} className="rounded-md border border-border px-2 py-1 text-[11px] text-text-2">{skill}</li>)}</ul></section>}
+      {interests.length > 0 && <section><h2 className="mb-2 text-[10px] font-medium uppercase tracking-[.16em] text-text-3">Interests</h2><ul className="flex flex-wrap gap-1.5">{interests.map((interest) => <li key={interest} className="rounded-md border border-border/70 bg-white/[.025] px-2 py-1 text-[11px] text-text-2">{interest}</li>)}</ul></section>}
+    </div>
   )
+}
+
+function CustomWidgets({ m }: { m: Member }) {
+  const widgets = (m.customization?.customWidgets ?? []).filter(widget => widget.visible)
+  if (!widgets.length) return null
+  return <section className="mt-8 grid gap-2" style={{ gridTemplateColumns: `repeat(${m.customization?.customWidgetColumns ?? 2}, minmax(0, 1fr))` }}>{widgets.map(widget => <article key={widget.id} className="rounded-xl border border-border bg-white/[.025] p-3"><p className="text-[10px] font-medium uppercase tracking-[.14em] text-text-3">{widget.title}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm text-text-2">{widget.value}</p></article>)}</section>
 }
 
 export function ProjectCard({ p, compact }: { p: Project; compact?: boolean }) {
@@ -537,7 +579,8 @@ export function ProfileView({ m }: { m: Member }) {
 
   return (
     <div
-      className={cn('profile-customized relative min-h-full', 'profile-cursor-' + customization.cursor, 'profile-effect-' + customization.effect, 'profile-entrance-' + customization.entrance, customization.cursorTrail && 'profile-has-trail')}
+      className={cn('profile-customized relative min-h-full', 'profile-cursor-' + customization.cursor, 'profile-effect-' + customization.effect, 'profile-entrance-' + customization.entrance, customization.cursorTrail && 'profile-has-trail', `profile-card-${customization.cardDesign ?? 'default'}`)}
+      data-card-design={customization.cardDesign ?? 'default'}
       data-cursor-trail-style={customization.cursorTrailStyle ?? 'dots'}
       data-section-spacing={customization.sectionSpacing ?? 'normal'}
       data-profile-theme={typeof customization.themePreset === 'string' ? customization.themePreset : 'default'}
@@ -549,6 +592,9 @@ export function ProfileView({ m }: { m: Member }) {
         '--profile-effect-color': customization.effectColor ?? '#FFFFFF',
         '--profile-entrance-duration': `${customization.entranceDuration ?? 650}ms`,
         '--profile-entrance-delay': `${customization.entranceDelay ?? 0}ms`,
+        '--profile-name-font': customization.nameFont && customization.nameFont !== 'default' ? `"eth-custom-${(customization.customFonts ?? []).findIndex(font => font.id === customization.nameFont)}", sans-serif` : 'inherit',
+        '--profile-bio-font': customization.bioFont && customization.bioFont !== 'default' ? `"eth-custom-${(customization.customFonts ?? []).findIndex(font => font.id === customization.bioFont)}", sans-serif` : 'inherit',
+        '--profile-links-font': customization.linksFont && customization.linksFont !== 'default' ? `"eth-custom-${(customization.customFonts ?? []).findIndex(font => font.id === customization.linksFont)}", sans-serif` : 'inherit',
       } as CSSProperties}
       onClick={(event) => {
         if ((event.target as HTMLElement).closest('a, button, [role="button"]')) playSound('click')
@@ -563,8 +609,10 @@ export function ProfileView({ m }: { m: Member }) {
       }}
       onPointerLeave={() => setPointer((current) => ({ ...current, visible: false }))}
     >
+      {(customization.customFonts ?? []).map((font, index) => <style key={font.id}>{`@font-face{font-family:"eth-custom-${index}";src:url("${font.url}") format("${font.format ?? 'truetype'}");font-display:swap}`}</style>)}
       {layout}
       <CommentsPanel m={m} />
+      {customization.clickEnterEnabled && <ClickEnterOverlay m={m} />}
       {(customization.cursorTrail || customization.cursor === 'glow') && pointer.visible && (
         <div className="profile-cursor-trail" aria-hidden="true" style={{ left: pointer.x, top: pointer.y }}>
           <span /><span /><i />
@@ -574,21 +622,30 @@ export function ProfileView({ m }: { m: Member }) {
   )
 }
 
+function ClickEnterOverlay({ m }: { m: Member }) {
+  const [entered, setEntered] = useState(false)
+  if (entered) return null
+  const customization = m.customization
+  return <button type="button" onClick={() => setEntered(true)} className="absolute inset-0 z-[100] flex flex-col items-center justify-center gap-3 px-6 text-center text-white" style={{ backgroundColor: customization?.clickEnterColor ?? '#050505', backgroundImage: customization?.clickEnterBackground ? `linear-gradient(#0008,#0008),url("${customization.clickEnterBackground}")` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}><span className="text-[10px] uppercase tracking-[.3em] text-white/50">{m.displayName}</span><span className="text-2xl font-semibold tracking-tight">click to enter</span><span className="text-xs text-white/45">enter profile</span></button>
+}
+
 function DefaultLayout({ m }: { m: Member }) {
   return (
     <div className="eth-rise mx-auto w-full max-w-md px-4 pt-6 pb-16">
       <div className="glass rounded-2xl p-6 sm:p-7" style={{ boxShadow: `0 30px 80px -40px ${m.accent}40` }}>
         <Identity m={m} align={m.customization?.layoutAlignment ?? 'center'} />
-        {m.customization?.showBio !== false && <p className="mx-auto mt-5 max-w-sm text-center text-sm leading-relaxed text-text-2">{m.bio}</p>}
+        {m.customization?.showBio !== false && <p className="mx-auto mt-5 max-w-sm text-center text-sm leading-relaxed text-text-2" style={{ fontFamily: 'var(--profile-bio-font, inherit)' }}>{m.bio}</p>}
         <div className="mt-6">
           <Links m={m} variant={m.customization?.linkStyle ?? 'icons'} />
           <DiscordServerWidget m={m} />
         </div>
+        <div className="mt-6"><Skills m={m} /></div>
         <div className="my-6 h-px bg-border" />
         <Reactions m={m} />
       </div>
       <ProfileHighlights m={m} />
       <ProfileGallery m={m} />
+      <CustomWidgets m={m} />
       <GiftShowcase username={m.username} />
       {m.customization?.showProjects !== false && m.projects.length > 0 && (
         <div className="mt-8">
@@ -628,6 +685,7 @@ function PortfolioLayout({ m }: { m: Member }) {
       </aside>
       <ProfileHighlights m={m} />
       <ProfileGallery m={m} />
+      <CustomWidgets m={m} />
       <GiftShowcase username={m.username} />
       {m.customization?.showProjects !== false && m.projects.length > 0 && <div>
         <Section title="Selected work">
@@ -647,17 +705,19 @@ function MinimalLayout({ m }: { m: Member }) {
         <Avatar name={m.displayName} accent={m.accent} url={m.avatarUrl || m.discord?.avatarUrl} size="lg" shape={m.customization?.avatarShape} fit={m.customization?.avatarFit} zoom={m.customization?.avatarZoom} border={m.customization?.avatarBorder} glow={m.customization?.avatarGlow} />
         <div>
           <h1 className="text-lg font-semibold tracking-tight">{m.displayName}</h1>
-          <p className="font-mono text-xs text-text-3">@{m.username}</p>
+          {m.customization?.showUsername !== false && <p className="font-mono text-xs text-text-3">@{m.username}</p>}
         </div>
       </div>
-      {m.customization?.showBio !== false && <p className="mt-5 text-sm leading-relaxed text-text-2">{m.bio}</p>}
-      <BadgeRow ids={m.badges} definitions={m.badgeDetails} className="mt-4" />
+      {m.customization?.showBio !== false && <p className="mt-5 text-sm leading-relaxed text-text-2" style={{ fontFamily: 'var(--profile-bio-font, inherit)' }}>{m.bio}</p>}
+      <BadgeRow ids={orderedBadges(m)} definitions={m.badgeDetails} showNames={m.customization?.showBadgeNames === true} className="mt-4" />
       <div className="mt-6">
         <Links m={m} variant={m.customization?.linkStyle ?? 'list'} />
         <DiscordServerWidget m={m} />
       </div>
+      <div className="mt-6"><Skills m={m} /><Meta m={m} /></div>
       <ProfileHighlights m={m} />
       <ProfileGallery m={m} />
+      <CustomWidgets m={m} />
       <GiftShowcase username={m.username} />
       {m.customization?.showProjects !== false && m.projects.length > 0 && (
         <div className="mt-8">

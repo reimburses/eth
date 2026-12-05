@@ -161,6 +161,18 @@ const allowedVideoTypes = new Map([
   ["video/webm", { extension: "webm", signature: (b: Uint8Array) => b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3 }],
 ]);
 
+const allowedFontTypes = new Map([
+  ["font/ttf", { extension: "ttf", signature: (b: Uint8Array) => b.length >= 4 && b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0 }],
+  ["application/x-font-ttf", { extension: "ttf", signature: (b: Uint8Array) => b.length >= 4 && b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0 }],
+  ["font/otf", { extension: "otf", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "OTTO" }],
+  ["application/vnd.ms-opentype", { extension: "otf", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "OTTO" }],
+  ["application/x-font-otf", { extension: "otf", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "OTTO" }],
+  ["font/opentype", { extension: "otf", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "OTTO" }],
+  ["font/woff2", { extension: "woff2", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "wOF2" }],
+  ["application/font-woff2", { extension: "woff2", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "wOF2" }],
+  ["application/x-font-woff2", { extension: "woff2", signature: (b: Uint8Array) => b.length >= 4 && String.fromCharCode(...b.slice(0, 4)) === "wOF2" }],
+]);
+
 const uuid = () => crypto.randomUUID();
 
 export const Route = createFileRoute("/api/member/media")({
@@ -188,6 +200,8 @@ export const Route = createFileRoute("/api/member/media")({
               "social",
               "social_message",
               "gallery",
+              "font",
+              "entry",
             ].includes(category)
           ) {
             return json({ error: "Unsupported image category." }, 400);
@@ -262,7 +276,7 @@ export const Route = createFileRoute("/api/member/media")({
           const isMusic = category === "music";
           const maxBytes = isMusic
             ? 15 * 1024 * 1024
-            : category === "avatar"
+            : category === "font" || category === "avatar" || category === "entry"
               ? 5 * 1024 * 1024
               : 10 * 1024 * 1024;
           if (file.size < 1 || file.size > maxBytes) {
@@ -276,15 +290,20 @@ export const Route = createFileRoute("/api/member/media")({
           const mime = file.type.toLowerCase();
           const isMessageAudio = category === 'social_message' && mime.startsWith('audio/')
           const isMessageVideo = (category === 'social_message' || category === 'social_post') && mime.startsWith('video/')
-          const format = isMusic || isMessageAudio
-            ? allowedAudioTypes.get(mime)
-            : isMessageVideo ? allowedVideoTypes.get(mime) : allowedTypes.get(mime);
+          const isFont = category === "font";
+          const format = isFont
+            ? allowedFontTypes.get(mime)
+            : isMusic || isMessageAudio
+              ? allowedAudioTypes.get(mime)
+              : isMessageVideo ? allowedVideoTypes.get(mime) : allowedTypes.get(mime);
           if (!format)
             return json(
               {
-                error: isMusic || isMessageAudio
-                  ? "Use MP3, M4A, AAC, WAV, OGG, FLAC, or WebM audio."
-                  : isMessageVideo ? "Use an MP4 or WebM video." : "Use a PNG, JPG, WebP, GIF, or AVIF image.",
+                error: isFont
+                  ? "Use a valid TTF, OTF, or WOFF2 font file."
+                  : isMusic || isMessageAudio
+                    ? "Use MP3, M4A, AAC, WAV, OGG, FLAC, or WebM audio."
+                    : isMessageVideo ? "Use an MP4 or WebM video." : "Use a PNG, JPG, WebP, GIF, or AVIF image.",
               },
               400,
             );

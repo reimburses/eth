@@ -946,3 +946,81 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
   border-radius: 1.5rem;
   box-shadow: 0 20px 60px rgba(0, 0, 0, .22);
 }
+
+
+/* Member-selected profile card treatments. */
+.profile-customized.profile-card-id .glass {
+  border: 1px solid rgba(148, 166, 244, .38);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(20, 24, 38, .96), rgba(8, 9, 13, .96));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .42), inset 0 1px rgba(255,255,255,.07);
+}
+.profile-customized.profile-card-polaroid .glass {
+  border: 8px solid #e9e6df;
+  border-bottom-width: 22px;
+  border-radius: 3px;
+  background: #e9e6df;
+  color: #171717;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .4);
+}
+.profile-customized.profile-card-polaroid .glass :is(h1,h2,p,span,a) {
+  color: inherit;
+}
+.profile-customized.profile-card-ticket .glass {
+  border: 1px dashed rgba(255,255,255,.38);
+  border-radius: .65rem;
+  background: linear-gradient(110deg, rgba(28,28,32,.96), rgba(12,12,15,.96));
+}
+.profile-customized.profile-card-receipt .glass {
+  border: 1px dashed rgba(255,255,255,.3);
+  border-radius: 3px;
+  background: #111;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  box-shadow: 0 18px 60px rgba(0,0,0,.35);
+}
+.profile-customized.profile-card-trading .glass {
+  border: 1px solid rgba(196, 181, 253, .42);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, rgba(36, 28, 52, .94), rgba(10, 10, 15, .98));
+  box-shadow: 0 0 0 3px rgba(196,181,253,.05), 0 24px 70px rgba(0,0,0,.45);
+}
+
+
+.profile-customized.profile-card-id > .eth-rise,
+.profile-customized.profile-card-polaroid > .eth-rise,
+.profile-customized.profile-card-ticket > .eth-rise,
+.profile-customized.profile-card-receipt > .eth-rise,
+.profile-customized.profile-card-trading > .eth-rise {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+}
+.profile-customized.profile-card-id > .eth-rise {
+  border: 1px solid rgba(148,166,244,.38);
+  border-radius: 1rem;
+  background: linear-gradient(135deg,rgba(20,24,38,.86),rgba(8,9,13,.86));
+}
+.profile-customized.profile-card-polaroid > .eth-rise {
+  border: 10px solid #e9e6df;
+  border-bottom-width: 28px;
+  border-radius: 3px;
+  background: #e9e6df;
+  color: #171717;
+}
+.profile-customized.profile-card-polaroid > .eth-rise :is(h1,h2,p,span,a) { color: inherit; }
+.profile-customized.profile-card-ticket > .eth-rise {
+  border: 1px dashed rgba(255,255,255,.38);
+  border-radius: .65rem;
+  background: rgba(20,20,24,.86);
+}
+.profile-customized.profile-card-receipt > .eth-rise {
+  border: 1px dashed rgba(255,255,255,.3);
+  border-radius: 3px;
+  background: #111;
+  font-family: ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.profile-customized.profile-card-trading > .eth-rise {
+  border: 1px solid rgba(196,181,253,.42);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg,rgba(36,28,52,.86),rgba(10,10,15,.9));
+}

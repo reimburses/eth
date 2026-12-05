@@ -76,6 +76,7 @@ export type ProfileCustomization = {
   linkStyle?: "icons" | "list";
   projectColumns?: 1 | 2 | 3;
   sectionSpacing?: "compact" | "normal" | "relaxed";
+  showBadgeNames?: boolean;
   showBio?: boolean;
   showLinks?: boolean;
   showProjects?: boolean;
@@ -98,6 +99,23 @@ export type ProfileCustomization = {
   discordWidgetHeight?: number;
   fakeStats?: { views?: number; likes?: number; dislikes?: number; followers?: number };
   fakeComments?: string[];
+  interests?: string[];
+  timezone?: string;
+  hideJoinedDate?: boolean;
+  hideLocation?: boolean;
+  showUsername?: boolean;
+  badgeOrder?: string[];
+  featuredBadge?: string;
+  cardDesign?: "default" | "id" | "polaroid" | "ticket" | "receipt" | "trading";
+  customFonts?: { id: string; name: string; url: string; format?: "woff2" | "opentype" | "truetype" }[];
+  nameFont?: string;
+  bioFont?: string;
+  linksFont?: string;
+  customWidgets?: { id: string; type: "text" | "roblox" | "game" | "playing" | "account"; title: string; value: string; visible: boolean }[];
+  customWidgetColumns?: 1 | 2 | 3;
+  clickEnterEnabled?: boolean;
+  clickEnterBackground?: string;
+  clickEnterColor?: string;
 };
 
 export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
@@ -108,6 +126,24 @@ export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
   cursorTrail: false,
   effect: "none",
   entrance: "fade",
+  showBadgeNames: false,
+  interests: [],
+  timezone: "",
+  hideJoinedDate: false,
+  hideLocation: false,
+  showUsername: true,
+  badgeOrder: [],
+  featuredBadge: "",
+  cardDesign: "default",
+  customFonts: [],
+  nameFont: "default",
+  bioFont: "default",
+  linksFont: "default",
+  customWidgets: [],
+  customWidgetColumns: 2,
+  clickEnterEnabled: false,
+  clickEnterBackground: "",
+  clickEnterColor: "#050505",
   cursorSize: 1,
   cursorColor: "#FFFFFF",
   cursorTrailStyle: "dots",

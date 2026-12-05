@@ -47,12 +47,14 @@ export function BadgeRow({
   max,
   className,
   compact,
+  showNames = false,
 }: {
   ids: string[];
   definitions?: BadgeDef[];
   max?: number;
   className?: string;
   compact?: boolean;
+  showNames?: boolean;
 }) {
   const available = new Map(
     (definitions ?? []).map((badge) => [badge.id, badge]),
@@ -102,14 +104,14 @@ export function BadgeRow({
                 ) : (
                   <BadgeMark variant={badge.variant} color={badge.color} />
                 )}
-                <span>{badge.name}</span>
+                {showNames && <span>{badge.name}</span>}
               </span>
             </TooltipTrigger>
-            <TooltipContent className="border border-black/10 bg-white text-black shadow-xl">
+            <TooltipContent side="top" className="border border-black/10 bg-white text-black shadow-xl">
               <span className="block font-semibold text-black">
                 {badge.name}
               </span>
-              {badge.tooltip && (
+              {showNames && badge.tooltip && (
                 <span className="mt-0.5 block text-black/70">
                   {badge.tooltip}
                 </span>

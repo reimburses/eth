@@ -10,46 +10,74 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppealsRouteImport } from './routes/appeals'
+import { Route as ArcadeRouteImport } from './routes/arcade'
+import { Route as CollectiblesRouteImport } from './routes/collectibles'
+import { Route as CommunitiesRouteImport } from './routes/communities'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as HighlightsRouteImport } from './routes/highlights'
 import { Route as LocalSetupRouteImport } from './routes/local-setup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RecentRouteImport } from './routes/recent'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SocialRouteImport } from './routes/social'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolkitRouteImport } from './routes/toolkit'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as UsernameIndexRouteImport } from './routes/$username/index'
 import { Route as UsernameProjectsRouteImport } from './routes/$username/projects'
 import { Route as ApiAdminRouteImport } from './routes/api.admin'
 import { Route as ApiAdminsRouteImport } from './routes/api.admins'
+import { Route as ApiAnnouncementsRouteImport } from './routes/api.announcements'
+import { Route as ApiAppealsRouteImport } from './routes/api.appeals'
+import { Route as ApiArcadeWalletRouteImport } from './routes/api.arcade-wallet'
 import { Route as ApiBadgesRouteImport } from './routes/api.badges'
+import { Route as ApiCollectiblesRouteImport } from './routes/api.collectibles'
 import { Route as ApiDiscordPresenceRouteImport } from './routes/api.discord-presence'
 import { Route as ApiInvitationsRouteImport } from './routes/api.invitations'
 import { Route as ApiMembersRouteImport } from './routes/api.members'
 import { Route as ApiMusicRouteImport } from './routes/api.music'
+import { Route as ApiOwnerReportsRouteImport } from './routes/api.owner-reports'
 import { Route as ApiOwnerSettingsRouteImport } from './routes/api.owner-settings'
+import { Route as ApiPlatformRouteImport } from './routes/api.platform'
+import { Route as ApiProfileGiftsRouteImport } from './routes/api.profile-gifts'
+import { Route as ApiSocialRouteImport } from './routes/api.social'
 import { Route as InviteTokenRouteImport } from './routes/invite/$token'
 import { Route as OwnerIndexRouteImport } from './routes/owner/index'
 import { Route as OwnerAdminsRouteImport } from './routes/owner/admins'
+import { Route as OwnerAnnouncementsRouteImport } from './routes/owner/announcements'
+import { Route as OwnerAppealsRouteImport } from './routes/owner/appeals'
+import { Route as OwnerArcadeRouteImport } from './routes/owner/arcade'
 import { Route as OwnerBadgesRouteImport } from './routes/owner/badges'
+import { Route as OwnerCommunityRouteImport } from './routes/owner/community'
 import { Route as OwnerDiscordRouteImport } from './routes/owner/discord'
 import { Route as OwnerInvitationsRouteImport } from './routes/owner/invitations'
 import { Route as OwnerMembersRouteImport } from './routes/owner/members'
 import { Route as OwnerMusicRouteImport } from './routes/owner/music'
+import { Route as ApiAuthEmailRouteImport } from './routes/api.auth.email'
 import { Route as ApiAuthLocalSetupRouteImport } from './routes/api.auth.local-setup'
 import { Route as ApiAuthLoginRouteImport } from './routes/api.auth.login'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api.auth.logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api.auth.me'
+import { Route as ApiAuthPasswordRouteImport } from './routes/api.auth.password'
 import { Route as ApiAuthRegisterRouteImport } from './routes/api.auth.register'
 import { Route as ApiCommunityFeedRouteImport } from './routes/api.community.feed'
 import { Route as ApiCommunityFollowRouteImport } from './routes/api.community.follow'
 import { Route as ApiCommunityNotificationsRouteImport } from './routes/api.community.notifications'
 import { Route as ApiMediaAssetIdRouteImport } from './routes/api.media.$assetId'
+import { Route as ApiMemberGalleryRouteImport } from './routes/api.member.gallery'
 import { Route as ApiMemberMediaRouteImport } from './routes/api.member.media'
 import { Route as ApiMemberProfileRouteImport } from './routes/api.member.profile'
+import { Route as ApiMemberProfileHistoryRouteImport } from './routes/api.member.profile-history'
 import { Route as ApiMemberUsernamesRouteImport } from './routes/api.member.usernames'
 import { Route as ApiMusicAssetIdRouteImport } from './routes/api.music.$assetId'
 import { Route as ApiProfilesUsernameRouteImport } from './routes/api.profiles.$username'
@@ -71,6 +99,26 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppealsRoute = AppealsRouteImport.update({
+  id: '/appeals',
+  path: '/appeals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArcadeRoute = ArcadeRouteImport.update({
+  id: '/arcade',
+  path: '/arcade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectiblesRoute = CollectiblesRouteImport.update({
+  id: '/collectibles',
+  path: '/collectibles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunitiesRoute = CommunitiesRouteImport.update({
+  id: '/communities',
+  path: '/communities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
@@ -84,6 +132,16 @@ const EditorRoute = EditorRouteImport.update({
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HighlightsRoute = HighlightsRouteImport.update({
+  id: '/highlights',
+  path: '/highlights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocalSetupRoute = LocalSetupRouteImport.update({
@@ -116,6 +174,31 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecentRoute = RecentRouteImport.update({
+  id: '/recent',
+  path: '/recent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SocialRoute = SocialRouteImport.update({
+  id: '/social',
+  path: '/social',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -124,6 +207,11 @@ const TermsRoute = TermsRouteImport.update({
 const ToolkitRoute = ToolkitRouteImport.update({
   id: '/toolkit',
   path: '/toolkit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsernameIndexRoute = UsernameIndexRouteImport.update({
@@ -146,9 +234,29 @@ const ApiAdminsRoute = ApiAdminsRouteImport.update({
   path: '/api/admins',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAnnouncementsRoute = ApiAnnouncementsRouteImport.update({
+  id: '/api/announcements',
+  path: '/api/announcements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppealsRoute = ApiAppealsRouteImport.update({
+  id: '/api/appeals',
+  path: '/api/appeals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiArcadeWalletRoute = ApiArcadeWalletRouteImport.update({
+  id: '/api/arcade-wallet',
+  path: '/api/arcade-wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBadgesRoute = ApiBadgesRouteImport.update({
   id: '/api/badges',
   path: '/api/badges',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCollectiblesRoute = ApiCollectiblesRouteImport.update({
+  id: '/api/collectibles',
+  path: '/api/collectibles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDiscordPresenceRoute = ApiDiscordPresenceRouteImport.update({
@@ -171,9 +279,29 @@ const ApiMusicRoute = ApiMusicRouteImport.update({
   path: '/api/music',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOwnerReportsRoute = ApiOwnerReportsRouteImport.update({
+  id: '/api/owner-reports',
+  path: '/api/owner-reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOwnerSettingsRoute = ApiOwnerSettingsRouteImport.update({
   id: '/api/owner-settings',
   path: '/api/owner-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPlatformRoute = ApiPlatformRouteImport.update({
+  id: '/api/platform',
+  path: '/api/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProfileGiftsRoute = ApiProfileGiftsRouteImport.update({
+  id: '/api/profile-gifts',
+  path: '/api/profile-gifts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSocialRoute = ApiSocialRouteImport.update({
+  id: '/api/social',
+  path: '/api/social',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
@@ -191,9 +319,29 @@ const OwnerAdminsRoute = OwnerAdminsRouteImport.update({
   path: '/admins',
   getParentRoute: () => OwnerRoute,
 } as any)
+const OwnerAnnouncementsRoute = OwnerAnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerAppealsRoute = OwnerAppealsRouteImport.update({
+  id: '/appeals',
+  path: '/appeals',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerArcadeRoute = OwnerArcadeRouteImport.update({
+  id: '/arcade',
+  path: '/arcade',
+  getParentRoute: () => OwnerRoute,
+} as any)
 const OwnerBadgesRoute = OwnerBadgesRouteImport.update({
   id: '/badges',
   path: '/badges',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerCommunityRoute = OwnerCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => OwnerRoute,
 } as any)
 const OwnerDiscordRoute = OwnerDiscordRouteImport.update({
@@ -216,6 +364,11 @@ const OwnerMusicRoute = OwnerMusicRouteImport.update({
   path: '/music',
   getParentRoute: () => OwnerRoute,
 } as any)
+const ApiAuthEmailRoute = ApiAuthEmailRouteImport.update({
+  id: '/api/auth/email',
+  path: '/api/auth/email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthLocalSetupRoute = ApiAuthLocalSetupRouteImport.update({
   id: '/api/auth/local-setup',
   path: '/api/auth/local-setup',
@@ -234,6 +387,11 @@ const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
 const ApiAuthMeRoute = ApiAuthMeRouteImport.update({
   id: '/api/auth/me',
   path: '/api/auth/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthPasswordRoute = ApiAuthPasswordRouteImport.update({
+  id: '/api/auth/password',
+  path: '/api/auth/password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthRegisterRoute = ApiAuthRegisterRouteImport.update({
@@ -262,6 +420,11 @@ const ApiMediaAssetIdRoute = ApiMediaAssetIdRouteImport.update({
   path: '/api/media/$assetId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMemberGalleryRoute = ApiMemberGalleryRouteImport.update({
+  id: '/api/member/gallery',
+  path: '/api/member/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMemberMediaRoute = ApiMemberMediaRouteImport.update({
   id: '/api/member/media',
   path: '/api/member/media',
@@ -270,6 +433,11 @@ const ApiMemberMediaRoute = ApiMemberMediaRouteImport.update({
 const ApiMemberProfileRoute = ApiMemberProfileRouteImport.update({
   id: '/api/member/profile',
   path: '/api/member/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMemberProfileHistoryRoute = ApiMemberProfileHistoryRouteImport.update({
+  id: '/api/member/profile-history',
+  path: '/api/member/profile-history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMemberUsernamesRoute = ApiMemberUsernamesRouteImport.update({
@@ -323,46 +491,74 @@ export interface FileRoutesByFullPath {
   '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
   '/api/social/stories': typeof ApiSocialStoriesRoute
   '/': typeof IndexRoute
+  '/appeals': typeof AppealsRoute
+  '/arcade': typeof ArcadeRoute
+  '/collectibles': typeof CollectiblesRoute
+  '/communities': typeof CommunitiesRoute
   '/discover': typeof DiscoverRoute
   '/editor': typeof EditorRoute
   '/feed': typeof FeedRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/highlights': typeof HighlightsRoute
   '/local-setup': typeof LocalSetupRoute
   '/login': typeof LoginRoute
   '/members': typeof MembersRoute
   '/notifications': typeof NotificationsRoute
   '/owner': typeof OwnerRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/recent': typeof RecentRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
+  '/settings': typeof SettingsRoute
+  '/social': typeof SocialRoute
   '/terms': typeof TermsRoute
   '/toolkit': typeof ToolkitRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/$username/projects': typeof UsernameProjectsRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/admins': typeof ApiAdminsRoute
+  '/api/announcements': typeof ApiAnnouncementsRoute
+  '/api/appeals': typeof ApiAppealsRoute
+  '/api/arcade-wallet': typeof ApiArcadeWalletRoute
   '/api/badges': typeof ApiBadgesRoute
+  '/api/collectibles': typeof ApiCollectiblesRoute
   '/api/discord-presence': typeof ApiDiscordPresenceRoute
   '/api/invitations': typeof ApiInvitationsRoute
   '/api/members': typeof ApiMembersRoute
   '/api/music': typeof ApiMusicRouteWithChildren
+  '/api/owner-reports': typeof ApiOwnerReportsRoute
   '/api/owner-settings': typeof ApiOwnerSettingsRoute
+  '/api/platform': typeof ApiPlatformRoute
+  '/api/profile-gifts': typeof ApiProfileGiftsRoute
+  '/api/social': typeof ApiSocialRoute
   '/invite/$token': typeof InviteTokenRoute
   '/owner/admins': typeof OwnerAdminsRoute
+  '/owner/announcements': typeof OwnerAnnouncementsRoute
+  '/owner/appeals': typeof OwnerAppealsRoute
+  '/owner/arcade': typeof OwnerArcadeRoute
   '/owner/badges': typeof OwnerBadgesRoute
+  '/owner/community': typeof OwnerCommunityRoute
   '/owner/discord': typeof OwnerDiscordRoute
   '/owner/invitations': typeof OwnerInvitationsRoute
   '/owner/members': typeof OwnerMembersRoute
   '/owner/music': typeof OwnerMusicRoute
   '/$username/': typeof UsernameIndexRoute
   '/owner/': typeof OwnerIndexRoute
+  '/api/auth/email': typeof ApiAuthEmailRoute
   '/api/auth/local-setup': typeof ApiAuthLocalSetupRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/password': typeof ApiAuthPasswordRoute
   '/api/auth/register': typeof ApiAuthRegisterRoute
   '/api/community/feed': typeof ApiCommunityFeedRoute
   '/api/community/follow': typeof ApiCommunityFollowRoute
   '/api/community/notifications': typeof ApiCommunityNotificationsRoute
   '/api/media/$assetId': typeof ApiMediaAssetIdRoute
+  '/api/member/gallery': typeof ApiMemberGalleryRoute
   '/api/member/media': typeof ApiMemberMediaRoute
   '/api/member/profile': typeof ApiMemberProfileRoute
+  '/api/member/profile-history': typeof ApiMemberProfileHistoryRoute
   '/api/member/usernames': typeof ApiMemberUsernamesRoute
   '/api/music/$assetId': typeof ApiMusicAssetIdRoute
   '/api/profiles/$username': typeof ApiProfilesUsernameRoute
@@ -381,45 +577,73 @@ export interface FileRoutesByTo {
   '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
   '/api/social/stories': typeof ApiSocialStoriesRoute
   '/': typeof IndexRoute
+  '/appeals': typeof AppealsRoute
+  '/arcade': typeof ArcadeRoute
+  '/collectibles': typeof CollectiblesRoute
+  '/communities': typeof CommunitiesRoute
   '/discover': typeof DiscoverRoute
   '/editor': typeof EditorRoute
   '/feed': typeof FeedRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/highlights': typeof HighlightsRoute
   '/local-setup': typeof LocalSetupRoute
   '/login': typeof LoginRoute
   '/members': typeof MembersRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
+  '/recent': typeof RecentRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
+  '/settings': typeof SettingsRoute
+  '/social': typeof SocialRoute
   '/terms': typeof TermsRoute
   '/toolkit': typeof ToolkitRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/$username/projects': typeof UsernameProjectsRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/admins': typeof ApiAdminsRoute
+  '/api/announcements': typeof ApiAnnouncementsRoute
+  '/api/appeals': typeof ApiAppealsRoute
+  '/api/arcade-wallet': typeof ApiArcadeWalletRoute
   '/api/badges': typeof ApiBadgesRoute
+  '/api/collectibles': typeof ApiCollectiblesRoute
   '/api/discord-presence': typeof ApiDiscordPresenceRoute
   '/api/invitations': typeof ApiInvitationsRoute
   '/api/members': typeof ApiMembersRoute
   '/api/music': typeof ApiMusicRouteWithChildren
+  '/api/owner-reports': typeof ApiOwnerReportsRoute
   '/api/owner-settings': typeof ApiOwnerSettingsRoute
+  '/api/platform': typeof ApiPlatformRoute
+  '/api/profile-gifts': typeof ApiProfileGiftsRoute
+  '/api/social': typeof ApiSocialRoute
   '/invite/$token': typeof InviteTokenRoute
   '/owner/admins': typeof OwnerAdminsRoute
+  '/owner/announcements': typeof OwnerAnnouncementsRoute
+  '/owner/appeals': typeof OwnerAppealsRoute
+  '/owner/arcade': typeof OwnerArcadeRoute
   '/owner/badges': typeof OwnerBadgesRoute
+  '/owner/community': typeof OwnerCommunityRoute
   '/owner/discord': typeof OwnerDiscordRoute
   '/owner/invitations': typeof OwnerInvitationsRoute
   '/owner/members': typeof OwnerMembersRoute
   '/owner/music': typeof OwnerMusicRoute
   '/$username': typeof UsernameIndexRoute
   '/owner': typeof OwnerIndexRoute
+  '/api/auth/email': typeof ApiAuthEmailRoute
   '/api/auth/local-setup': typeof ApiAuthLocalSetupRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/password': typeof ApiAuthPasswordRoute
   '/api/auth/register': typeof ApiAuthRegisterRoute
   '/api/community/feed': typeof ApiCommunityFeedRoute
   '/api/community/follow': typeof ApiCommunityFollowRoute
   '/api/community/notifications': typeof ApiCommunityNotificationsRoute
   '/api/media/$assetId': typeof ApiMediaAssetIdRoute
+  '/api/member/gallery': typeof ApiMemberGalleryRoute
   '/api/member/media': typeof ApiMemberMediaRoute
   '/api/member/profile': typeof ApiMemberProfileRoute
+  '/api/member/profile-history': typeof ApiMemberProfileHistoryRoute
   '/api/member/usernames': typeof ApiMemberUsernamesRoute
   '/api/music/$assetId': typeof ApiMusicAssetIdRoute
   '/api/profiles/$username': typeof ApiProfilesUsernameRoute
@@ -439,46 +663,74 @@ export interface FileRoutesById {
   '/api/social/stories': typeof ApiSocialStoriesRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/appeals': typeof AppealsRoute
+  '/arcade': typeof ArcadeRoute
+  '/collectibles': typeof CollectiblesRoute
+  '/communities': typeof CommunitiesRoute
   '/discover': typeof DiscoverRoute
   '/editor': typeof EditorRoute
   '/feed': typeof FeedRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/highlights': typeof HighlightsRoute
   '/local-setup': typeof LocalSetupRoute
   '/login': typeof LoginRoute
   '/members': typeof MembersRoute
   '/notifications': typeof NotificationsRoute
   '/owner': typeof OwnerRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/recent': typeof RecentRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
+  '/settings': typeof SettingsRoute
+  '/social': typeof SocialRoute
   '/terms': typeof TermsRoute
   '/toolkit': typeof ToolkitRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/$username/projects': typeof UsernameProjectsRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/admins': typeof ApiAdminsRoute
+  '/api/announcements': typeof ApiAnnouncementsRoute
+  '/api/appeals': typeof ApiAppealsRoute
+  '/api/arcade-wallet': typeof ApiArcadeWalletRoute
   '/api/badges': typeof ApiBadgesRoute
+  '/api/collectibles': typeof ApiCollectiblesRoute
   '/api/discord-presence': typeof ApiDiscordPresenceRoute
   '/api/invitations': typeof ApiInvitationsRoute
   '/api/members': typeof ApiMembersRoute
   '/api/music': typeof ApiMusicRouteWithChildren
+  '/api/owner-reports': typeof ApiOwnerReportsRoute
   '/api/owner-settings': typeof ApiOwnerSettingsRoute
+  '/api/platform': typeof ApiPlatformRoute
+  '/api/profile-gifts': typeof ApiProfileGiftsRoute
+  '/api/social': typeof ApiSocialRoute
   '/invite/$token': typeof InviteTokenRoute
   '/owner/admins': typeof OwnerAdminsRoute
+  '/owner/announcements': typeof OwnerAnnouncementsRoute
+  '/owner/appeals': typeof OwnerAppealsRoute
+  '/owner/arcade': typeof OwnerArcadeRoute
   '/owner/badges': typeof OwnerBadgesRoute
+  '/owner/community': typeof OwnerCommunityRoute
   '/owner/discord': typeof OwnerDiscordRoute
   '/owner/invitations': typeof OwnerInvitationsRoute
   '/owner/members': typeof OwnerMembersRoute
   '/owner/music': typeof OwnerMusicRoute
   '/$username/': typeof UsernameIndexRoute
   '/owner/': typeof OwnerIndexRoute
+  '/api/auth/email': typeof ApiAuthEmailRoute
   '/api/auth/local-setup': typeof ApiAuthLocalSetupRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/password': typeof ApiAuthPasswordRoute
   '/api/auth/register': typeof ApiAuthRegisterRoute
   '/api/community/feed': typeof ApiCommunityFeedRoute
   '/api/community/follow': typeof ApiCommunityFollowRoute
   '/api/community/notifications': typeof ApiCommunityNotificationsRoute
   '/api/media/$assetId': typeof ApiMediaAssetIdRoute
+  '/api/member/gallery': typeof ApiMemberGalleryRoute
   '/api/member/media': typeof ApiMemberMediaRoute
   '/api/member/profile': typeof ApiMemberProfileRoute
+  '/api/member/profile-history': typeof ApiMemberProfileHistoryRoute
   '/api/member/usernames': typeof ApiMemberUsernamesRoute
   '/api/music/$assetId': typeof ApiMusicAssetIdRoute
   '/api/profiles/$username': typeof ApiProfilesUsernameRoute
@@ -499,46 +751,74 @@ export interface FileRouteTypes {
     | '/api/social/posts/$postId/comments'
     | '/api/social/stories'
     | '/'
+    | '/appeals'
+    | '/arcade'
+    | '/collectibles'
+    | '/communities'
     | '/discover'
     | '/editor'
     | '/feed'
+    | '/forgot-password'
+    | '/highlights'
     | '/local-setup'
     | '/login'
     | '/members'
     | '/notifications'
     | '/owner'
     | '/privacy'
+    | '/recent'
+    | '/reset-password'
+    | '/saved'
+    | '/settings'
+    | '/social'
     | '/terms'
     | '/toolkit'
+    | '/verify-email'
     | '/$username/projects'
     | '/api/admin'
     | '/api/admins'
+    | '/api/announcements'
+    | '/api/appeals'
+    | '/api/arcade-wallet'
     | '/api/badges'
+    | '/api/collectibles'
     | '/api/discord-presence'
     | '/api/invitations'
     | '/api/members'
     | '/api/music'
+    | '/api/owner-reports'
     | '/api/owner-settings'
+    | '/api/platform'
+    | '/api/profile-gifts'
+    | '/api/social'
     | '/invite/$token'
     | '/owner/admins'
+    | '/owner/announcements'
+    | '/owner/appeals'
+    | '/owner/arcade'
     | '/owner/badges'
+    | '/owner/community'
     | '/owner/discord'
     | '/owner/invitations'
     | '/owner/members'
     | '/owner/music'
     | '/$username/'
     | '/owner/'
+    | '/api/auth/email'
     | '/api/auth/local-setup'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
+    | '/api/auth/password'
     | '/api/auth/register'
     | '/api/community/feed'
     | '/api/community/follow'
     | '/api/community/notifications'
     | '/api/media/$assetId'
+    | '/api/member/gallery'
     | '/api/member/media'
     | '/api/member/profile'
+    | '/api/member/profile-history'
     | '/api/member/usernames'
     | '/api/music/$assetId'
     | '/api/profiles/$username'
@@ -557,45 +837,73 @@ export interface FileRouteTypes {
     | '/api/social/posts/$postId/comments'
     | '/api/social/stories'
     | '/'
+    | '/appeals'
+    | '/arcade'
+    | '/collectibles'
+    | '/communities'
     | '/discover'
     | '/editor'
     | '/feed'
+    | '/forgot-password'
+    | '/highlights'
     | '/local-setup'
     | '/login'
     | '/members'
     | '/notifications'
     | '/privacy'
+    | '/recent'
+    | '/reset-password'
+    | '/saved'
+    | '/settings'
+    | '/social'
     | '/terms'
     | '/toolkit'
+    | '/verify-email'
     | '/$username/projects'
     | '/api/admin'
     | '/api/admins'
+    | '/api/announcements'
+    | '/api/appeals'
+    | '/api/arcade-wallet'
     | '/api/badges'
+    | '/api/collectibles'
     | '/api/discord-presence'
     | '/api/invitations'
     | '/api/members'
     | '/api/music'
+    | '/api/owner-reports'
     | '/api/owner-settings'
+    | '/api/platform'
+    | '/api/profile-gifts'
+    | '/api/social'
     | '/invite/$token'
     | '/owner/admins'
+    | '/owner/announcements'
+    | '/owner/appeals'
+    | '/owner/arcade'
     | '/owner/badges'
+    | '/owner/community'
     | '/owner/discord'
     | '/owner/invitations'
     | '/owner/members'
     | '/owner/music'
     | '/$username'
     | '/owner'
+    | '/api/auth/email'
     | '/api/auth/local-setup'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
+    | '/api/auth/password'
     | '/api/auth/register'
     | '/api/community/feed'
     | '/api/community/follow'
     | '/api/community/notifications'
     | '/api/media/$assetId'
+    | '/api/member/gallery'
     | '/api/member/media'
     | '/api/member/profile'
+    | '/api/member/profile-history'
     | '/api/member/usernames'
     | '/api/music/$assetId'
     | '/api/profiles/$username'
@@ -614,46 +922,74 @@ export interface FileRouteTypes {
     | '/api/social/stories'
     | '__root__'
     | '/'
+    | '/appeals'
+    | '/arcade'
+    | '/collectibles'
+    | '/communities'
     | '/discover'
     | '/editor'
     | '/feed'
+    | '/forgot-password'
+    | '/highlights'
     | '/local-setup'
     | '/login'
     | '/members'
     | '/notifications'
     | '/owner'
     | '/privacy'
+    | '/recent'
+    | '/reset-password'
+    | '/saved'
+    | '/settings'
+    | '/social'
     | '/terms'
     | '/toolkit'
+    | '/verify-email'
     | '/$username/projects'
     | '/api/admin'
     | '/api/admins'
+    | '/api/announcements'
+    | '/api/appeals'
+    | '/api/arcade-wallet'
     | '/api/badges'
+    | '/api/collectibles'
     | '/api/discord-presence'
     | '/api/invitations'
     | '/api/members'
     | '/api/music'
+    | '/api/owner-reports'
     | '/api/owner-settings'
+    | '/api/platform'
+    | '/api/profile-gifts'
+    | '/api/social'
     | '/invite/$token'
     | '/owner/admins'
+    | '/owner/announcements'
+    | '/owner/appeals'
+    | '/owner/arcade'
     | '/owner/badges'
+    | '/owner/community'
     | '/owner/discord'
     | '/owner/invitations'
     | '/owner/members'
     | '/owner/music'
     | '/$username/'
     | '/owner/'
+    | '/api/auth/email'
     | '/api/auth/local-setup'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
+    | '/api/auth/password'
     | '/api/auth/register'
     | '/api/community/feed'
     | '/api/community/follow'
     | '/api/community/notifications'
     | '/api/media/$assetId'
+    | '/api/member/gallery'
     | '/api/member/media'
     | '/api/member/profile'
+    | '/api/member/profile-history'
     | '/api/member/usernames'
     | '/api/music/$assetId'
     | '/api/profiles/$username'
@@ -673,41 +1009,65 @@ export interface RootRouteChildren {
   ApiSocialPostsPostIdCommentsRoute: typeof ApiSocialPostsPostIdCommentsRoute
   ApiSocialStoriesRoute: typeof ApiSocialStoriesRoute
   IndexRoute: typeof IndexRoute
+  AppealsRoute: typeof AppealsRoute
+  ArcadeRoute: typeof ArcadeRoute
+  CollectiblesRoute: typeof CollectiblesRoute
+  CommunitiesRoute: typeof CommunitiesRoute
   DiscoverRoute: typeof DiscoverRoute
   EditorRoute: typeof EditorRoute
   FeedRoute: typeof FeedRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  HighlightsRoute: typeof HighlightsRoute
   LocalSetupRoute: typeof LocalSetupRoute
   LoginRoute: typeof LoginRoute
   MembersRoute: typeof MembersRoute
   NotificationsRoute: typeof NotificationsRoute
   OwnerRoute: typeof OwnerRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
+  RecentRoute: typeof RecentRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SavedRoute: typeof SavedRoute
+  SettingsRoute: typeof SettingsRoute
+  SocialRoute: typeof SocialRoute
   TermsRoute: typeof TermsRoute
   ToolkitRoute: typeof ToolkitRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   UsernameProjectsRoute: typeof UsernameProjectsRoute
   ApiAdminRoute: typeof ApiAdminRoute
   ApiAdminsRoute: typeof ApiAdminsRoute
+  ApiAnnouncementsRoute: typeof ApiAnnouncementsRoute
+  ApiAppealsRoute: typeof ApiAppealsRoute
+  ApiArcadeWalletRoute: typeof ApiArcadeWalletRoute
   ApiBadgesRoute: typeof ApiBadgesRoute
+  ApiCollectiblesRoute: typeof ApiCollectiblesRoute
   ApiDiscordPresenceRoute: typeof ApiDiscordPresenceRoute
   ApiInvitationsRoute: typeof ApiInvitationsRoute
   ApiMembersRoute: typeof ApiMembersRoute
   ApiMusicRoute: typeof ApiMusicRouteWithChildren
+  ApiOwnerReportsRoute: typeof ApiOwnerReportsRoute
   ApiOwnerSettingsRoute: typeof ApiOwnerSettingsRoute
+  ApiPlatformRoute: typeof ApiPlatformRoute
+  ApiProfileGiftsRoute: typeof ApiProfileGiftsRoute
+  ApiSocialRoute: typeof ApiSocialRoute
   InviteTokenRoute: typeof InviteTokenRoute
   UsernameIndexRoute: typeof UsernameIndexRoute
+  ApiAuthEmailRoute: typeof ApiAuthEmailRoute
   ApiAuthLocalSetupRoute: typeof ApiAuthLocalSetupRoute
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
+  ApiAuthPasswordRoute: typeof ApiAuthPasswordRoute
   ApiAuthRegisterRoute: typeof ApiAuthRegisterRoute
   ApiCommunityFeedRoute: typeof ApiCommunityFeedRoute
   ApiCommunityFollowRoute: typeof ApiCommunityFollowRoute
   ApiCommunityNotificationsRoute: typeof ApiCommunityNotificationsRoute
   ApiMediaAssetIdRoute: typeof ApiMediaAssetIdRoute
+  ApiMemberGalleryRoute: typeof ApiMemberGalleryRoute
   ApiMemberMediaRoute: typeof ApiMemberMediaRoute
   ApiMemberProfileRoute: typeof ApiMemberProfileRoute
-  ApiProfilesUsernameRoute: typeof ApiProfilesUsernameRoute
+  ApiMemberProfileHistoryRoute: typeof ApiMemberProfileHistoryRoute
   ApiMemberUsernamesRoute: typeof ApiMemberUsernamesRoute
+  ApiProfilesUsernameRoute: typeof ApiProfilesUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -726,6 +1086,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/appeals': {
+      id: '/appeals'
+      path: '/appeals'
+      fullPath: '/appeals'
+      preLoaderRoute: typeof AppealsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arcade': {
+      id: '/arcade'
+      path: '/arcade'
+      fullPath: '/arcade'
+      preLoaderRoute: typeof ArcadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collectibles': {
+      id: '/collectibles'
+      path: '/collectibles'
+      fullPath: '/collectibles'
+      preLoaderRoute: typeof CollectiblesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/communities': {
+      id: '/communities'
+      path: '/communities'
+      fullPath: '/communities'
+      preLoaderRoute: typeof CommunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover': {
@@ -747,6 +1135,20 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/highlights': {
+      id: '/highlights'
+      path: '/highlights'
+      fullPath: '/highlights'
+      preLoaderRoute: typeof HighlightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/local-setup': {
@@ -791,6 +1193,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recent': {
+      id: '/recent'
+      path: '/recent'
+      fullPath: '/recent'
+      preLoaderRoute: typeof RecentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/social': {
+      id: '/social'
+      path: '/social'
+      fullPath: '/social'
+      preLoaderRoute: typeof SocialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -803,6 +1240,13 @@ declare module '@tanstack/react-router' {
       path: '/toolkit'
       fullPath: '/toolkit'
       preLoaderRoute: typeof ToolkitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$username/': {
@@ -833,11 +1277,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/announcements': {
+      id: '/api/announcements'
+      path: '/api/announcements'
+      fullPath: '/api/announcements'
+      preLoaderRoute: typeof ApiAnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/appeals': {
+      id: '/api/appeals'
+      path: '/api/appeals'
+      fullPath: '/api/appeals'
+      preLoaderRoute: typeof ApiAppealsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/arcade-wallet': {
+      id: '/api/arcade-wallet'
+      path: '/api/arcade-wallet'
+      fullPath: '/api/arcade-wallet'
+      preLoaderRoute: typeof ApiArcadeWalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/badges': {
       id: '/api/badges'
       path: '/api/badges'
       fullPath: '/api/badges'
       preLoaderRoute: typeof ApiBadgesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/collectibles': {
+      id: '/api/collectibles'
+      path: '/api/collectibles'
+      fullPath: '/api/collectibles'
+      preLoaderRoute: typeof ApiCollectiblesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/discord-presence': {
@@ -868,11 +1340,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMusicRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/owner-reports': {
+      id: '/api/owner-reports'
+      path: '/api/owner-reports'
+      fullPath: '/api/owner-reports'
+      preLoaderRoute: typeof ApiOwnerReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/owner-settings': {
       id: '/api/owner-settings'
       path: '/api/owner-settings'
       fullPath: '/api/owner-settings'
       preLoaderRoute: typeof ApiOwnerSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/platform': {
+      id: '/api/platform'
+      path: '/api/platform'
+      fullPath: '/api/platform'
+      preLoaderRoute: typeof ApiPlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/profile-gifts': {
+      id: '/api/profile-gifts'
+      path: '/api/profile-gifts'
+      fullPath: '/api/profile-gifts'
+      preLoaderRoute: typeof ApiProfileGiftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/social': {
+      id: '/api/social'
+      path: '/api/social'
+      fullPath: '/api/social'
+      preLoaderRoute: typeof ApiSocialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invite/$token': {
@@ -896,11 +1396,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerAdminsRouteImport
       parentRoute: typeof OwnerRoute
     }
+    '/owner/announcements': {
+      id: '/owner/announcements'
+      path: '/announcements'
+      fullPath: '/owner/announcements'
+      preLoaderRoute: typeof OwnerAnnouncementsRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/appeals': {
+      id: '/owner/appeals'
+      path: '/appeals'
+      fullPath: '/owner/appeals'
+      preLoaderRoute: typeof OwnerAppealsRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/arcade': {
+      id: '/owner/arcade'
+      path: '/arcade'
+      fullPath: '/owner/arcade'
+      preLoaderRoute: typeof OwnerArcadeRouteImport
+      parentRoute: typeof OwnerRoute
+    }
     '/owner/badges': {
       id: '/owner/badges'
       path: '/badges'
       fullPath: '/owner/badges'
       preLoaderRoute: typeof OwnerBadgesRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/community': {
+      id: '/owner/community'
+      path: '/community'
+      fullPath: '/owner/community'
+      preLoaderRoute: typeof OwnerCommunityRouteImport
       parentRoute: typeof OwnerRoute
     }
     '/owner/discord': {
@@ -931,6 +1459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerMusicRouteImport
       parentRoute: typeof OwnerRoute
     }
+    '/api/auth/email': {
+      id: '/api/auth/email'
+      path: '/api/auth/email'
+      fullPath: '/api/auth/email'
+      preLoaderRoute: typeof ApiAuthEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/local-setup': {
       id: '/api/auth/local-setup'
       path: '/api/auth/local-setup'
@@ -957,6 +1492,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/me'
       fullPath: '/api/auth/me'
       preLoaderRoute: typeof ApiAuthMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/password': {
+      id: '/api/auth/password'
+      path: '/api/auth/password'
+      fullPath: '/api/auth/password'
+      preLoaderRoute: typeof ApiAuthPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/register': {
@@ -994,6 +1536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMediaAssetIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/member/gallery': {
+      id: '/api/member/gallery'
+      path: '/api/member/gallery'
+      fullPath: '/api/member/gallery'
+      preLoaderRoute: typeof ApiMemberGalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/member/media': {
       id: '/api/member/media'
       path: '/api/member/media'
@@ -1006,6 +1555,13 @@ declare module '@tanstack/react-router' {
       path: '/api/member/profile'
       fullPath: '/api/member/profile'
       preLoaderRoute: typeof ApiMemberProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/member/profile-history': {
+      id: '/api/member/profile-history'
+      path: '/api/member/profile-history'
+      fullPath: '/api/member/profile-history'
+      preLoaderRoute: typeof ApiMemberProfileHistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/member/usernames': {
@@ -1055,7 +1611,11 @@ declare module '@tanstack/react-router' {
 
 interface OwnerRouteChildren {
   OwnerAdminsRoute: typeof OwnerAdminsRoute
+  OwnerAnnouncementsRoute: typeof OwnerAnnouncementsRoute
+  OwnerAppealsRoute: typeof OwnerAppealsRoute
+  OwnerArcadeRoute: typeof OwnerArcadeRoute
   OwnerBadgesRoute: typeof OwnerBadgesRoute
+  OwnerCommunityRoute: typeof OwnerCommunityRoute
   OwnerDiscordRoute: typeof OwnerDiscordRoute
   OwnerInvitationsRoute: typeof OwnerInvitationsRoute
   OwnerMembersRoute: typeof OwnerMembersRoute
@@ -1068,7 +1628,11 @@ interface OwnerRouteChildren {
 
 const OwnerRouteChildren: OwnerRouteChildren = {
   OwnerAdminsRoute: OwnerAdminsRoute,
+  OwnerAnnouncementsRoute: OwnerAnnouncementsRoute,
+  OwnerAppealsRoute: OwnerAppealsRoute,
+  OwnerArcadeRoute: OwnerArcadeRoute,
   OwnerBadgesRoute: OwnerBadgesRoute,
+  OwnerCommunityRoute: OwnerCommunityRoute,
   OwnerDiscordRoute: OwnerDiscordRoute,
   OwnerInvitationsRoute: OwnerInvitationsRoute,
   OwnerMembersRoute: OwnerMembersRoute,
@@ -1104,39 +1668,63 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSocialPostsPostIdCommentsRoute: ApiSocialPostsPostIdCommentsRoute,
   ApiSocialStoriesRoute: ApiSocialStoriesRoute,
   IndexRoute: IndexRoute,
+  AppealsRoute: AppealsRoute,
+  ArcadeRoute: ArcadeRoute,
+  CollectiblesRoute: CollectiblesRoute,
+  CommunitiesRoute: CommunitiesRoute,
   DiscoverRoute: DiscoverRoute,
   EditorRoute: EditorRoute,
   FeedRoute: FeedRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  HighlightsRoute: HighlightsRoute,
   LocalSetupRoute: LocalSetupRoute,
   LoginRoute: LoginRoute,
   MembersRoute: MembersRoute,
   NotificationsRoute: NotificationsRoute,
   OwnerRoute: OwnerRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
+  RecentRoute: RecentRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SavedRoute: SavedRoute,
+  SettingsRoute: SettingsRoute,
+  SocialRoute: SocialRoute,
   TermsRoute: TermsRoute,
   ToolkitRoute: ToolkitRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   UsernameProjectsRoute: UsernameProjectsRoute,
   ApiAdminRoute: ApiAdminRoute,
   ApiAdminsRoute: ApiAdminsRoute,
+  ApiAnnouncementsRoute: ApiAnnouncementsRoute,
+  ApiAppealsRoute: ApiAppealsRoute,
+  ApiArcadeWalletRoute: ApiArcadeWalletRoute,
   ApiBadgesRoute: ApiBadgesRoute,
+  ApiCollectiblesRoute: ApiCollectiblesRoute,
   ApiDiscordPresenceRoute: ApiDiscordPresenceRoute,
   ApiInvitationsRoute: ApiInvitationsRoute,
   ApiMembersRoute: ApiMembersRoute,
   ApiMusicRoute: ApiMusicRouteWithChildren,
+  ApiOwnerReportsRoute: ApiOwnerReportsRoute,
   ApiOwnerSettingsRoute: ApiOwnerSettingsRoute,
+  ApiPlatformRoute: ApiPlatformRoute,
+  ApiProfileGiftsRoute: ApiProfileGiftsRoute,
+  ApiSocialRoute: ApiSocialRoute,
   InviteTokenRoute: InviteTokenRoute,
   UsernameIndexRoute: UsernameIndexRoute,
+  ApiAuthEmailRoute: ApiAuthEmailRoute,
   ApiAuthLocalSetupRoute: ApiAuthLocalSetupRoute,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,
+  ApiAuthPasswordRoute: ApiAuthPasswordRoute,
   ApiAuthRegisterRoute: ApiAuthRegisterRoute,
   ApiCommunityFeedRoute: ApiCommunityFeedRoute,
   ApiCommunityFollowRoute: ApiCommunityFollowRoute,
   ApiCommunityNotificationsRoute: ApiCommunityNotificationsRoute,
   ApiMediaAssetIdRoute: ApiMediaAssetIdRoute,
+  ApiMemberGalleryRoute: ApiMemberGalleryRoute,
   ApiMemberMediaRoute: ApiMemberMediaRoute,
   ApiMemberProfileRoute: ApiMemberProfileRoute,
+  ApiMemberProfileHistoryRoute: ApiMemberProfileHistoryRoute,
   ApiMemberUsernamesRoute: ApiMemberUsernamesRoute,
   ApiProfilesUsernameRoute: ApiProfilesUsernameRoute,
 }
