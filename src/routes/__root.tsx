@@ -1,4 +1,5 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { getSiteMetadata } from '@/lib/site-metadata.functions'
 
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -14,16 +15,22 @@ const siteName = 'ETH'
 const siteDescription = 'A place for your identity. An invite-only home for people, projects and the things they build.'
 
 export const Route = createRootRoute({
-  head: () => ({
+  loader: () => getSiteMetadata(),
+  head: ({ loaderData }) => {
+    const title = loaderData?.title || siteName
+    const description = loaderData?.description || siteDescription
+    const image = loaderData?.image || ''
+    return {
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: siteName },
-      { name: 'description', content: siteDescription },
-      { property: 'og:title', content: siteName },
-      { property: 'og:description', content: siteDescription },
+      { title },
+      { name: 'description', content: description },
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      ...(image ? [{ property: 'og:image', content: image }, { name: 'twitter:image', content: image }] : []),
       { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:card', content: image ? 'summary_large_image' : 'summary' },
       { name: 'theme-color', content: '#08090B' },
       { property: 'og:url', content: 'https://ethereums.me' },
     ],
@@ -34,7 +41,8 @@ export const Route = createRootRoute({
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap' },
     ],
-  }),
+    }
+  },
   shellComponent: RootDocument,
   notFoundComponent: NotFoundPage,
 })

@@ -61,6 +61,11 @@ const sections: Record<string, SettingSection> = {
     { key: 'musicEnabled', label: 'Global music feature', type: 'toggle' }, { key: 'mediaEnabled', label: 'R2 media storage', type: 'toggle' },
     { key: 'statusNote', label: 'Internal integration note', type: 'textarea' },
   ], defaults: { discordEnabled: true, presenceEnabled: true, musicEnabled: true, mediaEnabled: true, statusNote: 'Credentials are managed in the deployment environment.' } },
+  seo: { title: 'Link preview', description: 'Customize the title, description, and image Discord displays when someone shares https://ethereums.me.', fields: [
+    { key: 'title', label: 'Preview title', type: 'text', help: 'Shown as the bold title in Discord embeds. Keep it concise.' },
+    { key: 'description', label: 'Preview description', type: 'textarea', help: 'Shown beneath the title. This replaces the current default ETH description.' },
+    { key: 'image', label: 'Preview image URL', type: 'text', help: 'Use a publicly accessible HTTPS image URL. Recommended: 1200 × 630 px. Leave blank for no preview image.' },
+  ], defaults: { title: 'ETH', description: 'A place for your identity. An invite-only home for people, projects and the things they build.', image: '' } },
   settings: { title: 'Settings', description: 'General platform controls and owner-facing operational preferences.', fields: [
     { key: 'siteName', label: 'Site name', type: 'text' }, { key: 'maintenanceMode', label: 'Pause member sign-in and invitation redemption', type: 'toggle' },
     { key: 'allowInvitations', label: 'Allow invitation redemption', type: 'toggle' }, { key: 'defaultProfileVisibility', label: 'Default profile visibility', type: 'select', options: ['draft', 'public', 'unlisted'] },

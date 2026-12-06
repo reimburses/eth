@@ -48,6 +48,7 @@ const allowedKeys = new Set([
   "reactions",
   "integrations",
   "settings",
+  "seo",
   "arcade",
 ]);
 
