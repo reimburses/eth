@@ -60,6 +60,7 @@ const groups: { title: string; items: Item[] }[] = [
       { label: 'Integration editor', icon: Plug, href: '/owner/tools/integrations' },
       { label: 'Audit log', icon: ScrollText, href: '/owner/tools/audit' },
       { label: 'Admin access', icon: ShieldCheck, to: '/owner/admins' },
+      { label: 'Link preview', icon: Image, href: '/owner/tools/seo' },
       { label: 'Settings', icon: Settings, href: '/owner/tools/settings' },
     ],
   },
