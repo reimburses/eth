@@ -7,7 +7,7 @@ type Database = { prepare(query: string): Statement }
 function database() { const db = (env as unknown as { DB?: Database }).DB; if (!db) throw new Error('Database is not configured.'); return db }
 export const Route = createFileRoute('/api/social/posts/$postId/comments')({
   server: { handlers: {
-    GET: async ({ request, params }) => {
+    GET: async ({ params }) => {
       try {
         const post = await database().prepare("SELECT p.id FROM eth_social_posts p JOIN accounts a ON a.id=p.account_id JOIN profiles pr ON pr.account_id=a.id JOIN eth_profiles ep ON ep.id=pr.id WHERE p.id=? AND a.account_status='active' AND ep.account_state='active' AND ep.visibility IN ('public','unlisted')").bind(params.postId).first<{ id: string }>()
         if (!post) return json({ error: 'Post not found.' }, 404)

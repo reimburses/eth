@@ -27,7 +27,7 @@ export const Route = createFileRoute('/api/search/people')({
         : sort === 'username' ? a.username.localeCompare(b.username)
         : Number(b.featured) - Number(a.featured) || b.stats.views + b.stats.likes * 4 - (a.stats.views + a.stats.likes * 4))
       const total = filtered.length
-      return json({ results: filtered.slice((page - 1) * limit, page * limit).map(({ email: _email, invitedBy: _invitedBy, ...member }) => member), pagination: { page, limit, total, pages: Math.ceil(total / limit) }, filters: { q, badge, skill, location, sort } })
+      return json({ results: filtered.slice((page - 1) * limit, page * limit).map(member => { const safe = { ...member }; delete (safe as typeof safe & { email?: unknown }).email; delete (safe as typeof safe & { invitedBy?: unknown }).invitedBy; return safe }), pagination: { page, limit, total, pages: Math.ceil(total / limit) }, filters: { q, badge, skill, location, sort } })
     } catch (error) {
       console.error('People search failed:', error)
       return json({ error: 'Could not search members.' }, 500)

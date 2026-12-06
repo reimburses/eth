@@ -1,5 +1,5 @@
 import { useEffect,useMemo,useState } from 'react'
-import { Gift,LockKeyhole,Sparkles,ArrowUpRight } from 'lucide-react'
+import { Gift,LockKeyhole } from 'lucide-react'
 type GiftDef={id:string;name:string;emoji:string;price:number;rarity:string;description:string;finish:string}
 type GiftRow={id:string;giftId:string;serialNumber:number;createdAt:number;message?:string;senderId?:string}
 type GiftData={catalog:GiftDef[];inventory:GiftRow[];collection:(GiftRow&{isShowcased:number})[];inbox:GiftRow[];showcase:GiftRow[];balance:number}
@@ -13,7 +13,7 @@ export function GiftShowcase({username}:{username:string}){
 export function GiftStudio(){
  const [data,setData]=useState<GiftData|null>(null),[tab,setTab]=useState<'store'|'inventory'|'inbox'>('store'),[username,setUsername]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(''),[notice,setNotice]=useState('')
  const load=async()=>{const r=await fetch('/api/profile-gifts',{cache:'no-store'}),d=await r.json() as GiftData&{error?:string};if(!r.ok)throw new Error(d.error);setData(d)}
- useEffect(()=>{void load().catch(e=>setNotice(e.message||'Could not load gifts'))},[])
+ useEffect(()=>{let active=true;fetch('/api/profile-gifts',{cache:'no-store'}).then(async r=>{const d=await r.json() as GiftData&{error?:string};if(!r.ok)throw new Error(d.error);if(active)setData(d)}).catch(e=>{if(active)setNotice(e instanceof Error?e.message:'Could not load gifts')});return()=>{active=false}},[])
  const act=async(action:string,payload:Record<string,unknown>,key:string)=>{setBusy(key);setNotice('');try{const r=await fetch('/api/profile-gifts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...payload})}),d=await r.json() as {error?:string};if(!r.ok)throw new Error(d.error);await load();setNotice('Done.')}catch(e){setNotice(e instanceof Error?e.message:'Action failed')}finally{setBusy('')}}
  const defs=data?.catalog??[]
  const card=(gift:GiftDef,button:React.ReactNode)=> <article key={gift.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#101014]"><div className={'relative grid aspect-[1.25] place-items-center overflow-hidden bg-gradient-to-br '+gift.finish}><div className="absolute inset-0 opacity-40" style={{backgroundImage:'radial-gradient(circle at 50% 25%,white,transparent 60%)'}}/><span className="relative text-7xl drop-shadow-[0_14px_20px_rgba(0,0,0,.5)]">{gift.emoji}</span><span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/30 px-2 py-1 text-[9px] uppercase tracking-wider text-white/80">{gift.rarity}</span></div><div className="p-3"><h3 className="text-xs font-semibold">{gift.name}</h3><p className="mt-1 min-h-8 text-[10px] leading-4 text-white/45">{gift.description}</p><div className="mt-3 flex items-center justify-between"><span className="font-mono text-[10px] text-white/55">{gift.price.toLocaleString()} credits</span>{button}</div></div></article>
