@@ -7,6 +7,13 @@ type RuntimeSettings = {
   sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number }
   integrations?: { discordEnabled?: boolean; presenceEnabled?: boolean; musicEnabled?: boolean; mediaEnabled?: boolean }
   site?: { name?: string; supportContact?: string }
+  experience?: {
+    enabled?: boolean; backgroundImage?: string; montageUrl?: string; backgroundPosition?: string
+    backgroundOpacity?: number; backgroundScale?: number; backgroundColor?: string; portalColor?: string
+    fog?: boolean; ambient?: boolean; vignette?: boolean; grain?: boolean; glitch?: boolean
+    scanlines?: boolean; chromatic?: boolean; portalEnabled?: boolean; portalShape?: string
+    portalDuration?: number; parallax?: number; scrollZoom?: number; respectReducedMotion?: boolean
+  }
 }
 
 export function PlatformRuntime() {
@@ -76,6 +83,9 @@ export function PlatformRuntime() {
         root.dataset.ethMedia = integrations.mediaEnabled === false ? 'false' : 'true'
 
         const sounds = settings.sounds ?? {}
+        const experience = settings.experience ?? {}
+        const backgroundImage = typeof experience.backgroundImage === 'string' ? experience.backgroundImage : ''
+        const montageUrl = typeof experience.montageUrl === 'string' ? experience.montageUrl : ''
         root.dataset.ethSounds = sounds.enabled === false ? 'false' : 'true'
         root.dataset.ethSoundVolume = String(Math.max(0, Math.min(100, Number(sounds.defaultVolume ?? 35))) / 100)
         root.dataset.ethClickSounds = sounds.allowClickSounds === false ? 'false' : 'true'
