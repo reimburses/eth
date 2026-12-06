@@ -74,8 +74,17 @@ function Nav({ primaryOwner, permissions }: { primaryOwner: boolean; permissions
           <p className="mb-1 px-2 text-[10px] font-medium uppercase tracking-[0.16em] text-text-3">{g.title}</p>
           <ul>
             {g.items.filter((item) => {
-            const required = item.label === 'Dashboard' ? 'dashboard' : item.label === 'Members' ? 'members' : item.label === 'Discord identities' ? 'discord' : item.label === 'Profiles' ? 'profiles' : item.label === 'Global music' ? 'music' : null
-            return (item.to !== '/owner/admins' || primaryOwner) && (item.label !== 'Invitations' || primaryOwner) && (item.label !== 'Badges' || primaryOwner) && (item.label !== 'Arcade' || primaryOwner) && (item.label !== 'Reports & moderation' || primaryOwner) && (item.label !== 'Member appeals' || primaryOwner) && (!item.href || primaryOwner) && (!required || primaryOwner || permissions.includes(required))
+            const permissionByLabel: Record<string, string> = {
+              Dashboard: 'dashboard', Members: 'members', 'Discord identities': 'discord', Profiles: 'profiles',
+              Invitations: 'invitations', Badges: 'badges', Homepage: 'homepage', Entrance: 'entrance', Appearance: 'appearance',
+              Templates: 'templates', Effects: 'effects', Cursor: 'cursor', Sounds: 'sounds', 'Global music': 'music',
+              Discovery: 'discovery', Comments: 'comments', Reactions: 'reactions', Arcade: 'arcade',
+              'Reports & moderation': 'moderation', 'Member appeals': 'appeals', Announcements: 'announcements',
+              Media: 'media', Analytics: 'analytics', 'Integration editor': 'integrations', 'Audit log': 'audit',
+              'Link preview': 'seo', Settings: 'settings',
+            }
+            const required = permissionByLabel[item.label]
+            return (item.to !== '/owner/admins' || primaryOwner) && (!required || primaryOwner || permissions.includes(required))
           }).map((i) => (
               <li key={i.label}>
                 {i.to ? (
