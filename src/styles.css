@@ -1098,9 +1098,9 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
 }
 body:has(#eth-experience-atmosphere) > div:not(#eth-experience-atmosphere) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
-  #eth-experience-atmosphere::before,
-  #eth-experience-atmosphere::after,
-  .eth-experience-reveal { animation: none !important; transform: none !important; }
+  #eth-experience-atmosphere:not([data-force-motion='true'])::before,
+  #eth-experience-atmosphere:not([data-force-motion='true'])::after,
+  .eth-experience-reveal:not([data-force-motion='true']) { animation: none !important; transform: none !important; }
 }
 
 .eth-experience-reveal[data-shape='circle'] {
