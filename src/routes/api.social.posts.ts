@@ -14,7 +14,7 @@ export const Route = createFileRoute('/api/social/posts')({
         const sort = url.searchParams.get('sort') === 'popular' ? '(SELECT COUNT(*) FROM eth_social_post_reactions r WHERE r.post_id = p.id) DESC, p.created_at DESC' : 'p.created_at DESC'
         const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100)
         const conditions = ["a.account_status = 'active'", "ep.account_state = 'active'", "ep.visibility IN ('public','unlisted')"]
-        const values: (string | number | null)[] = [account?.id ?? '']
+        const values: (string | number | null)[] = []
         if (q) { conditions.push('p.body LIKE ?'); values.push('%' + q + '%') }
         const where = conditions.join(' AND '), db = database()
         const rows = await db.prepare(`SELECT p.id,p.body,p.media_asset_id AS mediaAssetId,ma.content_type AS mediaContentType,p.created_at AS createdAt,ep.username,ep.display_name AS displayName,ep.avatar_url AS avatarUrl,ep.accent,(SELECT COUNT(*) FROM eth_social_post_reactions r WHERE r.post_id=p.id) AS reactions,(SELECT COUNT(*) FROM eth_social_comments c WHERE c.post_id=p.id) AS comments,EXISTS(SELECT 1 FROM eth_social_post_reactions r WHERE r.post_id=p.id AND r.account_id=?) AS liked,EXISTS(SELECT 1 FROM eth_social_bookmarks b WHERE b.post_id=p.id AND b.account_id=?) AS bookmarked FROM eth_social_posts p LEFT JOIN media_assets ma ON ma.id=p.media_asset_id JOIN accounts a ON a.id=p.account_id JOIN profiles pr ON pr.account_id=a.id JOIN eth_profiles ep ON ep.id=pr.id WHERE ${where} ORDER BY ${sort} LIMIT ? OFFSET ?`).bind(account?.id ?? '', account?.id ?? '', ...values, limit, (page-1)*limit).all<Record<string, unknown>>()
