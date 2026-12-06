@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import {
   Award, BellRing, ChartColumn, Compass, Film, Image, LayoutDashboard, LayoutTemplate, Menu, MessagesSquare, ShieldCheck,
-  MousePointer2, Palette, Plug, ScrollText, Settings, Sparkles, ThumbsUp, Ticket, UserRound, Users, Volume2, Home, Music2, MessageCircle,
+  MousePointer2, Palette, Plug, Aperture, ScrollText, Settings, Sparkles, ThumbsUp, Ticket, UserRound, Users, Volume2, Home, Music2, MessageCircle,
   type LucideIcon,
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -30,6 +30,7 @@ const groups: { title: string; items: Item[] }[] = [
   {
     title: 'Design studio',
     items: [
+      { label: 'Experience Studio', icon: Aperture, href: '/owner/experience' },
       { label: 'Homepage', icon: Home, href: '/owner/tools/homepage' },
       { label: 'Entrance', icon: Film, href: '/owner/tools/entrance' },
       { label: 'Appearance', icon: Palette, href: '/owner/tools/appearance' },
@@ -76,7 +77,7 @@ function Nav({ primaryOwner, permissions }: { primaryOwner: boolean; permissions
             {g.items.filter((item) => {
             const permissionByLabel: Record<string, string> = {
               Dashboard: 'dashboard', Members: 'members', 'Discord identities': 'discord', Profiles: 'profiles',
-              Invitations: 'invitations', Badges: 'badges', Homepage: 'homepage', Entrance: 'entrance', Appearance: 'appearance',
+              Invitations: 'invitations', Badges: 'badges', 'Experience Studio': 'experience', Homepage: 'homepage', Entrance: 'entrance', Appearance: 'appearance',
               Templates: 'templates', Effects: 'effects', Cursor: 'cursor', Sounds: 'sounds', 'Global music': 'music',
               Discovery: 'discovery', Comments: 'comments', Reactions: 'reactions', Arcade: 'arcade',
               'Reports & moderation': 'moderation', 'Member appeals': 'appeals', Announcements: 'announcements',

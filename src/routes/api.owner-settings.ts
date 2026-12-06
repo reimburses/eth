@@ -50,6 +50,7 @@ const allowedKeys = new Set([
   "settings",
   "seo",
   "arcade",
+  "experience",
 ]);
 
 export const Route = createFileRoute("/api/owner-settings")({

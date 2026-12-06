@@ -15,7 +15,7 @@ export const Route = createFileRoute('/api/members')({
         try {
           rows = await db.select({ key: platformSettings.key, value: platformSettings.value })
             .from(platformSettings)
-            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'entrance', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade']))
+            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'entrance', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
           badgeDefinitions = await db.select({ id: badges.id, name: badges.name, description: badges.description, color: badges.color, variant: badges.variant }).from(badges).where(eq(badges.visible, true)).orderBy(asc(badges.name))
         } catch {
           // Keep the public directory available while a deployment is awaiting its settings migration.
@@ -43,6 +43,29 @@ export const Route = createFileRoute('/api/members')({
           members,
           badgeDefinitions,
           settings: {
+            experience: {
+              enabled: saved.experience?.enabled === true,
+              backgroundColor: safeHex(saved.experience?.backgroundColor, '#050505'),
+              backgroundImage: safeString(saved.experience?.backgroundImage, '', 1000),
+              backgroundPosition: safeString(saved.experience?.backgroundPosition, 'center center', 80),
+              backgroundScale: typeof saved.experience?.backgroundScale === 'number' ? Math.max(100, Math.min(160, saved.experience.backgroundScale)) : 110,
+              backgroundOpacity: typeof saved.experience?.backgroundOpacity === 'number' ? Math.max(0, Math.min(100, saved.experience.backgroundOpacity)) : 42,
+              ambient: saved.experience?.ambient !== false,
+              fog: saved.experience?.fog !== false,
+              vignette: saved.experience?.vignette !== false,
+              grain: saved.experience?.grain !== false,
+              portalEnabled: saved.experience?.portalEnabled !== false,
+              portalShape: ['organic', 'diamond', 'circle'].includes(String(saved.experience?.portalShape)) ? saved.experience?.portalShape : 'organic',
+              portalColor: safeHex(saved.experience?.portalColor, '#111318'),
+              portalDuration: typeof saved.experience?.portalDuration === 'number' ? Math.max(300, Math.min(3000, saved.experience.portalDuration)) : 1150,
+              parallax: typeof saved.experience?.parallax === 'number' ? Math.max(0, Math.min(100, saved.experience.parallax)) : 34,
+              scrollZoom: typeof saved.experience?.scrollZoom === 'number' ? Math.max(0, Math.min(100, saved.experience.scrollZoom)) : 18,
+              montageUrl: safeString(saved.experience?.montageUrl, '', 1000),
+              glitch: saved.experience?.glitch === true,
+              scanlines: saved.experience?.scanlines === true,
+              chromatic: saved.experience?.chromatic === true,
+              respectReducedMotion: saved.experience?.respectReducedMotion !== false,
+            },
             homepage: {
               eyebrow: typeof homepage.eyebrow === 'string' ? homepage.eyebrow.slice(0, 40) : 'ETH',
               headline: typeof homepage.headline === 'string' ? homepage.headline.slice(0, 100) : 'A private network.',

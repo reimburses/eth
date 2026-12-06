@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { env } from 'cloudflare:workers'
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { db } from '../../db'
 import { accounts, commentReports, platformSettings, profileComments, profileReactions, profileViews } from '../../db/schema'
 import { allowRateLimitedAction, currentAccount } from '@/lib/server/auth'
