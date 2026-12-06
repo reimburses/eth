@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as LocalSetupRouteImport } from './routes/local-setup'
@@ -53,6 +54,9 @@ import { Route as ApiMemberProfileRouteImport } from './routes/api.member.profil
 import { Route as ApiMemberUsernamesRouteImport } from './routes/api.member.usernames'
 import { Route as ApiMusicAssetIdRouteImport } from './routes/api.music.$assetId'
 import { Route as ApiProfilesUsernameRouteImport } from './routes/api.profiles.$username'
+import { Route as ApiSearchPeopleRouteImport } from './routes/api.search.people'
+import { Route as ApiSearchPostsRouteImport } from './routes/api.search.posts'
+import { Route as ApiSearchProjectsRouteImport } from './routes/api.search.projects'
 import { Route as OwnerProfilesIndexRouteImport } from './routes/owner/profiles/index'
 import { Route as OwnerProfilesIdRouteImport } from './routes/owner/profiles/$id'
 import { Route as OwnerToolsSectionRouteImport } from './routes/owner/tools/$section'
@@ -67,6 +71,7 @@ const DiscoverRoute = DiscoverRouteImport.update({
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRoute = SearchRouteImport.update({ id: '/search', path: '/search', getParentRoute: () => rootRouteImport } as any)
 const EditorRoute = EditorRouteImport.update({
   id: '/editor',
   path: '/editor',
@@ -278,6 +283,9 @@ const ApiProfilesUsernameRoute = ApiProfilesUsernameRouteImport.update({
   path: '/api/profiles/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSearchPeopleRoute = ApiSearchPeopleRouteImport.update({ id: '/api/search/people', path: '/api/search/people', getParentRoute: () => rootRouteImport } as any)
+const ApiSearchPostsRoute = ApiSearchPostsRouteImport.update({ id: '/api/search/posts', path: '/api/search/posts', getParentRoute: () => rootRouteImport } as any)
+const ApiSearchProjectsRoute = ApiSearchProjectsRouteImport.update({ id: '/api/search/projects', path: '/api/search/projects', getParentRoute: () => rootRouteImport } as any)
 const OwnerProfilesIndexRoute = OwnerProfilesIndexRouteImport.update({
   id: '/profiles/',
   path: '/profiles/',
@@ -295,6 +303,10 @@ const OwnerToolsSectionRoute = OwnerToolsSectionRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/search': typeof SearchRoute
+  '/api/search/people': typeof ApiSearchPeopleRoute
+  '/api/search/posts': typeof ApiSearchPostsRoute
+  '/api/search/projects': typeof ApiSearchProjectsRoute
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/editor': typeof EditorRoute
@@ -344,6 +356,10 @@ export interface FileRoutesByFullPath {
   '/owner/profiles/': typeof OwnerProfilesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/search': typeof SearchRoute
+  '/api/search/people': typeof ApiSearchPeopleRoute
+  '/api/search/posts': typeof ApiSearchPostsRoute
+  '/api/search/projects': typeof ApiSearchProjectsRoute
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/editor': typeof EditorRoute
@@ -392,6 +408,10 @@ export interface FileRoutesByTo {
   '/owner/profiles': typeof OwnerProfilesIndexRoute
 }
 export interface FileRoutesById {
+  '/search': typeof SearchRoute
+  '/api/search/people': typeof ApiSearchPeopleRoute
+  '/api/search/posts': typeof ApiSearchPostsRoute
+  '/api/search/projects': typeof ApiSearchProjectsRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
@@ -591,6 +611,10 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SearchRoute: typeof SearchRoute
+  ApiSearchPeopleRoute: typeof ApiSearchPeopleRoute
+  ApiSearchPostsRoute: typeof ApiSearchPostsRoute
+  ApiSearchProjectsRoute: typeof ApiSearchProjectsRoute
   IndexRoute: typeof IndexRoute
   DiscoverRoute: typeof DiscoverRoute
   EditorRoute: typeof EditorRoute
@@ -631,6 +655,10 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/search': { id: '/search'; path: '/search'; fullPath: '/search'; preLoaderRoute: typeof SearchRouteImport; parentRoute: typeof rootRouteImport }
+    '/api/search/people': { id: '/api/search/people'; path: '/api/search/people'; fullPath: '/api/search/people'; preLoaderRoute: typeof ApiSearchPeopleRouteImport; parentRoute: typeof rootRouteImport }
+    '/api/search/posts': { id: '/api/search/posts'; path: '/api/search/posts'; fullPath: '/api/search/posts'; preLoaderRoute: typeof ApiSearchPostsRouteImport; parentRoute: typeof rootRouteImport }
+    '/api/search/projects': { id: '/api/search/projects'; path: '/api/search/projects'; fullPath: '/api/search/projects'; preLoaderRoute: typeof ApiSearchProjectsRouteImport; parentRoute: typeof rootRouteImport }
     '/': {
       id: '/'
       path: '/'
@@ -1004,6 +1032,10 @@ const ApiMusicRouteWithChildren = ApiMusicRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  SearchRoute: SearchRoute,
+  ApiSearchPeopleRoute: ApiSearchPeopleRoute,
+  ApiSearchPostsRoute: ApiSearchPostsRoute,
+  ApiSearchProjectsRoute: ApiSearchProjectsRoute,
   IndexRoute: IndexRoute,
   DiscoverRoute: DiscoverRoute,
   EditorRoute: EditorRoute,
