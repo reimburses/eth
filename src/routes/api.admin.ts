@@ -259,6 +259,19 @@ export const Route = createFileRoute('/api/admin')({
               })(),
               fakeComments: Array.isArray(rawCustomization.fakeComments) ? rawCustomization.fakeComments.slice(0, 50).map((item) => String(item).trim().slice(0, 500)).filter(Boolean) : [],
             }
+            const fakeStats = customization.fakeStats as Record<string, unknown>
+            if (fakeStats.views !== null || fakeStats.likes !== null || fakeStats.dislikes !== null) {
+              const [viewSnapshot] = await db.select({ total: count() }).from(profileViews).where(eq(profileViews.profileId, profileId))
+              const reactionSnapshot = await db.select({ kind: profileReactions.kind, total: count() }).from(profileReactions)
+                .where(eq(profileReactions.profileId, profileId)).groupBy(profileReactions.kind)
+              fakeStats.viewsAtSet = viewSnapshot?.total ?? 0
+              fakeStats.likesAtSet = reactionSnapshot.find((item) => item.kind === 'like')?.total ?? 0
+              fakeStats.dislikesAtSet = reactionSnapshot.find((item) => item.kind === 'dislike')?.total ?? 0
+            } else {
+              fakeStats.viewsAtSet = null
+              fakeStats.likesAtSet = null
+              fakeStats.dislikesAtSet = null
+            }
 
             const statements: unknown[] = [
               db.update(profiles).set({
