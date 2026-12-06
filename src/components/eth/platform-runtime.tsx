@@ -81,6 +81,56 @@ export function PlatformRuntime() {
         root.dataset.ethClickSounds = sounds.allowClickSounds === false ? 'false' : 'true'
         root.dataset.ethHoverSounds = sounds.allowHoverSounds === false ? 'false' : 'true'
         root.dataset.ethSoundCooldown = String(Math.max(0, Math.min(5000, Number(sounds.cooldownMs ?? 180))))
+        if (experience.enabled === true) {
+          let atmosphere = document.getElementById('eth-experience-atmosphere')
+          if (!atmosphere) {
+            atmosphere = document.createElement('div')
+            atmosphere.id = 'eth-experience-atmosphere'
+            atmosphere.setAttribute('aria-hidden', 'true')
+            document.body.prepend(atmosphere)
+          }
+          atmosphere.style.setProperty('--eth-exp-background', backgroundImage ? 'url("' + backgroundImage.replace(/["\\\\]/g, '') + '")' : 'none')
+          atmosphere.style.setProperty('--eth-exp-montage', montageUrl ? 'url("' + montageUrl.replace(/["\\\\]/g, '') + '")' : 'none')
+          atmosphere.style.setProperty('--eth-exp-position', typeof experience.backgroundPosition === 'string' ? experience.backgroundPosition.slice(0, 80) : 'center center')
+          atmosphere.style.setProperty('--eth-exp-opacity', String(Math.max(0, Math.min(100, Number(experience.backgroundOpacity ?? 42))) / 100))
+          atmosphere.style.setProperty('--eth-exp-scale', String(Math.max(100, Math.min(160, Number(experience.backgroundScale ?? 110))) / 100))
+          atmosphere.style.setProperty('--eth-exp-parallax', String(Math.max(0, Math.min(100, Number(experience.parallax ?? 34))) / 100))
+          atmosphere.style.setProperty('--eth-exp-zoom', String(Math.max(0, Math.min(100, Number(experience.scrollZoom ?? 18))) / 100))
+          atmosphere.style.setProperty('--eth-exp-bg-color', /^#[0-9a-f]{6}$/i.test(String(experience.backgroundColor)) ? String(experience.backgroundColor) : '#050505')
+          atmosphere.style.setProperty('--eth-exp-portal-color', /^#[0-9a-f]{6}$/i.test(String(experience.portalColor)) ? String(experience.portalColor) : '#111318')
+          atmosphere.dataset.fog = experience.fog === false ? 'false' : 'true'
+          atmosphere.dataset.ambient = experience.ambient === false ? 'false' : 'true'
+          atmosphere.dataset.vignette = experience.vignette === false ? 'false' : 'true'
+          atmosphere.dataset.grain = experience.grain === false ? 'false' : 'true'
+          atmosphere.dataset.glitch = experience.glitch === true ? 'true' : 'false'
+          atmosphere.dataset.scanlines = experience.scanlines === true ? 'true' : 'false'
+          atmosphere.dataset.chromatic = experience.chromatic === true ? 'true' : 'false'
+          atmosphere.dataset.portal = experience.portalEnabled === false ? 'false' : 'true'
+          atmosphere.dataset.portalShape = ['organic', 'diamond', 'circle'].includes(String(experience.portalShape)) ? String(experience.portalShape) : 'organic'
+          atmosphere.style.setProperty('--eth-exp-portal-duration', String(Math.max(300, Math.min(3000, Number(experience.portalDuration ?? 1150)))) + 'ms')
+          if (experience.portalEnabled !== false && experience.respectReducedMotion !== false && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('eth-experience-revealed')) {
+            const reveal = document.createElement('div')
+            reveal.className = 'eth-experience-reveal'
+            reveal.setAttribute('aria-hidden', 'true')
+            document.body.append(reveal)
+            sessionStorage.setItem('eth-experience-revealed', '1')
+            reveal.addEventListener('animationend', () => reveal.remove(), { once: true })
+          }
+          let frame = 0
+          const updateScroll = () => {
+            if (frame) return
+            frame = window.requestAnimationFrame(() => {
+              frame = 0
+              const progress = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight))
+              atmosphere?.style.setProperty('--eth-exp-scroll', String(progress))
+            })
+          }
+          window.addEventListener('scroll', updateScroll, { passive: true })
+          updateScroll()
+          window.addEventListener('pagehide', () => { window.removeEventListener('scroll', updateScroll); if (frame) cancelAnimationFrame(frame) }, { once: true })
+        } else {
+          document.getElementById('eth-experience-atmosphere')?.remove()
+        }
         window.dispatchEvent(new CustomEvent('eth:platform-settings'))
       })
       .catch(() => undefined)
