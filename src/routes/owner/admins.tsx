@@ -7,7 +7,7 @@ export const Route = createFileRoute('/owner/admins')({ component: AdminAccess }
 type Admin = { email: string; role: string; grantedBy: string; createdAt: string; permissions: string[] }
 const permissionGroups = [
   { title: 'Overview & people', items: [['dashboard','Dashboard'],['members','Members'],['profiles','Profiles'],['discord','Discord identities'],['invitations','Invitations'],['badges','Badges']] },
-  { title: 'Design studio', items: [['homepage','Homepage'],['entrance','Entrance'],['appearance','Appearance'],['templates','Templates'],['effects','Effects'],['cursor','Cursor'],['sounds','Sounds']] },
+  { title: 'Design studio', items: [['experience','Experience Studio'],['homepage','Homepage'],['entrance','Entrance'],['appearance','Appearance'],['templates','Templates'],['effects','Effects'],['cursor','Cursor'],['sounds','Sounds']] },
   { title: 'Community', items: [['discovery','Discovery'],['comments','Comments'],['reactions','Reactions'],['arcade','Arcade'],['moderation','Reports & moderation'],['appeals','Member appeals'],['announcements','Announcements']] },
   { title: 'System', items: [['music','Global music'],['media','Media library'],['analytics','Analytics'],['integrations','Integrations'],['audit','Audit log'],['seo','Link preview'],['settings','Platform settings']] },
 ] as const
