@@ -20,7 +20,7 @@ export const Route = createFileRoute('/api/search/posts')({
       const page = Math.max(1, Math.min(1000, Number(url.searchParams.get('page')) || 1))
       const limit = Math.max(1, Math.min(50, Number(url.searchParams.get('limit')) || 20))
       if (!['all', 'images', 'videos', 'text'].includes(media) || !['newest', 'oldest', 'popular'].includes(sort)) return json({ error: 'Unsupported search filter.' }, 400)
-      const conditions = ["a.account_status = 'active'", "ep.account_state = 'active'", "ep.visibility IN ('public','unlisted')", "p.deleted_at IS NULL"]
+      const conditions = ["a.account_status = 'active'", "ep.account_state = 'active'", "ep.visibility IN ('public','unlisted')"]
       const values: (string | number)[] = []
       if (q) { conditions.push('p.body LIKE ?'); values.push('%' + q.replace(/[\\%_]/g, '\\$&') + '%') }
       if (media === 'images') conditions.push("ma.content_type LIKE 'image/%'")
