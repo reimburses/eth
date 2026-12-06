@@ -17,7 +17,7 @@ export const Route = createFileRoute('/api/search/people')({
       const filtered = members.filter(member => {
         const searchable = [member.username, member.displayName, member.title ?? '', member.bio, member.status ?? '', ...member.badges, ...member.skills, ...member.projects.map(project => project.title)].join(' ').toLowerCase()
         return (!q || searchable.includes(q))
-          && (!badge || member.badges.some(value => value.toLowerCase() === badge) || member.badgeDetails.some(value => value.name.toLowerCase() === badge))
+          && (!badge || member.badges.some(value => value.toLowerCase() === badge) || member.badgeDetails?.some(value => value.name.toLowerCase() === badge))
           && (!skill || member.skills.some(value => value.toLowerCase().includes(skill)))
           && (!location || (member.location ?? '').toLowerCase().includes(location))
       })
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/api/search/people')({
         : sort === 'username' ? a.username.localeCompare(b.username)
         : Number(b.featured) - Number(a.featured) || b.stats.views + b.stats.likes * 4 - (a.stats.views + a.stats.likes * 4))
       const total = filtered.length
-      return json({ results: filtered.slice((page - 1) * limit, page * limit).map(member => { const safe = { ...member }; delete (safe as typeof safe & { email?: unknown }).email; delete (safe as typeof safe & { invitedBy?: unknown }).invitedBy; return safe }), pagination: { page, limit, total, pages: Math.ceil(total / limit) }, filters: { q, badge, skill, location, sort } })
+      return json({ results: filtered.slice((page - 1) * limit, page * limit).map(member => { return Object.fromEntries(Object.entries(member).filter(([key]) => key !== 'email' && key !== 'invitedBy')) }), pagination: { page, limit, total, pages: Math.ceil(total / limit) }, filters: { q, badge, skill, location, sort } })
     } catch (error) {
       console.error('People search failed:', error)
       return json({ error: 'Could not search members.' }, 500)
