@@ -57,7 +57,8 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
           </Link>
           <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
             <Link to="/members" className="eth-nav-link">Members</Link>
-            <Link to="/discover" className="eth-nav-link">Discover</Link>\n            {arcadeNav.enabled && <Link to="/arcade" className="eth-nav-link">{arcadeNav.label}</Link>}
+            <Link to="/discover" className="eth-nav-link">Discover</Link>
+            {arcadeNav.enabled && <Link to="/arcade" className="eth-nav-link">{arcadeNav.label}</Link>}
             <Link to="/login" className="eth-button eth-button-secondary ml-1">Sign in</Link>
           </nav>
         </header>
