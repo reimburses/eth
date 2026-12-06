@@ -34,6 +34,7 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     let unlocked = false
     const removeGestureListeners = () => {
       document.removeEventListener('pointerdown', unlockAndPlay, true)
+      document.removeEventListener('click', unlockAndPlay, true)
       document.removeEventListener('keydown', unlockAndPlay, true)
       document.removeEventListener('touchstart', unlockAndPlay, true)
     }
@@ -63,6 +64,7 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     window.addEventListener('pageshow', retryWhenAvailable)
     document.addEventListener('visibilitychange', handleVisibility)
     document.addEventListener('pointerdown', unlockAndPlay, true)
+    document.addEventListener('click', unlockAndPlay, true)
     document.addEventListener('keydown', unlockAndPlay, true)
     document.addEventListener('touchstart', unlockAndPlay, true)
 
@@ -75,5 +77,5 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     }
   }, [resolved.src, resolved.volume, config.autoplay])
 
-  return <audio ref={audio} loop preload="auto" aria-hidden="true" className="hidden" />
+  return <audio ref={audio} autoPlay loop preload="auto" aria-hidden="true" className="hidden" />
 }
