@@ -131,9 +131,8 @@ export const Route = createFileRoute('/api/profiles/$username')({
           await db.insert(profileReactions).values({ profileId: member.id, memberId: account.id, kind })
             .onConflictDoUpdate({ target: [profileReactions.profileId, profileReactions.memberId], set: { kind, createdAt: new Date() } })
         }
-        const totals = await db.select({ kind: profileReactions.kind, total: count() }).from(profileReactions)
-          .where(eq(profileReactions.profileId, member.id)).groupBy(profileReactions.kind)
-        return json({ ok: true, stats: { ...member.stats, likes: totals.find((item) => item.kind === 'like')?.total ?? 0, dislikes: totals.find((item) => item.kind === 'dislike')?.total ?? 0 }, mine: kind })
+        const updatedMember = await getPublicProfile(params.username)
+        return json({ ok: true, stats: updatedMember?.stats ?? member.stats, mine: kind })
       }
 
       if (body.action === 'comment') {
