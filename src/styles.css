@@ -1096,7 +1096,7 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
   95% { transform: translate3d(-2px,1px,0); }
   96% { transform: translate3d(0,0,0); }
 }
-body:has(#eth-experience-atmosphere) > div { position: relative; z-index: 1; }
+body:has(#eth-experience-atmosphere) > div:not(#eth-experience-atmosphere) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   #eth-experience-atmosphere::before,
   #eth-experience-atmosphere::after,
