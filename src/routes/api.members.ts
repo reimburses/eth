@@ -64,7 +64,6 @@ export const Route = createFileRoute('/api/members')({
               glitch: saved.experience?.glitch === true,
               scanlines: saved.experience?.scanlines === true,
               chromatic: saved.experience?.chromatic === true,
-              revealSections: saved.experience?.revealSections !== false,
               respectReducedMotion: saved.experience?.respectReducedMotion !== false,
             },
             homepage: {
