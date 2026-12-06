@@ -122,7 +122,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
                 const Icon = group.icon
                 return <div key={group.label} className="pt-3">
                   <p className="flex items-center gap-2 px-3 pb-1 text-[10px] font-medium uppercase tracking-[.16em] text-text-3"><Icon className="size-3" />{group.label}</p>
-                  {group.items.filter(item => !('arcadeOnly' in item) || arcade.enabled).map(item => <Link key={item.to} to={item.to} className="block rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">{item.label === '/arcade' ? arcade.label : item.label}</Link>)}
+                  {group.items.filter(item => !('arcadeOnly' in item) || arcade.enabled).map(item => <Link key={item.to} to={item.to} className="block rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">{item.to === '/arcade' ? arcade.label : item.label}</Link>)}
                   {group.label === 'Social' && <NotificationsLink mobile />}
                 </div>
               })}
