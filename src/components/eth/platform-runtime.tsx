@@ -19,6 +19,8 @@ type RuntimeSettings = {
 export function PlatformRuntime() {
   useEffect(() => {
     let active = true
+    const refreshExperience = () => window.location.reload()
+    window.addEventListener('eth:experience-settings', refreshExperience)
     fetch('/api/members?settings=1', { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Platform settings unavailable')
@@ -155,7 +157,10 @@ export function PlatformRuntime() {
         window.dispatchEvent(new CustomEvent('eth:platform-settings'))
       })
       .catch(() => undefined)
-    return () => { active = false }
+    return () => {
+      active = false
+      window.removeEventListener('eth:experience-settings', refreshExperience)
+    }
   }, [])
   return null
 }
