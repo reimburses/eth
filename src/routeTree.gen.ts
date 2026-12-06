@@ -488,17 +488,16 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | /search
-    | /api/search/people
-    | /api/search/posts
-    | /api/search/projects
-    | /api/social/groupchats
-    | /api/social/groupchats/$chatId/messages
-    | /api/social/posts
-    | /api/social/posts/$postId/comments
-    | /api/social/stories
+    | '/search'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/groupchats/$chatId/messages'
+    | '/api/social/posts'
+    | '/api/social/posts/$postId/comments'
+    | '/api/social/stories'
     | '/'
     | '/discover'
     | '/editor'
@@ -548,15 +547,15 @@ export interface FileRouteTypes {
     | '/owner/profiles/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | /search
-    | /api/search/people
-    | /api/search/posts
-    | /api/search/projects
-    | /api/social/groupchats
-    | /api/social/groupchats/$chatId/messages
-    | /api/social/posts
-    | /api/social/posts/$postId/comments
-    | /api/social/stories
+    | '/search'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/groupchats/$chatId/messages'
+    | '/api/social/posts'
+    | '/api/social/posts/$postId/comments'
+    | '/api/social/stories'
     | '/'
     | '/discover'
     | '/editor'
@@ -604,15 +603,15 @@ export interface FileRouteTypes {
     | '/owner/tools/$section'
     | '/owner/profiles'
   id:
-    | /search
-    | /api/search/people
-    | /api/search/posts
-    | /api/search/projects
-    | /api/social/groupchats
-    | /api/social/groupchats/$chatId/messages
-    | /api/social/posts
-    | /api/social/posts/$postId/comments
-    | /api/social/stories
+    | '/search'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/groupchats/$chatId/messages'
+    | '/api/social/posts'
+    | '/api/social/posts/$postId/comments'
+    | '/api/social/stories'
     | '__root__'
     | '/'
     | '/discover'
