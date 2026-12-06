@@ -269,6 +269,7 @@ function Editor() {
     let unlocked = false;
     const removeGestureListeners = () => {
       document.removeEventListener("pointerdown", unlockAndPlay, true);
+      document.removeEventListener("click", unlockAndPlay, true);
       document.removeEventListener("keydown", unlockAndPlay, true);
       document.removeEventListener("touchstart", unlockAndPlay, true);
     };
@@ -297,6 +298,7 @@ function Editor() {
     window.addEventListener("pageshow", retryWhenAvailable);
     document.addEventListener("visibilitychange", handleVisibility);
     document.addEventListener("pointerdown", unlockAndPlay, true);
+    document.addEventListener("click", unlockAndPlay, true);
     document.addEventListener("keydown", unlockAndPlay, true);
     document.addEventListener("touchstart", unlockAndPlay, true);
 
