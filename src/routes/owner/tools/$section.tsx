@@ -88,7 +88,7 @@ function OwnerTool() {
     let live = true
     const action = section === 'audit' || section === 'analytics' || section === 'media' ? section : section === 'comments' ? 'comments' : section === 'reactions' ? 'reactions' : 'settings'
     const load = async () => {
-      const response = await fetch(`/api/owner-settings?action=${action}`, { cache: 'no-store' })
+      const response = await fetch(`/api/owner-settings?action=${action}&section=${encodeURIComponent(section)}`, { cache: 'no-store' })
       const data = await response.json() as Record<string, unknown>
       if (!response.ok) throw new Error(String(data.error ?? 'Could not load data.'))
       if (section !== 'integrations') return data
