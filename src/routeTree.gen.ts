@@ -270,14 +270,32 @@ export interface FileRoutesByFullPath {
   '/owner/profiles/': typeof OwnerProfilesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/search': typeof SearchRoute
+  '/api/search/people': typeof ApiSearchPeopleRoute
+  '/api/search/posts': typeof ApiSearchPostsRoute
+  '/api/search/projects': typeof ApiSearchProjectsRoute
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
   '/$username': typeof UsernameIndexRoute
   '/owner': typeof OwnerIndexRoute
   '/owner/profiles': typeof OwnerProfilesIndexRoute
 export interface FileRoutesById {
+  '/search': typeof SearchRoute
+  '/api/search/people': typeof ApiSearchPeopleRoute
+  '/api/search/posts': typeof ApiSearchPostsRoute
+  '/api/search/projects': typeof ApiSearchProjectsRoute
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
   __root__: typeof rootRouteImport
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/search'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/groupchats/$chatId/messages'
     | '/'
     | '/discover'
     | '/editor'
@@ -327,9 +345,21 @@ export interface FileRouteTypes {
     | '/owner/profiles/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/search'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/groupchats/$chatId/messages'
     | '/$username'
     | '/owner/profiles'
   id:
+    | '/search'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/groupchats/$chatId/messages'
     | '__root__'
   fileRoutesById: FileRoutesById
 export interface RootRouteChildren {
