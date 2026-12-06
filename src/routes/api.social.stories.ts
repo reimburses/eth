@@ -16,10 +16,9 @@ export const Route = createFileRoute('/api/social/stories')({
         FROM eth_social_stories s JOIN accounts a ON a.id=s.account_id JOIN profiles p ON p.account_id=a.id
         JOIN eth_profiles ep ON ep.id=p.id
         WHERE s.expires_at>? AND a.account_status='active' AND ep.account_state='active'
-          AND ep.visibility IN ('public','unlisted')
-          AND (s.audience='public' OR s.account_id=? OR EXISTS(SELECT 1 FROM eth_social_close_friends cf WHERE cf.account_id=s.account_id AND cf.friend_id=?))
+          AND (ep.visibility IN ('public','unlisted') OR s.account_id=?)
         ORDER BY s.created_at DESC LIMIT 100
-      `).bind(account?.id ?? '',now,account?.id ?? '',account?.id ?? '').all<Record<string, unknown>>()
+      `).bind(account?.id ?? '',now,account?.id ?? '').all<Record<string, unknown>>()
       return json({ stories: rows.results ?? [] })
     } catch (error) { console.error('Social stories load failed:',error); return json({ error:'Could not load stories.' },500) }
   } } },
