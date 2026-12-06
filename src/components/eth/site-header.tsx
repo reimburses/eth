@@ -1,19 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Bell, Menu, MessageCircle, Rss, Gamepad2, Command, Search, X, ArrowRight } from 'lucide-react'
+import { Bell, Menu, Command, Search, X, ArrowRight, ChevronDown, Compass, Bookmark, Users } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Wordmark } from './logo'
 import { cn } from '@/lib/utils'
 
-const nav = [
-  { to: '/members', label: 'Members' },
-  { to: '/discover', label: 'Discover' },
-  { to: '/toolkit', label: 'Toolkit' },
-  { to: '/communities', label: 'Communities' },
-  { to: '/saved', label: 'Saved' },
-  { to: '/highlights', label: 'Highlights' },
-  { to: '/recent', label: 'Recent' },
-  { to: '/settings', label: 'Settings' },
+const navGroups = [
+  { label: 'Explore', icon: Compass, items: [{ to: '/discover', label: 'Discover' }, { to: '/toolkit', label: 'Toolkit' }, { to: '/communities', label: 'Communities' }, { to: '/arcade', label: 'Arcade', arcadeOnly: true }] },
+  { label: 'Library', icon: Bookmark, items: [{ to: '/saved', label: 'Saved' }, { to: '/highlights', label: 'Highlights' }, { to: '/recent', label: 'Recent' }] },
+  { label: 'Social', icon: Users, items: [{ to: '/social', label: 'Social' }, { to: '/feed', label: 'Feed' }] },
 ] as const
 
 const discordInvite = 'https://discord.gg/Zgfnu3j4h'
@@ -34,7 +29,7 @@ function NotificationsLink({ mobile = false }: { mobile?: boolean }) {
     }
   }, [])
   return (
-    <Link to="/notifications" className={mobile ? "inline-flex items-center gap-2 rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground" : "relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-text-2 transition-colors hover:text-foreground"}>
+    <Link to="/notifications" className={mobile ? "inline-flex items-center gap-2 rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground" : "inline-flex items-center gap-2 rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground"}>
       <Bell className="size-3.5" /> Notifications
       {unread > 0 && <span className="rounded-full bg-[#758DEB] px-1.5 py-0.5 font-mono text-[9px] leading-none text-white">{unread > 99 ? '99+' : unread}</span>}
     </Link>
@@ -92,28 +87,25 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           <Wordmark />
         </Link>
         <nav className="hidden items-center gap-1 text-sm sm:flex" aria-label="Main">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="rounded-md px-3 py-1.5 text-text-2 transition-colors hover:text-foreground"
-              activeProps={{ className: 'text-foreground' }}
-            >
-              {n.label}
-            </Link>
-          ))}
-          <Link to="/social" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-text-2 transition-colors hover:text-foreground"><MessageCircle className="size-3.5" /> Social</Link>
-          <Link to="/feed" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-text-2 transition-colors hover:text-foreground"><Rss className="size-3.5" /> Feed</Link>
-          {arcade.enabled && <Link to="/arcade" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-text-2 transition-colors hover:text-foreground"><Gamepad2 className="size-3.5" /> {arcade.label}</Link>}
-          <NotificationsLink />
-          <button type="button" onClick={() => setPaletteOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-[11px] text-text-3 transition hover:text-foreground" aria-label="Open command palette"><Command className="size-3.5"/><span>⌘K</span></button>
-          <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-1.5 text-text-2 transition-colors hover:text-foreground">
-            Discord
-          </a>
-          <span className="mx-2 h-4 w-px bg-border" />
-          <Link to="/login" className="rounded-md border border-border bg-white/[0.04] px-3 py-1.5 text-foreground transition-colors hover:bg-white/[0.08]">
-            Sign in
-          </Link>
+          <Link to="/members" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Members</Link>
+          {navGroups.map(group => {
+            const Icon = group.icon
+            return <details key={group.label} className="group relative">
+              <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md px-3 py-2 text-text-2 transition-colors hover:bg-white/[.04] hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <Icon className="size-3.5" />{group.label}<ChevronDown className="size-3 opacity-60 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="absolute left-0 top-full z-50 mt-2 min-w-44 rounded-xl border border-border bg-eth-bg-2 p-1.5 shadow-2xl">
+                {group.items.filter(item => !('arcadeOnly' in item) || arcade.enabled).map(item => <Link key={item.to} to={item.to} className="block rounded-lg px-3 py-2 text-text-2 transition hover:bg-white/[.06] hover:text-foreground">{item.label}</Link>)}
+                {group.label === 'Social' && <div className="my-1 border-t border-border" />}
+                {group.label === 'Social' && <NotificationsLink />}
+              </div>
+            </details>
+          })}
+          <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Settings</Link>
+          <button type="button" onClick={() => setPaletteOpen(true)} className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-2 text-[11px] text-text-3 transition hover:text-foreground" aria-label="Open command palette"><Command className="size-3.5"/><span>⌘K</span></button>
+          <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground">Discord</a>
+          <span className="mx-1 h-4 w-px bg-border" />
+          <Link to="/login" className="rounded-md border border-border bg-white/[0.04] px-3 py-2 text-foreground transition-colors hover:bg-white/[0.08]">Sign in</Link>
         </nav>
         <Sheet>
           <SheetTrigger className="rounded-md p-2 text-text-2 hover:text-foreground sm:hidden" aria-label="Open menu">
@@ -125,21 +117,19 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             </SheetTitle>
             <SheetDescription className="sr-only">Site navigation</SheetDescription>
             <nav className="flex flex-col gap-1 p-4 text-sm" aria-label="Mobile">
-              {nav.map((n) => (
-                <Link key={n.to} to={n.to} className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">
-                  {n.label}
-                </Link>
-              ))}
-              <Link to="/social" className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground"><MessageCircle className="size-3.5" /> Social</Link>
-              <Link to="/feed" className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground"><Rss className="size-3.5" /> Feed</Link>
-              {arcade.enabled && <Link to="/arcade" className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground"><Gamepad2 className="size-3.5" /> {arcade.label}</Link>}
-              <NotificationsLink mobile />
-              <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">
-                Discord
-              </a>
-              <Link to="/login" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">
-                Sign in
-              </Link>
+              <Link to="/members" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Members</Link>
+              {navGroups.map(group => {
+                const Icon = group.icon
+                return <div key={group.label} className="pt-3">
+                  <p className="flex items-center gap-2 px-3 pb-1 text-[10px] font-medium uppercase tracking-[.16em] text-text-3"><Icon className="size-3" />{group.label}</p>
+                  {group.items.filter(item => !('arcadeOnly' in item) || arcade.enabled).map(item => <Link key={item.to} to={item.to} className="block rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">{item.to === '/arcade' ? arcade.label : item.label}</Link>)}
+                  {group.label === 'Social' && <NotificationsLink mobile />}
+                </div>
+              })}
+              <div className="my-2 border-t border-border" />
+              <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Settings</Link>
+              <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Discord</a>
+              <Link to="/login" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Sign in</Link>
             </nav>
           </SheetContent>
         </Sheet>
