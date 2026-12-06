@@ -31,27 +31,47 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     element.volume = resolved.volume
 
     let active = true
+    let unlocked = false
+    const removeGestureListeners = () => {
+      document.removeEventListener('pointerdown', unlockAndPlay, true)
+      document.removeEventListener('keydown', unlockAndPlay, true)
+      document.removeEventListener('touchstart', unlockAndPlay, true)
+    }
     const retryPlayback = () => {
-      if (!active) return
+      if (!active || document.visibilityState === 'hidden') return
       void element.play().then(() => {
-        document.removeEventListener('pointerdown', retryPlayback, true)
-        document.removeEventListener('keydown', retryPlayback, true)
-        document.removeEventListener('touchstart', retryPlayback, true)
+        unlocked = true
+        removeGestureListeners()
       }).catch(() => {
-        // Audible autoplay can be blocked until a real visitor gesture.
+        // Chrome may reject audible autoplay until this origin has user activation
+        // or sufficient media engagement. Keep listening for a real gesture.
       })
     }
+    const unlockAndPlay = () => {
+      if (!unlocked) retryPlayback()
+    }
+    const retryWhenAvailable = () => {
+      if (!unlocked) retryPlayback()
+    }
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') retryPlayback()
+    }
 
+    // Try immediately, then again when the media is ready or the tab returns.
     retryPlayback()
-    document.addEventListener('pointerdown', retryPlayback, true)
-    document.addEventListener('keydown', retryPlayback, true)
-    document.addEventListener('touchstart', retryPlayback, true)
+    element.addEventListener('canplay', retryWhenAvailable)
+    window.addEventListener('pageshow', retryWhenAvailable)
+    document.addEventListener('visibilitychange', handleVisibility)
+    document.addEventListener('pointerdown', unlockAndPlay, true)
+    document.addEventListener('keydown', unlockAndPlay, true)
+    document.addEventListener('touchstart', unlockAndPlay, true)
 
     return () => {
       active = false
-      document.removeEventListener('pointerdown', retryPlayback, true)
-      document.removeEventListener('keydown', retryPlayback, true)
-      document.removeEventListener('touchstart', retryPlayback, true)
+      removeGestureListeners()
+      element.removeEventListener('canplay', retryWhenAvailable)
+      window.removeEventListener('pageshow', retryWhenAvailable)
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [resolved.src, resolved.volume, config.autoplay])
 
