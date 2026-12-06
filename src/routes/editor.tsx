@@ -254,10 +254,62 @@ function Editor() {
   const [badgeDirectory, setBadgeDirectory] = useState<Array<{ id: string; name: string; description: string; color: string; visible: number }>>([]);
   const autosaveAttempt = useRef("");
   const latestDraft = useRef<Member | null>(null);
+  const editorMusicPreviewRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     latestDraft.current = draft;
   }, [draft]);
+
+  useEffect(() => {
+    if (activeCategory !== "music" || !draft?.music?.src) return;
+    const audio = editorMusicPreviewRef.current;
+    if (!audio) return;
+
+    let active = true;
+    let unlocked = false;
+    const removeGestureListeners = () => {
+      document.removeEventListener("pointerdown", unlockAndPlay, true);
+      document.removeEventListener("click", unlockAndPlay, true);
+      document.removeEventListener("keydown", unlockAndPlay, true);
+      document.removeEventListener("touchstart", unlockAndPlay, true);
+    };
+    const attemptPlayback = () => {
+      if (!active || document.visibilityState === "hidden") return;
+      void audio.play().then(() => {
+        unlocked = true;
+        removeGestureListeners();
+      }).catch(() => {
+        // The browser may require a user gesture before audible preview playback.
+      });
+    };
+    const unlockAndPlay = (event: Event) => {
+      if (audio.contains(event.target as Node)) return;
+      if (!unlocked) attemptPlayback();
+    };
+    const retryWhenAvailable = () => {
+      if (!unlocked) attemptPlayback();
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") attemptPlayback();
+    };
+
+    attemptPlayback();
+    audio.addEventListener("canplay", retryWhenAvailable);
+    window.addEventListener("pageshow", retryWhenAvailable);
+    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener("pointerdown", unlockAndPlay, true);
+    document.addEventListener("click", unlockAndPlay, true);
+    document.addEventListener("keydown", unlockAndPlay, true);
+    document.addEventListener("touchstart", unlockAndPlay, true);
+
+    return () => {
+      active = false;
+      removeGestureListeners();
+      audio.removeEventListener("canplay", retryWhenAvailable);
+      window.removeEventListener("pageshow", retryWhenAvailable);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [activeCategory, draft?.music?.src]);
 
   useEffect(() => {
     let active = true;
@@ -1011,7 +1063,7 @@ function Editor() {
                 <ToggleRow label="Enable profile music" checked={draft.music?.enabled??false} onChange={(checked)=>set("music",{enabled:checked,src:draft.music?.src??null,volume:draft.music?.volume??0.25})} />
                 <label className="block rounded-lg border border-dashed border-border p-4 text-center text-xs text-text-2"><input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/ogg,audio/aac,audio/flac,audio/webm,.mp3,.m4a,.wav,.ogg,.aac,.flac,.webm" disabled={!!uploading} onChange={(event)=>{void uploadImage("music",event.target.files?.[0]);event.currentTarget.value="";}} className="sr-only"/><span className="font-medium text-foreground">{uploading==="music"?"Uploading…":"Upload audio track"}</span><span className="mt-1 block text-[10px] text-text-3">MP3 · M4A · WAV · OGG · AAC · FLAC · WebM · 15 MB max</span></label>
                 <TextField label="Direct audio URL" value={draft.music?.src??""} onChange={(value)=>set("music",{enabled:draft.music?.enabled??false,src:value||null,volume:draft.music?.volume??0.25})} />
-                {draft.music?.src && <div className="rounded-lg border border-border p-3"><p className="mb-2 text-xs font-medium text-text-2">Track preview</p><audio controls preload="none" src={draft.music.src} className="h-9 w-full"/></div>}
+                {draft.music?.src && <div className="rounded-lg border border-border p-3"><p className="mb-2 text-xs font-medium text-text-2">Track preview</p><audio ref={editorMusicPreviewRef} controls autoPlay loop preload="auto" src={draft.music.src} className="h-9 w-full"/></div>}
                 <div className="space-y-2 rounded-lg border border-border p-3"><div className="flex justify-between text-xs"><span className="text-text-2">Default playback level</span><span className="font-mono text-foreground">{Math.round((draft.music?.volume??0.25)*100)}%</span></div><input type="range" min="0" max="100" value={Math.round((draft.music?.volume??0.25)*100)} onChange={(event)=>set("music",{enabled:draft.music?.enabled??false,src:draft.music?.src??null,volume:Number(event.target.value)/100})} className="w-full accent-[#758DEB]"/><div className="flex justify-between text-[10px] text-text-3"><span>Silent</span><span>Full</span></div></div>
                 <div className="flex flex-wrap gap-2">
                   <ToolButton label="Remove track" onClick={()=>set("music",{enabled:false,src:null,volume:draft.music?.volume??0.25})} />
