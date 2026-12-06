@@ -28,7 +28,7 @@ function AdminAccess() {
       const body = await response.json() as { admins?: Admin[]; error?: string }
       if (!response.ok) throw new Error(body.error ?? 'Could not load delegated admins.')
       setAdmins(body.admins ?? [])
-      setPermissionDrafts(Object.fromEntries((body.admins ?? []).map((admin) => [admin.email, admin.permissions ?? []])))
+      setPermissionDrafts((body.admins ?? []).reduce<Record<string, string[]>>((draft, admin) => { draft[admin.email] = admin.permissions ?? []; return draft }, {}))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not load delegated admins.')
     } finally {
@@ -43,7 +43,7 @@ function AdminAccess() {
         if (!response.ok) throw new Error(body.error ?? 'Could not load delegated admins.')
         return body.admins ?? []
       })
-      .then((rows) => { if (active) { setAdmins(rows); setPermissionDrafts(Object.fromEntries(rows.map((admin) => [admin.email, admin.permissions ?? []]))) } })
+      .then((rows) => { if (active) { setAdmins(rows); setPermissionDrafts(rows.reduce<Record<string, string[]>>((draft, admin) => { draft[admin.email] = admin.permissions ?? []; return draft }, {})) } })
       .catch((cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : 'Could not load delegated admins.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
