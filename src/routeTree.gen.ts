@@ -57,6 +57,8 @@ import { Route as ApiProfilesUsernameRouteImport } from './routes/api.profiles.$
 import { Route as ApiSearchPeopleRouteImport } from './routes/api.search.people'
 import { Route as ApiSearchPostsRouteImport } from './routes/api.search.posts'
 import { Route as ApiSearchProjectsRouteImport } from './routes/api.search.projects'
+import { Route as ApiSocialGroupchatsRouteImport } from './routes/api.social.groupchats'
+import { Route as ApiSocialGroupchatsChatIdMessagesRouteImport } from './routes/api.social.groupchats.$chatId.messages'
 import { Route as OwnerProfilesIndexRouteImport } from './routes/owner/profiles/index'
 import { Route as OwnerProfilesIdRouteImport } from './routes/owner/profiles/$id'
 import { Route as OwnerToolsSectionRouteImport } from './routes/owner/tools/$section'
@@ -286,6 +288,8 @@ const ApiProfilesUsernameRoute = ApiProfilesUsernameRouteImport.update({
 const ApiSearchPeopleRoute = ApiSearchPeopleRouteImport.update({ id: '/api/search/people', path: '/api/search/people', getParentRoute: () => rootRouteImport } as any)
 const ApiSearchPostsRoute = ApiSearchPostsRouteImport.update({ id: '/api/search/posts', path: '/api/search/posts', getParentRoute: () => rootRouteImport } as any)
 const ApiSearchProjectsRoute = ApiSearchProjectsRouteImport.update({ id: '/api/search/projects', path: '/api/search/projects', getParentRoute: () => rootRouteImport } as any)
+const ApiSocialGroupchatsRoute = ApiSocialGroupchatsRouteImport.update({ id: '/api/social/groupchats', path: '/api/social/groupchats', getParentRoute: () => rootRouteImport } as any)
+const ApiSocialGroupchatsChatIdMessagesRoute = ApiSocialGroupchatsChatIdMessagesRouteImport.update({ id: '/api/social/groupchats/$chatId/messages', path: '/api/social/groupchats/$chatId/messages', getParentRoute: () => rootRouteImport } as any)
 const OwnerProfilesIndexRoute = OwnerProfilesIndexRouteImport.update({
   id: '/profiles/',
   path: '/profiles/',
@@ -303,6 +307,8 @@ const OwnerToolsSectionRoute = OwnerToolsSectionRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
   '/search': typeof SearchRoute
   '/api/search/people': typeof ApiSearchPeopleRoute
   '/api/search/posts': typeof ApiSearchPostsRoute
@@ -356,6 +362,8 @@ export interface FileRoutesByFullPath {
   '/owner/profiles/': typeof OwnerProfilesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
   '/search': typeof SearchRoute
   '/api/search/people': typeof ApiSearchPeopleRoute
   '/api/search/posts': typeof ApiSearchPostsRoute
@@ -408,6 +416,8 @@ export interface FileRoutesByTo {
   '/owner/profiles': typeof OwnerProfilesIndexRoute
 }
 export interface FileRoutesById {
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
   '/search': typeof SearchRoute
   '/api/search/people': typeof ApiSearchPeopleRoute
   '/api/search/posts': typeof ApiSearchPostsRoute
@@ -611,6 +621,8 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  ApiSocialGroupchatsRoute: typeof ApiSocialGroupchatsRoute
+  ApiSocialGroupchatsChatIdMessagesRoute: typeof ApiSocialGroupchatsChatIdMessagesRoute
   SearchRoute: typeof SearchRoute
   ApiSearchPeopleRoute: typeof ApiSearchPeopleRoute
   ApiSearchPostsRoute: typeof ApiSearchPostsRoute
@@ -655,6 +667,8 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/api/social/groupchats': { id: '/api/social/groupchats'; path: '/api/social/groupchats'; fullPath: '/api/social/groupchats'; preLoaderRoute: typeof ApiSocialGroupchatsRouteImport; parentRoute: typeof rootRouteImport }
+    '/api/social/groupchats/$chatId/messages': { id: '/api/social/groupchats/$chatId/messages'; path: '/api/social/groupchats/$chatId/messages'; fullPath: '/api/social/groupchats/$chatId/messages'; preLoaderRoute: typeof ApiSocialGroupchatsChatIdMessagesRouteImport; parentRoute: typeof rootRouteImport }
     '/search': { id: '/search'; path: '/search'; fullPath: '/search'; preLoaderRoute: typeof SearchRouteImport; parentRoute: typeof rootRouteImport }
     '/api/search/people': { id: '/api/search/people'; path: '/api/search/people'; fullPath: '/api/search/people'; preLoaderRoute: typeof ApiSearchPeopleRouteImport; parentRoute: typeof rootRouteImport }
     '/api/search/posts': { id: '/api/search/posts'; path: '/api/search/posts'; fullPath: '/api/search/posts'; preLoaderRoute: typeof ApiSearchPostsRouteImport; parentRoute: typeof rootRouteImport }
@@ -1032,6 +1046,8 @@ const ApiMusicRouteWithChildren = ApiMusicRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  ApiSocialGroupchatsRoute: ApiSocialGroupchatsRoute,
+  ApiSocialGroupchatsChatIdMessagesRoute: ApiSocialGroupchatsChatIdMessagesRoute,
   SearchRoute: SearchRoute,
   ApiSearchPeopleRoute: ApiSearchPeopleRoute,
   ApiSearchPostsRoute: ApiSearchPostsRoute,
