@@ -94,7 +94,8 @@ export function PlatformRuntime() {
           atmosphere.style.setProperty('--eth-exp-position', typeof experience.backgroundPosition === 'string' ? experience.backgroundPosition.slice(0, 80) : 'center center')
           atmosphere.style.setProperty('--eth-exp-opacity', String(Math.max(0, Math.min(100, Number(experience.backgroundOpacity ?? 42))) / 100))
           atmosphere.style.setProperty('--eth-exp-scale', String(Math.max(100, Math.min(160, Number(experience.backgroundScale ?? 110))) / 100))
-          atmosphere.style.setProperty('--eth-exp-parallax', String(Math.max(0, Math.min(100, Number(experience.parallax ?? 34))) / 100))
+          const parallaxStrength = Math.max(0, Math.min(100, Number(experience.parallax ?? 34))) / 100
+          atmosphere.style.setProperty('--eth-exp-parallax', String(parallaxStrength))
           atmosphere.style.setProperty('--eth-exp-zoom', String(Math.max(0, Math.min(100, Number(experience.scrollZoom ?? 18))) / 100))
           atmosphere.style.setProperty('--eth-exp-bg-color', /^#[0-9a-f]{6}$/i.test(String(experience.backgroundColor)) ? String(experience.backgroundColor) : '#050505')
           atmosphere.style.setProperty('--eth-exp-portal-color', /^#[0-9a-f]{6}$/i.test(String(experience.portalColor)) ? String(experience.portalColor) : '#111318')
@@ -111,6 +112,7 @@ export function PlatformRuntime() {
           if (experience.portalEnabled !== false && experience.respectReducedMotion !== false && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('eth-experience-revealed')) {
             const reveal = document.createElement('div')
             reveal.className = 'eth-experience-reveal'
+            reveal.dataset.shape = String(experience.portalShape ?? 'organic')
             reveal.setAttribute('aria-hidden', 'true')
             document.body.append(reveal)
             sessionStorage.setItem('eth-experience-revealed', '1')
@@ -123,6 +125,7 @@ export function PlatformRuntime() {
               frame = 0
               const progress = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight))
               atmosphere?.style.setProperty('--eth-exp-scroll', String(progress))
+              atmosphere?.style.setProperty('--eth-exp-parallax-y', `${-window.scrollY * parallaxStrength * 0.08}px`)
             })
           }
           window.addEventListener('scroll', updateScroll, { passive: true })

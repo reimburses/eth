@@ -1042,7 +1042,7 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
   position: absolute;
   inset: -8%;
   opacity: var(--eth-exp-opacity, .42);
-  transform: scale(calc(var(--eth-exp-scale, 1.1) + var(--eth-exp-scroll, 0) * var(--eth-exp-zoom, .18) * .12));
+  transform: translate3d(0, var(--eth-exp-parallax-y, 0px), 0) scale(calc(var(--eth-exp-scale, 1.1) + var(--eth-exp-scroll, 0) * var(--eth-exp-zoom, .18) * .12));
   background-image: var(--eth-exp-background), var(--eth-exp-montage), radial-gradient(ellipse at 50% 10%, rgba(150,160,185,.14), transparent 58%), linear-gradient(135deg, #090a0e, #030304 70%);
   background-position: var(--eth-exp-position, center center), center, center, center;
   background-size: cover, cover, cover, cover;
@@ -1101,4 +1101,23 @@ body:has(#eth-experience-atmosphere) > div { position: relative; z-index: 1; }
   #eth-experience-atmosphere::before,
   #eth-experience-atmosphere::after,
   .eth-experience-reveal { animation: none !important; transform: none !important; }
+}
+
+.eth-experience-reveal[data-shape='circle'] {
+  clip-path: circle(12% at 50% 50%);
+  animation-name: eth-exp-circle-open;
+}
+.eth-experience-reveal[data-shape='diamond'] {
+  clip-path: polygon(50% 38%, 62% 50%, 50% 62%, 38% 50%);
+  animation-name: eth-exp-diamond-open;
+}
+@keyframes eth-exp-circle-open {
+  0% { clip-path: circle(12% at 50% 50%); opacity: 1; }
+  78% { opacity: 1; }
+  100% { clip-path: circle(150% at 50% 50%); opacity: 0; }
+}
+@keyframes eth-exp-diamond-open {
+  0% { clip-path: polygon(50% 38%, 62% 50%, 50% 62%, 38% 50%); opacity: 1; }
+  78% { opacity: 1; }
+  100% { clip-path: polygon(50% -30%, 130% 50%, 50% 130%, -30% 50%); opacity: 0; }
 }

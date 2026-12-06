@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { Aperture, Check, Eye, RotateCcw, Save, Sparkles } from 'lucide-react'
+import { Aperture, Eye, RotateCcw, Save, Sparkles } from 'lucide-react'
 
 export const Route = createFileRoute('/owner/experience')({ component: ExperienceStudio })
 
