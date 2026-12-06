@@ -239,9 +239,9 @@ async function hydrate(
           featured: item.featured,
         })),
       stats: {
-        views: Math.max(0, Number(fakeStats.views ?? viewRows.find((item) => item.profileId === row.id)?.total ?? 0)),
-        likes: Math.max(0, Number(fakeStats.likes ?? likes)),
-        dislikes: Math.max(0, Number(fakeStats.dislikes ?? dislikes)),
+        views: Math.max(0, Number(fakeStats.views ?? viewRows.find((item) => item.profileId === row.id)?.total ?? 0) + (fakeStats.views == null ? 0 : (viewRows.find((item) => item.profileId === row.id)?.total ?? 0) - Number(fakeStats.viewsAtSet ?? viewRows.find((item) => item.profileId === row.id)?.total ?? 0))),
+        likes: Math.max(0, Number(fakeStats.likes ?? likes) + (fakeStats.likes == null ? 0 : likes - Number(fakeStats.likesAtSet ?? likes))),
+        dislikes: Math.max(0, Number(fakeStats.dislikes ?? dislikes) + (fakeStats.dislikes == null ? 0 : dislikes - Number(fakeStats.dislikesAtSet ?? dislikes))),
       },
       email: "",
       account:

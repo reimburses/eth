@@ -16,7 +16,7 @@ import {
   projects,
 } from "../../db/schema";
 import {
-  isPrimaryOwnerEmail,
+  hasOwnerPermission,
   json,
   originAllowed,
   verifyOwner,
@@ -57,25 +57,26 @@ export const Route = createFileRoute("/api/owner-settings")({
     handlers: {
       GET: async ({ request }) => {
         const actor = await verifyOwner(request);
-        if (!actor || !isPrimaryOwnerEmail(actor))
-          return json(
-            { error: "Only a primary owner can access platform controls." },
-            403,
-          );
+        if (!actor) return json({ error: "Owner access required." }, 403);
         const url = new URL(request.url);
         const action = url.searchParams.get("action") ?? "settings";
+        const section = url.searchParams.get("section") ?? "settings";
+        const permissionByAction: Record<string, string> = {
+          settings: section, "integration-status": "integrations", "arcade-tournaments": "arcade",
+          "arcade-grants": "arcade", audit: "audit", analytics: "analytics", reactions: "reactions",
+          comments: "comments", media: "media",
+        };
+        const requiredPermission = permissionByAction[action];
+        if (!requiredPermission || !(await hasOwnerPermission(actor, requiredPermission)))
+          return json({ error: "You do not have permission to access this owner section." }, 403);
         try {
           if (action === "arcade-tournaments") {
             const rows = await rawDatabase().prepare("SELECT t.id,t.title,t.description,t.game,t.entry_fee AS entryFee,t.prize_pool AS prizePool,t.starts_at AS startsAt,t.ends_at AS endsAt,t.status,t.created_at AS createdAt,(SELECT COUNT(*) FROM eth_arcade_tournament_entries e WHERE e.tournament_id=t.id) AS participants FROM eth_arcade_tournaments t ORDER BY t.starts_at DESC LIMIT 50").all<Record<string, unknown>>();
             return json({ tournaments: rows.results ?? [] });
           }
           if (action === "settings") {
-            const rows = await db.select().from(platformSettings);
-            return json({
-              settings: Object.fromEntries(
-                rows.map((row) => [row.key, row.value]),
-              ),
-            });
+            const rows = await db.select().from(platformSettings).where(eq(platformSettings.key, section));
+            return json({ settings: Object.fromEntries(rows.map((row) => [row.key, row.value])) });
           }
           if (action === "integration-status") {
             // Report presence only. Never return secret values to the browser.
@@ -221,14 +222,11 @@ export const Route = createFileRoute("/api/owner-settings")({
         if (!originAllowed(request))
           return json({ error: "Origin rejected" }, 403);
         const actor = await verifyOwner(request);
-        if (!actor || !isPrimaryOwnerEmail(actor))
-          return json(
-            { error: "Only a primary owner can change platform controls." },
-            403,
-          );
+        if (!actor) return json({ error: "Owner access required." }, 403);
         try {
           const contentType = request.headers.get("content-type") ?? "";
           if (contentType.includes("multipart/form-data")) {
+            if (!(await hasOwnerPermission(actor, "media"))) return json({ error: "You do not have media permission." }, 403);
             const [integration] = await db
               .select({ value: platformSettings.value })
               .from(platformSettings)
@@ -395,6 +393,12 @@ export const Route = createFileRoute("/api/owner-settings")({
             endsAt?: number | string;
             tournamentId?: string;
           };
+          const requiredPermission = body.action === "comment-moderate" ? "comments"
+            : body.action === "media-delete" ? "media"
+            : typeof body.action === "string" && body.action.startsWith("arcade-") ? "arcade"
+            : String(body.key ?? "");
+          if (!requiredPermission || !(await hasOwnerPermission(actor, requiredPermission)))
+            return json({ error: "You do not have permission for this owner action." }, 403);
           if (body.action === "arcade-tournament-create") {
             const title = String(body.title ?? "").trim().slice(0, 60);
             const description = String(body.description ?? "").trim().slice(0, 300);

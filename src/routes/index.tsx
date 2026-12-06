@@ -4,32 +4,33 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
-import { SITE, type Member } from '@/lib/fixtures'
+import { type Member } from '@/lib/fixtures'
+import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 import { cdn, srcSet } from '@/lib/img'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/')({
+  loader: () => getHomepageSettings(),
   component: Home,
 })
 
 function Home() {
+  const homepage = Route.useLoaderData()
   return (
     <div className="relative min-h-svh overflow-clip bg-black text-white">
-      <Main visible />
+      <Main visible initialHomepage={homepage} />
     </div>
   )
 }
-type HomepageSettings = { eyebrow: string; headline: string; description: string; primaryLabel: string; primaryUrl: string; showCommunityStats: boolean; showFeaturedMembers: boolean }
-
-function Main({ visible }: { visible: boolean }) {
+function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage: HomepageSettings }) {
   const [members, setMembers] = useState<Member[]>([])
   const roster = members.filter((member) => member.featured).slice(0, 5)
   const rosterRef = useRef<HTMLElement>(null)
   const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
-  const [homepage, setHomepage] = useState<HomepageSettings>({ eyebrow: 'ETH', headline: 'A private network.', description: 'Invite-only profiles and projects.', primaryLabel: 'Discover', primaryUrl: '/discover', showCommunityStats: true, showFeaturedMembers: true })
+  const [homepage] = useState<HomepageSettings>(initialHomepage)
   useEffect(() => {
     let active = true
-    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { homepage?: HomepageSettings; arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.homepage) setHomepage((current) => ({ ...current, ...data.settings!.homepage })); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
+    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { homepage?: HomepageSettings; arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
     return () => { active = false }
   }, [])
 
