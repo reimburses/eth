@@ -71,184 +71,109 @@ const IndexRoute = IndexRouteImport.update({
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SearchRoute = SearchRouteImport.update({ id: '/search', path: '/search', getParentRoute: () => rootRouteImport } as any)
 const EditorRoute = EditorRouteImport.update({
   id: '/editor',
   path: '/editor',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LocalSetupRoute = LocalSetupRouteImport.update({
   id: '/local-setup',
   path: '/local-setup',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MembersRoute = MembersRouteImport.update({
   id: '/members',
   path: '/members',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OwnerRoute = OwnerRouteImport.update({
   id: '/owner',
   path: '/owner',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ToolkitRoute = ToolkitRouteImport.update({
   id: '/toolkit',
   path: '/toolkit',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const UsernameIndexRoute = UsernameIndexRouteImport.update({
   id: '/$username/',
   path: '/$username/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const UsernameProjectsRoute = UsernameProjectsRouteImport.update({
   id: '/$username/projects',
   path: '/$username/projects',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAdminRoute = ApiAdminRouteImport.update({
   id: '/api/admin',
   path: '/api/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAdminsRoute = ApiAdminsRouteImport.update({
   id: '/api/admins',
   path: '/api/admins',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiBadgesRoute = ApiBadgesRouteImport.update({
   id: '/api/badges',
   path: '/api/badges',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiDiscordPresenceRoute = ApiDiscordPresenceRouteImport.update({
   id: '/api/discord-presence',
   path: '/api/discord-presence',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiInvitationsRoute = ApiInvitationsRouteImport.update({
   id: '/api/invitations',
   path: '/api/invitations',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMembersRoute = ApiMembersRouteImport.update({
   id: '/api/members',
   path: '/api/members',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMusicRoute = ApiMusicRouteImport.update({
   id: '/api/music',
   path: '/api/music',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiOwnerSettingsRoute = ApiOwnerSettingsRouteImport.update({
   id: '/api/owner-settings',
   path: '/api/owner-settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OwnerIndexRoute = OwnerIndexRouteImport.update({
-  id: '/',
-  path: '/',
   getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerAdminsRoute = OwnerAdminsRouteImport.update({
   id: '/admins',
   path: '/admins',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerBadgesRoute = OwnerBadgesRouteImport.update({
   id: '/badges',
   path: '/badges',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerDiscordRoute = OwnerDiscordRouteImport.update({
   id: '/discord',
   path: '/discord',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerInvitationsRoute = OwnerInvitationsRouteImport.update({
   id: '/invitations',
   path: '/invitations',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerMembersRoute = OwnerMembersRouteImport.update({
-  id: '/members',
-  path: '/members',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerMusicRoute = OwnerMusicRouteImport.update({
   id: '/music',
   path: '/music',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const ApiAuthLocalSetupRoute = ApiAuthLocalSetupRouteImport.update({
   id: '/api/auth/local-setup',
   path: '/api/auth/local-setup',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
   id: '/api/auth/login',
   path: '/api/auth/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
   id: '/api/auth/logout',
   path: '/api/auth/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthMeRoute = ApiAuthMeRouteImport.update({
   id: '/api/auth/me',
   path: '/api/auth/me',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthRegisterRoute = ApiAuthRegisterRouteImport.update({
   id: '/api/auth/register',
   path: '/api/auth/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiCommunityFeedRoute = ApiCommunityFeedRouteImport.update({
   id: '/api/community/feed',
   path: '/api/community/feed',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiCommunityFollowRoute = ApiCommunityFollowRouteImport.update({
   id: '/api/community/follow',
   path: '/api/community/follow',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiCommunityNotificationsRoute =
   ApiCommunityNotificationsRouteImport.update({
     id: '/api/community/notifications',
@@ -258,33 +183,22 @@ const ApiCommunityNotificationsRoute =
 const ApiMediaAssetIdRoute = ApiMediaAssetIdRouteImport.update({
   id: '/api/media/$assetId',
   path: '/api/media/$assetId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMemberMediaRoute = ApiMemberMediaRouteImport.update({
   id: '/api/member/media',
   path: '/api/member/media',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMemberProfileRoute = ApiMemberProfileRouteImport.update({
   id: '/api/member/profile',
   path: '/api/member/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMemberUsernamesRoute = ApiMemberUsernamesRouteImport.update({
   id: '/api/member/usernames',
   path: '/api/member/usernames',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMusicAssetIdRoute = ApiMusicAssetIdRouteImport.update({
   id: '/$assetId',
   path: '/$assetId',
   getParentRoute: () => ApiMusicRoute,
-} as any)
 const ApiProfilesUsernameRoute = ApiProfilesUsernameRouteImport.update({
   id: '/api/profiles/$username',
   path: '/api/profiles/$username',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiSearchPeopleRoute = ApiSearchPeopleRouteImport.update({ id: '/api/search/people', path: '/api/search/people', getParentRoute: () => rootRouteImport } as any)
 const ApiSearchPostsRoute = ApiSearchPostsRouteImport.update({ id: '/api/search/posts', path: '/api/search/posts', getParentRoute: () => rootRouteImport } as any)
 const ApiSearchProjectsRoute = ApiSearchProjectsRouteImport.update({ id: '/api/search/projects', path: '/api/search/projects', getParentRoute: () => rootRouteImport } as any)
@@ -293,18 +207,12 @@ const ApiSocialGroupchatsChatIdMessagesRoute = ApiSocialGroupchatsChatIdMessages
 const OwnerProfilesIndexRoute = OwnerProfilesIndexRouteImport.update({
   id: '/profiles/',
   path: '/profiles/',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerProfilesIdRoute = OwnerProfilesIdRouteImport.update({
   id: '/profiles/$id',
   path: '/profiles/$id',
-  getParentRoute: () => OwnerRoute,
-} as any)
 const OwnerToolsSectionRoute = OwnerToolsSectionRouteImport.update({
   id: '/tools/$section',
   path: '/tools/$section',
-  getParentRoute: () => OwnerRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
@@ -362,115 +270,11 @@ export interface FileRoutesByFullPath {
   '/owner/profiles/': typeof OwnerProfilesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
-  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
-  '/search': typeof SearchRoute
-  '/api/search/people': typeof ApiSearchPeopleRoute
-  '/api/search/posts': typeof ApiSearchPostsRoute
-  '/api/search/projects': typeof ApiSearchProjectsRoute
-  '/': typeof IndexRoute
-  '/discover': typeof DiscoverRoute
-  '/editor': typeof EditorRoute
-  '/feed': typeof FeedRoute
-  '/local-setup': typeof LocalSetupRoute
-  '/login': typeof LoginRoute
-  '/members': typeof MembersRoute
-  '/notifications': typeof NotificationsRoute
-  '/privacy': typeof PrivacyRoute
-  '/terms': typeof TermsRoute
-  '/toolkit': typeof ToolkitRoute
-  '/$username/projects': typeof UsernameProjectsRoute
-  '/api/admin': typeof ApiAdminRoute
-  '/api/admins': typeof ApiAdminsRoute
-  '/api/badges': typeof ApiBadgesRoute
-  '/api/discord-presence': typeof ApiDiscordPresenceRoute
-  '/api/invitations': typeof ApiInvitationsRoute
-  '/api/members': typeof ApiMembersRoute
-  '/api/music': typeof ApiMusicRouteWithChildren
-  '/api/owner-settings': typeof ApiOwnerSettingsRoute
-  '/invite/$token': typeof InviteTokenRoute
-  '/owner/admins': typeof OwnerAdminsRoute
-  '/owner/badges': typeof OwnerBadgesRoute
-  '/owner/discord': typeof OwnerDiscordRoute
-  '/owner/invitations': typeof OwnerInvitationsRoute
-  '/owner/members': typeof OwnerMembersRoute
-  '/owner/music': typeof OwnerMusicRoute
   '/$username': typeof UsernameIndexRoute
   '/owner': typeof OwnerIndexRoute
-  '/api/auth/local-setup': typeof ApiAuthLocalSetupRoute
-  '/api/auth/login': typeof ApiAuthLoginRoute
-  '/api/auth/logout': typeof ApiAuthLogoutRoute
-  '/api/auth/me': typeof ApiAuthMeRoute
-  '/api/auth/register': typeof ApiAuthRegisterRoute
-  '/api/community/feed': typeof ApiCommunityFeedRoute
-  '/api/community/follow': typeof ApiCommunityFollowRoute
-  '/api/community/notifications': typeof ApiCommunityNotificationsRoute
-  '/api/media/$assetId': typeof ApiMediaAssetIdRoute
-  '/api/member/media': typeof ApiMemberMediaRoute
-  '/api/member/profile': typeof ApiMemberProfileRoute
-  '/api/member/usernames': typeof ApiMemberUsernamesRoute
-  '/api/music/$assetId': typeof ApiMusicAssetIdRoute
-  '/api/profiles/$username': typeof ApiProfilesUsernameRoute
-  '/owner/profiles/$id': typeof OwnerProfilesIdRoute
-  '/owner/tools/$section': typeof OwnerToolsSectionRoute
   '/owner/profiles': typeof OwnerProfilesIndexRoute
-}
 export interface FileRoutesById {
-  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
-  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
-  '/search': typeof SearchRoute
-  '/api/search/people': typeof ApiSearchPeopleRoute
-  '/api/search/posts': typeof ApiSearchPostsRoute
-  '/api/search/projects': typeof ApiSearchProjectsRoute
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/discover': typeof DiscoverRoute
-  '/editor': typeof EditorRoute
-  '/feed': typeof FeedRoute
-  '/local-setup': typeof LocalSetupRoute
-  '/login': typeof LoginRoute
-  '/members': typeof MembersRoute
-  '/notifications': typeof NotificationsRoute
-  '/owner': typeof OwnerRouteWithChildren
-  '/privacy': typeof PrivacyRoute
-  '/terms': typeof TermsRoute
-  '/toolkit': typeof ToolkitRoute
-  '/$username/projects': typeof UsernameProjectsRoute
-  '/api/admin': typeof ApiAdminRoute
-  '/api/admins': typeof ApiAdminsRoute
-  '/api/badges': typeof ApiBadgesRoute
-  '/api/discord-presence': typeof ApiDiscordPresenceRoute
-  '/api/invitations': typeof ApiInvitationsRoute
-  '/api/members': typeof ApiMembersRoute
-  '/api/music': typeof ApiMusicRouteWithChildren
-  '/api/owner-settings': typeof ApiOwnerSettingsRoute
-  '/invite/$token': typeof InviteTokenRoute
-  '/owner/admins': typeof OwnerAdminsRoute
-  '/owner/badges': typeof OwnerBadgesRoute
-  '/owner/discord': typeof OwnerDiscordRoute
-  '/owner/invitations': typeof OwnerInvitationsRoute
-  '/owner/members': typeof OwnerMembersRoute
-  '/owner/music': typeof OwnerMusicRoute
-  '/$username/': typeof UsernameIndexRoute
-  '/owner/': typeof OwnerIndexRoute
-  '/api/auth/local-setup': typeof ApiAuthLocalSetupRoute
-  '/api/auth/login': typeof ApiAuthLoginRoute
-  '/api/auth/logout': typeof ApiAuthLogoutRoute
-  '/api/auth/me': typeof ApiAuthMeRoute
-  '/api/auth/register': typeof ApiAuthRegisterRoute
-  '/api/community/feed': typeof ApiCommunityFeedRoute
-  '/api/community/follow': typeof ApiCommunityFollowRoute
-  '/api/community/notifications': typeof ApiCommunityNotificationsRoute
-  '/api/media/$assetId': typeof ApiMediaAssetIdRoute
-  '/api/member/media': typeof ApiMemberMediaRoute
-  '/api/member/profile': typeof ApiMemberProfileRoute
-  '/api/member/usernames': typeof ApiMemberUsernamesRoute
-  '/api/music/$assetId': typeof ApiMusicAssetIdRoute
-  '/api/profiles/$username': typeof ApiProfilesUsernameRoute
-  '/owner/profiles/$id': typeof OwnerProfilesIdRoute
-  '/owner/tools/$section': typeof OwnerToolsSectionRoute
-  '/owner/profiles/': typeof OwnerProfilesIndexRoute
-}
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
@@ -523,103 +327,11 @@ export interface FileRouteTypes {
     | '/owner/profiles/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/discover'
-    | '/editor'
-    | '/feed'
-    | '/local-setup'
-    | '/login'
-    | '/members'
-    | '/notifications'
-    | '/privacy'
-    | '/terms'
-    | '/toolkit'
-    | '/$username/projects'
-    | '/api/admin'
-    | '/api/admins'
-    | '/api/badges'
-    | '/api/discord-presence'
-    | '/api/invitations'
-    | '/api/members'
-    | '/api/music'
-    | '/api/owner-settings'
-    | '/invite/$token'
-    | '/owner/admins'
-    | '/owner/badges'
-    | '/owner/discord'
-    | '/owner/invitations'
-    | '/owner/members'
-    | '/owner/music'
     | '/$username'
-    | '/owner'
-    | '/api/auth/local-setup'
-    | '/api/auth/login'
-    | '/api/auth/logout'
-    | '/api/auth/me'
-    | '/api/auth/register'
-    | '/api/community/feed'
-    | '/api/community/follow'
-    | '/api/community/notifications'
-    | '/api/media/$assetId'
-    | '/api/member/media'
-    | '/api/member/profile'
-    | '/api/member/usernames'
-    | '/api/music/$assetId'
-    | '/api/profiles/$username'
-    | '/owner/profiles/$id'
-    | '/owner/tools/$section'
     | '/owner/profiles'
   id:
     | '__root__'
-    | '/'
-    | '/discover'
-    | '/editor'
-    | '/feed'
-    | '/local-setup'
-    | '/login'
-    | '/members'
-    | '/notifications'
-    | '/owner'
-    | '/privacy'
-    | '/terms'
-    | '/toolkit'
-    | '/$username/projects'
-    | '/api/admin'
-    | '/api/admins'
-    | '/api/badges'
-    | '/api/discord-presence'
-    | '/api/invitations'
-    | '/api/members'
-    | '/api/music'
-    | '/api/owner-settings'
-    | '/invite/$token'
-    | '/owner/admins'
-    | '/owner/badges'
-    | '/owner/discord'
-    | '/owner/invitations'
-    | '/owner/members'
-    | '/owner/music'
-    | '/$username/'
-    | '/owner/'
-    | '/api/auth/local-setup'
-    | '/api/auth/login'
-    | '/api/auth/logout'
-    | '/api/auth/me'
-    | '/api/auth/register'
-    | '/api/community/feed'
-    | '/api/community/follow'
-    | '/api/community/notifications'
-    | '/api/media/$assetId'
-    | '/api/member/media'
-    | '/api/member/profile'
-    | '/api/member/usernames'
-    | '/api/music/$assetId'
-    | '/api/profiles/$username'
-    | '/owner/profiles/$id'
-    | '/owner/tools/$section'
-    | '/owner/profiles/'
   fileRoutesById: FileRoutesById
-}
 export interface RootRouteChildren {
   ApiSocialGroupchatsRoute: typeof ApiSocialGroupchatsRoute
   ApiSocialGroupchatsChatIdMessagesRoute: typeof ApiSocialGroupchatsChatIdMessagesRoute
@@ -663,7 +375,6 @@ export interface RootRouteChildren {
   ApiMemberProfileRoute: typeof ApiMemberProfileRoute
   ApiProfilesUsernameRoute: typeof ApiProfilesUsernameRoute
   ApiMemberUsernamesRoute: typeof ApiMemberUsernamesRoute
-}
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
@@ -685,325 +396,232 @@ declare module '@tanstack/react-router' {
       path: '/discover'
       fullPath: '/discover'
       preLoaderRoute: typeof DiscoverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/editor': {
       id: '/editor'
       path: '/editor'
       fullPath: '/editor'
       preLoaderRoute: typeof EditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/feed': {
       id: '/feed'
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/local-setup': {
       id: '/local-setup'
       path: '/local-setup'
       fullPath: '/local-setup'
       preLoaderRoute: typeof LocalSetupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/members': {
       id: '/members'
       path: '/members'
       fullPath: '/members'
       preLoaderRoute: typeof MembersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/notifications': {
       id: '/notifications'
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/owner': {
       id: '/owner'
       path: '/owner'
       fullPath: '/owner'
       preLoaderRoute: typeof OwnerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/terms': {
       id: '/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/toolkit': {
       id: '/toolkit'
       path: '/toolkit'
       fullPath: '/toolkit'
       preLoaderRoute: typeof ToolkitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/$username/': {
       id: '/$username/'
       path: '/$username'
       fullPath: '/$username/'
       preLoaderRoute: typeof UsernameIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/$username/projects': {
       id: '/$username/projects'
       path: '/$username/projects'
       fullPath: '/$username/projects'
       preLoaderRoute: typeof UsernameProjectsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/admin': {
       id: '/api/admin'
       path: '/api/admin'
       fullPath: '/api/admin'
       preLoaderRoute: typeof ApiAdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/admins': {
       id: '/api/admins'
       path: '/api/admins'
       fullPath: '/api/admins'
       preLoaderRoute: typeof ApiAdminsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/badges': {
       id: '/api/badges'
       path: '/api/badges'
       fullPath: '/api/badges'
       preLoaderRoute: typeof ApiBadgesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/discord-presence': {
       id: '/api/discord-presence'
       path: '/api/discord-presence'
       fullPath: '/api/discord-presence'
       preLoaderRoute: typeof ApiDiscordPresenceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/invitations': {
       id: '/api/invitations'
       path: '/api/invitations'
       fullPath: '/api/invitations'
       preLoaderRoute: typeof ApiInvitationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/members': {
       id: '/api/members'
       path: '/api/members'
       fullPath: '/api/members'
       preLoaderRoute: typeof ApiMembersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/music': {
       id: '/api/music'
       path: '/api/music'
       fullPath: '/api/music'
       preLoaderRoute: typeof ApiMusicRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/owner-settings': {
       id: '/api/owner-settings'
       path: '/api/owner-settings'
       fullPath: '/api/owner-settings'
       preLoaderRoute: typeof ApiOwnerSettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/invite/$token': {
       id: '/invite/$token'
       path: '/invite/$token'
       fullPath: '/invite/$token'
       preLoaderRoute: typeof InviteTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/owner/': {
       id: '/owner/'
-      path: '/'
       fullPath: '/owner/'
       preLoaderRoute: typeof OwnerIndexRouteImport
       parentRoute: typeof OwnerRoute
-    }
     '/owner/admins': {
       id: '/owner/admins'
       path: '/admins'
       fullPath: '/owner/admins'
       preLoaderRoute: typeof OwnerAdminsRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/badges': {
       id: '/owner/badges'
       path: '/badges'
       fullPath: '/owner/badges'
       preLoaderRoute: typeof OwnerBadgesRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/discord': {
       id: '/owner/discord'
       path: '/discord'
       fullPath: '/owner/discord'
       preLoaderRoute: typeof OwnerDiscordRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/invitations': {
       id: '/owner/invitations'
       path: '/invitations'
       fullPath: '/owner/invitations'
       preLoaderRoute: typeof OwnerInvitationsRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/members': {
       id: '/owner/members'
-      path: '/members'
       fullPath: '/owner/members'
       preLoaderRoute: typeof OwnerMembersRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/music': {
       id: '/owner/music'
       path: '/music'
       fullPath: '/owner/music'
       preLoaderRoute: typeof OwnerMusicRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/api/auth/local-setup': {
       id: '/api/auth/local-setup'
       path: '/api/auth/local-setup'
       fullPath: '/api/auth/local-setup'
       preLoaderRoute: typeof ApiAuthLocalSetupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/login': {
       id: '/api/auth/login'
       path: '/api/auth/login'
       fullPath: '/api/auth/login'
       preLoaderRoute: typeof ApiAuthLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/logout': {
       id: '/api/auth/logout'
       path: '/api/auth/logout'
       fullPath: '/api/auth/logout'
       preLoaderRoute: typeof ApiAuthLogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/me': {
       id: '/api/auth/me'
       path: '/api/auth/me'
       fullPath: '/api/auth/me'
       preLoaderRoute: typeof ApiAuthMeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/register': {
       id: '/api/auth/register'
       path: '/api/auth/register'
       fullPath: '/api/auth/register'
       preLoaderRoute: typeof ApiAuthRegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/community/feed': {
       id: '/api/community/feed'
       path: '/api/community/feed'
       fullPath: '/api/community/feed'
       preLoaderRoute: typeof ApiCommunityFeedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/community/follow': {
       id: '/api/community/follow'
       path: '/api/community/follow'
       fullPath: '/api/community/follow'
       preLoaderRoute: typeof ApiCommunityFollowRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/community/notifications': {
       id: '/api/community/notifications'
       path: '/api/community/notifications'
       fullPath: '/api/community/notifications'
       preLoaderRoute: typeof ApiCommunityNotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/media/$assetId': {
       id: '/api/media/$assetId'
       path: '/api/media/$assetId'
       fullPath: '/api/media/$assetId'
       preLoaderRoute: typeof ApiMediaAssetIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/member/media': {
       id: '/api/member/media'
       path: '/api/member/media'
       fullPath: '/api/member/media'
       preLoaderRoute: typeof ApiMemberMediaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/member/profile': {
       id: '/api/member/profile'
       path: '/api/member/profile'
       fullPath: '/api/member/profile'
       preLoaderRoute: typeof ApiMemberProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/member/usernames': {
       id: '/api/member/usernames'
       path: '/api/member/usernames'
       fullPath: '/api/member/usernames'
       preLoaderRoute: typeof ApiMemberUsernamesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/music/$assetId': {
       id: '/api/music/$assetId'
       path: '/$assetId'
       fullPath: '/api/music/$assetId'
       preLoaderRoute: typeof ApiMusicAssetIdRouteImport
       parentRoute: typeof ApiMusicRoute
-    }
     '/api/profiles/$username': {
       id: '/api/profiles/$username'
       path: '/api/profiles/$username'
       fullPath: '/api/profiles/$username'
       preLoaderRoute: typeof ApiProfilesUsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/owner/profiles/': {
       id: '/owner/profiles/'
       path: '/profiles'
       fullPath: '/owner/profiles/'
       preLoaderRoute: typeof OwnerProfilesIndexRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/profiles/$id': {
       id: '/owner/profiles/$id'
       path: '/profiles/$id'
       fullPath: '/owner/profiles/$id'
       preLoaderRoute: typeof OwnerProfilesIdRouteImport
-      parentRoute: typeof OwnerRoute
-    }
     '/owner/tools/$section': {
       id: '/owner/tools/$section'
       path: '/tools/$section'
       fullPath: '/owner/tools/$section'
       preLoaderRoute: typeof OwnerToolsSectionRouteImport
-      parentRoute: typeof OwnerRoute
-    }
   }
-}
 
 interface OwnerRouteChildren {
   OwnerAdminsRoute: typeof OwnerAdminsRoute
@@ -1016,7 +634,6 @@ interface OwnerRouteChildren {
   OwnerProfilesIdRoute: typeof OwnerProfilesIdRoute
   OwnerToolsSectionRoute: typeof OwnerToolsSectionRoute
   OwnerProfilesIndexRoute: typeof OwnerProfilesIndexRoute
-}
 
 const OwnerRouteChildren: OwnerRouteChildren = {
   OwnerAdminsRoute: OwnerAdminsRoute,
@@ -1029,17 +646,14 @@ const OwnerRouteChildren: OwnerRouteChildren = {
   OwnerProfilesIdRoute: OwnerProfilesIdRoute,
   OwnerToolsSectionRoute: OwnerToolsSectionRoute,
   OwnerProfilesIndexRoute: OwnerProfilesIndexRoute,
-}
 
 const OwnerRouteWithChildren = OwnerRoute._addFileChildren(OwnerRouteChildren)
 
 interface ApiMusicRouteChildren {
   ApiMusicAssetIdRoute: typeof ApiMusicAssetIdRoute
-}
 
 const ApiMusicRouteChildren: ApiMusicRouteChildren = {
   ApiMusicAssetIdRoute: ApiMusicAssetIdRoute,
-}
 
 const ApiMusicRouteWithChildren = ApiMusicRoute._addFileChildren(
   ApiMusicRouteChildren,
@@ -1088,7 +702,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMemberProfileRoute: ApiMemberProfileRoute,
   ApiMemberUsernamesRoute: ApiMemberUsernamesRoute,
   ApiProfilesUsernameRoute: ApiProfilesUsernameRoute,
-}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
@@ -1099,5 +712,3 @@ declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
