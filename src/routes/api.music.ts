@@ -24,7 +24,7 @@ export const Route = createFileRoute('/api/music')({
           enabled: settings?.enabled ?? false,
           src: settings?.assetUrl ?? null,
           volume: settings?.volume ?? 25,
-          autoplay: settings?.autoplay ?? false,
+          autoplay: settings?.autoplay ?? true,
         })
       },
     },
