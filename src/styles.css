@@ -1030,18 +1030,19 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
 #eth-experience-atmosphere {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 40;
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  background-color: var(--eth-exp-bg-color, #050505);
+  background: transparent;
   opacity: 1;
 }
 #eth-experience-atmosphere::before {
   content: '';
   position: absolute;
   inset: -8%;
-  opacity: var(--eth-exp-opacity, .42);
+  opacity: calc(var(--eth-exp-opacity, .42) * .72);
+  mix-blend-mode: screen;
   transform: translate3d(0, var(--eth-exp-parallax-y, 0px), 0) scale(calc(var(--eth-exp-scale, 1.1) + var(--eth-exp-scroll, 0) * var(--eth-exp-zoom, .18) * .12));
   background-image: var(--eth-exp-background), var(--eth-exp-montage), radial-gradient(ellipse at 50% 10%, rgba(150,160,185,.14), transparent 58%), linear-gradient(135deg, #090a0e, #030304 70%);
   background-position: var(--eth-exp-position, center center), center, center, center;
@@ -1055,7 +1056,8 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
   content: '';
   position: absolute;
   inset: -25%;
-  opacity: .42;
+  opacity: .22;
+  mix-blend-mode: screen;
   background: radial-gradient(ellipse at 18% 58%, rgba(174,184,205,.10), transparent 38%), radial-gradient(ellipse at 78% 28%, rgba(126,140,166,.10), transparent 42%), radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.035), transparent 48%);
   filter: blur(42px);
   transform: translate3d(calc(var(--eth-exp-scroll, 0) * -2%), calc(var(--eth-exp-scroll, 0) * 3%), 0);
@@ -1096,7 +1098,6 @@ html[data-eth-profile-effects="false"] .profile-customized.profile-effect-none::
   95% { transform: translate3d(-2px,1px,0); }
   96% { transform: translate3d(0,0,0); }
 }
-body:has(#eth-experience-atmosphere) > div:not(#eth-experience-atmosphere) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   #eth-experience-atmosphere:not([data-force-motion='true'])::before,
   #eth-experience-atmosphere:not([data-force-motion='true'])::after,
