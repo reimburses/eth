@@ -124,7 +124,6 @@ export function PlatformRuntime() {
           const portalColor = /^#[0-9a-f]{6}$/i.test(String(experience.portalColor)) ? String(experience.portalColor) : '#111318'
           const portalDuration = Math.max(300, Math.min(3000, Number(experience.portalDuration ?? 1150)))
           atmosphere.style.setProperty('--eth-exp-portal-duration', portalDuration + 'ms')
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
           const forceMotion = experience.respectReducedMotion === false
           atmosphere.dataset.forceMotion = forceMotion ? 'true' : 'false'
           let frame = 0
