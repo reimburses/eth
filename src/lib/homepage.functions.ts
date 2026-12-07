@@ -49,6 +49,11 @@ export type ExperienceSettings = {
   enabled: boolean
   portalEnabled: boolean
   portalShape: string
+  portalDuration: number
+  montageUrl: string
+  scanlines: boolean
+  chromatic: boolean
+  glitch: boolean
   portalColor: string
   backgroundColor: string
   backgroundImage: string
@@ -84,7 +89,7 @@ export type ExperienceSettings = {
 }
 
 const experienceDefaults: ExperienceSettings = {
-  enabled: false, portalEnabled: true, portalShape: 'organic', portalColor: '#111318',
+  enabled: false, portalEnabled: true, portalShape: 'organic', portalDuration: 1150, montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -113,6 +118,8 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       enabled: value.enabled === true,
       portalEnabled: value.portalEnabled !== false,
       portalShape: ['organic', 'diamond', 'circle'].includes(String(value.portalShape)) ? String(value.portalShape) : experienceDefaults.portalShape,
+      portalDuration: number('portalDuration', 300, 3000), montageUrl: string('montageUrl', 1000),
+      scanlines: value.scanlines === true, chromatic: value.chromatic === true, glitch: value.glitch === true,
       portalColor: /^#[0-9a-f]{6}$/i.test(String(value.portalColor)) ? String(value.portalColor) : experienceDefaults.portalColor,
       backgroundColor: /^#[0-9a-f]{6}$/i.test(String(value.backgroundColor)) ? String(value.backgroundColor) : experienceDefaults.backgroundColor,
       backgroundImage: string('backgroundImage', 1000),
