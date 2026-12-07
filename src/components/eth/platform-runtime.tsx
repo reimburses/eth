@@ -121,7 +121,6 @@ export function PlatformRuntime() {
           atmosphere.dataset.chromatic = experience.chromatic === true ? 'true' : 'false'
           atmosphere.dataset.portal = experience.portalEnabled === false ? 'false' : 'true'
           atmosphere.dataset.portalShape = ['organic', 'diamond', 'circle'].includes(String(experience.portalShape)) ? String(experience.portalShape) : 'organic'
-          const portalColor = /^#[0-9a-f]{6}$/i.test(String(experience.portalColor)) ? String(experience.portalColor) : '#111318'
           const portalDuration = Math.max(300, Math.min(3000, Number(experience.portalDuration ?? 1150)))
           atmosphere.style.setProperty('--eth-exp-portal-duration', portalDuration + 'ms')
           const forceMotion = experience.respectReducedMotion === false
