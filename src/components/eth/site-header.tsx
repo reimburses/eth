@@ -77,12 +77,9 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
   return (
     <>
     <header
-      className={cn(
-        'sticky top-0 z-40 border-b',
-        transparent ? 'border-transparent' : 'border-border bg-background/70 backdrop-blur-md',
-      )}
+      className={cn('eth-site-header', transparent && 'border-transparent')}
     >
-      <div className="mx-auto flex h-14 max-w-content items-center justify-between px-4 sm:px-6">
+      <div className="eth-site-header__inner mx-auto flex max-w-content items-center justify-between px-4 sm:px-6">
         <Link to="/" className="rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="ETH home">
           <Wordmark />
         </Link>
@@ -105,7 +102,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           <button type="button" onClick={() => setPaletteOpen(true)} className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-2 text-[11px] text-text-3 transition hover:text-foreground" aria-label="Open command palette"><Command className="size-3.5"/><span>⌘K</span></button>
           <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground">Discord</a>
           <span className="mx-1 h-4 w-px bg-border" />
-          <Link to="/login" className="rounded-md border border-border bg-white/[0.04] px-3 py-2 text-foreground transition-colors hover:bg-white/[0.08]">Sign in</Link>
+          <Link to="/login" className="eth-site-header__sign-in rounded-md border border-border bg-white/[0.04] px-3 py-2 text-foreground transition-colors hover:bg-white/[0.08]">Sign in</Link>
         </nav>
         <Sheet>
           <SheetTrigger className="rounded-md p-2 text-text-2 hover:text-foreground sm:hidden" aria-label="Open menu">
