@@ -76,7 +76,7 @@ function Discover() {
 
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="eth-page-discover flex min-h-svh flex-col">
       <SiteHeader />
       <main className="mx-auto w-full max-w-content flex-1 px-4 py-12 sm:px-6">
         <div className="flex items-end justify-between gap-4">

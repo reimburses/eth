@@ -579,7 +579,7 @@ export function ProfileView({ m }: { m: Member }) {
 
   return (
     <div
-      className={cn('profile-customized relative min-h-full', 'profile-cursor-' + customization.cursor, 'profile-effect-' + customization.effect, 'profile-entrance-' + customization.entrance, customization.cursorTrail && 'profile-has-trail', `profile-card-${customization.cardDesign ?? 'default'}`)}
+      className={cn('eth-profile-customized profile-customized relative min-h-full', 'profile-cursor-' + customization.cursor, 'profile-effect-' + customization.effect, 'profile-entrance-' + customization.entrance, customization.cursorTrail && 'profile-has-trail', `profile-card-${customization.cardDesign ?? 'default'}`)}
       data-card-design={customization.cardDesign ?? 'default'}
       data-cursor-trail-style={customization.cursorTrailStyle ?? 'dots'}
       data-section-spacing={customization.sectionSpacing ?? 'normal'}

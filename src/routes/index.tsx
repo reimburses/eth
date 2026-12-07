@@ -94,8 +94,8 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
         </section>
       )}
 
-      <header className="sticky top-0 z-50 mx-auto flex w-full max-w-content items-center justify-between border-b border-white/[0.08] bg-black/75 px-4 py-5 backdrop-blur-xl sm:px-6">
-        <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/65" aria-label="ETH home">
+      <header className="eth-site-header sticky top-0 z-50 mx-auto flex w-full items-center justify-between px-4 py-4 sm:px-6">
+        <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-white/80" aria-label="ETH home">
           <EthMark className="size-4" /> ethereums.me
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
@@ -106,47 +106,45 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
         </nav>
       </header>
 
-      <section className="grain relative flex min-h-svh flex-col overflow-hidden bg-black">
-        <img
-          src={cdn('/img/hero.png', 1600)}
-          srcSet={srcSet('/img/hero.png', [800, 1200, 1600, 2400])}
-          sizes="100vw"
-          alt=""
-          className={cn(
-            'absolute inset-0 h-full w-full object-cover object-[35%_50%] brightness-[0.32] saturate-[0.65] transition-transform duration-[2400ms] ease-out motion-reduce:transition-none',
-            visible ? 'scale-100' : 'scale-105',
-          )}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black" />
-        <div className="vignette pointer-events-none absolute inset-0" />
-
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-12 text-center">
-          <h1 className={cn('flex items-center gap-4 text-5xl font-semibold tracking-[0.22em] text-white sm:text-6xl', visible && 'eth-rise')}>
-            <EthMark className="size-10 sm:size-12" />
-            <span className="mr-[-0.22em]">{homepage.eyebrow || 'ETH'}</span>
-          </h1>
-          <p className={cn('mt-6 max-w-lg text-base text-white/85', visible && 'eth-rise [animation-delay:150ms]')}>{homepage.headline || SITE.tagline}</p>
-          <p className={cn('mt-2 max-w-md text-sm leading-relaxed text-white/50', visible && 'eth-rise [animation-delay:250ms]')}>{homepage.description || SITE.supporting}</p>
-          <div className={cn('mt-9 flex flex-wrap items-center justify-center gap-2', visible && 'eth-rise [animation-delay:350ms]')}>
-            <a href={homepage.primaryUrl || '/discover'} className="eth-button eth-button-primary">
-              {homepage.primaryLabel || 'Discover'} <ArrowUpRight className="size-3.5" />
-            </a>
-            {homepage.showFeaturedMembers && roster.length > 0 && <button
-              type="button"
-              onClick={() => rosterRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="eth-button eth-button-secondary"
-            >
-              Members
-            </button>}
-            <a href="https://discord.gg/Zgfnu3j4h" target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
-              Discord <ArrowUpRight className="size-3.5" />
-            </a>
+      <section className="eth-home-hero" aria-labelledby="eth-home-title">
+        <div className="eth-home-hero__inner">
+          <div className="eth-home-hero__main">
+            <p className="eth-home-hero__eyebrow">A private corner of the internet <span className="text-white/30">/</span> est. by its members</p>
+            <h1 id="eth-home-title" className={cn('eth-home-hero__title', visible && 'eth-rise')}>
+              <EthMark />
+              <span className="mr-[-0.08em]">{homepage.eyebrow || 'ETH'}</span>
+            </h1>
+            <p className="eth-home-hero__headline">{homepage.headline || SITE.tagline}</p>
+            <p className="eth-home-hero__description">{homepage.description || SITE.supporting}</p>
+            <div className="eth-home-hero__actions">
+              <a href={homepage.primaryUrl || '/discover'} className="eth-button eth-button-primary">
+                {homepage.primaryLabel || 'Discover'} <ArrowUpRight className="size-3.5" />
+              </a>
+              {homepage.showFeaturedMembers && roster.length > 0 && <button
+                type="button"
+                onClick={() => rosterRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                className="eth-button eth-button-secondary"
+              >
+                Meet the members
+              </button>}
+              <a href="https://discord.gg/Zgfnu3j4h" target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
+                Discord <ArrowUpRight className="size-3.5" />
+              </a>
+            </div>
           </div>
+          <aside className="eth-home-hero__side" aria-label="Inside ETH">
+            <p className="eth-home-hero__side-label">A small index</p>
+            <div className="eth-home-hero__index">
+              <div className="eth-home-hero__index-item"><span>01</span><span>People, not metrics</span></div>
+              <div className="eth-home-hero__index-item"><span>02</span><span>Profiles with personality</span></div>
+              <div className="eth-home-hero__index-item"><span>03</span><span>Things made together</span></div>
+            </div>
+          </aside>
         </div>
-
-        <div className="relative z-10 mx-auto flex w-full max-w-content items-center justify-between border-t border-white/[0.08] px-4 py-5 text-[10px] uppercase tracking-[0.18em] text-white/40 sm:px-6">
-          <span>Invite only</span>
-          {homepage.showCommunityStats && <span className="font-mono tracking-normal">{members.length} members</span>}
+        <div className="eth-home-hero__footer">
+          <span>Invite only · Member built</span>
+          {homepage.showCommunityStats && <span>{members.length.toString().padStart(2, '0')} people here</span>}
+          {!homepage.showCommunityStats && <span>ethereums.me</span>}
         </div>
       </section>
 

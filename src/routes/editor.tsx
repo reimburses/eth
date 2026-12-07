@@ -669,7 +669,7 @@ function Editor() {
   const setupComplete = setupSteps.filter(step => step.done).length;
 
   return (
-    <div className="space-y-6">
+    <div className="eth-page-editor space-y-6">
       {showOnboarding && setupComplete < setupSteps.length && <section className="rounded-xl border border-border bg-eth-bg-2 p-4 sm:p-5" aria-labelledby="profile-setup-title">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-text-3">Getting started</p><h2 id="profile-setup-title" className="mt-1 text-sm font-semibold">Make your profile yours</h2><p className="mt-1 text-xs text-text-3">{setupComplete} of {setupSteps.length} essentials completed. Your changes stay in draft until you publish.</p></div><button type="button" onClick={() => { setShowOnboarding(false); try { localStorage.setItem("eth-profile-onboarding-dismissed", "1"); } catch { /* storage is optional */ } }} className="rounded-md px-2 py-1 text-[10px] text-text-3 hover:text-foreground">Dismiss</button></div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#758DEB] transition-all" style={{ width: (setupComplete / setupSteps.length * 100) + "%" }}/></div>

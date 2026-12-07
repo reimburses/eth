@@ -15,8 +15,8 @@ export function SiteFooter() {
   }, [])
   const supportHref = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportContact) ? `mailto:${supportContact}` : supportContact
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-content flex-col gap-3 px-4 py-6 text-xs text-text-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="eth-site-footer">
+      <div className="eth-site-footer__inner mx-auto flex max-w-content flex-col gap-3 px-4 py-6 text-xs text-text-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-2">
           <EthMark className="size-3.5 text-text-2" />
           <span>© {new Date().getFullYear()} {siteName}. Invite only.</span>

@@ -122,7 +122,7 @@ function MembersPage() {
     .slice(0, 5)
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="eth-page-members flex min-h-svh flex-col bg-background">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-10">
