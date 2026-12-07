@@ -1,43 +1,43 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
 import { SITE, type Member } from '@/lib/fixtures'
-import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
+import { getExperienceSettings, getHomepageSettings, type ExperienceSettings, type HomepageSettings } from '@/lib/homepage.functions'
 import { cdn, srcSet } from '@/lib/img'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/')({
-  loader: () => getHomepageSettings(),
+  loader: async () => { const [homepage, experience] = await Promise.all([getHomepageSettings(), getExperienceSettings()]); return { homepage, experience } },
   component: Home,
 })
 
 function Home() {
-  const homepage = Route.useLoaderData()
+  const { homepage, experience } = Route.useLoaderData()
   return (
     <div className="relative min-h-svh overflow-clip bg-black text-white">
-      <Main visible initialHomepage={homepage} />
+      <Main visible initialHomepage={homepage} initialExperience={experience} />
     </div>
   )
 }
-function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage: HomepageSettings }) {
+function Main({ visible, initialHomepage, initialExperience }: { visible: boolean; initialHomepage: HomepageSettings; initialExperience: ExperienceSettings }) {
   const [members, setMembers] = useState<Member[]>([])
   const roster = members.filter((member) => member.featured).slice(0, 5)
   const rosterRef = useRef<HTMLElement>(null)
   const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
   const [homepage] = useState<HomepageSettings>(initialHomepage)
-  const [experience, setExperience] = useState<{ enabled?: boolean; portalEnabled?: boolean; portalShape?: string; portalColor?: string; backgroundImage?: string; backgroundColor?: string; backgroundPosition?: string; previewTopLeft?: string; previewEyebrow?: string; previewHeadline?: string; previewDescription?: string; previewFooterLeft?: string }>({})
+  const [experience] = useState<ExperienceSettings>(initialExperience)
   const introRef = useRef<HTMLElement>(null)
   const [introProgress, setIntroProgress] = useState(0)
   useEffect(() => {
     let active = true
-    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { homepage?: HomepageSettings; experience?: typeof experience; arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.experience) setExperience(data.settings.experience); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
+    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
     return () => { active = false }
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = introRef.current
     if (!section || experience.enabled !== true || experience.portalEnabled === false) return
     let frame = 0
@@ -58,7 +58,7 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
       window.removeEventListener('resize', update)
       if (frame) window.cancelAnimationFrame(frame)
     }
-  }, [experience.enabled, experience.portalEnabled])
+  }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
 
   const revealProgress = Math.max(0, Math.min(1, introProgress))
   const portalClip = revealProgress >= 0.99 ? 'inset(0)' : experience.portalShape === 'circle'
@@ -70,7 +70,7 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
   return (
     <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
-        <section ref={introRef} className="relative h-[185svh] bg-black" aria-label="Scroll to enter ETH">
+        <section ref={introRef} className="relative bg-black" style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
             <div className="absolute inset-0 transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none" style={{ clipPath: portalClip, backgroundColor: '#030405' }}>
