@@ -43,3 +43,99 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
     return defaults
   }
 })
+
+
+export type ExperienceSettings = {
+  enabled: boolean
+  portalEnabled: boolean
+  portalShape: string
+  portalColor: string
+  backgroundColor: string
+  backgroundImage: string
+  backgroundPosition: string
+  backgroundScale: number
+  backgroundOpacity: number
+  backgroundBrightness: number
+  backgroundPattern: string
+  patternOpacity: number
+  patternScale: number
+  patternMotion: boolean
+  fog: boolean
+  ambient: boolean
+  vignette: boolean
+  grain: boolean
+  scrollLength: number
+  parallax: number
+  scrollZoom: number
+  showProgress: boolean
+  showTopLabels: boolean
+  showBottomLabels: boolean
+  respectReducedMotion: boolean
+  previewTopLeft: string
+  previewTopRight: string
+  previewEyebrow: string
+  previewHeadline: string
+  previewDescription: string
+  previewAction: string
+  previewFooterLeft: string
+  previewFooterRight: string
+  scrollHint: string
+  progressLabel: string
+}
+
+const experienceDefaults: ExperienceSettings = {
+  enabled: false, portalEnabled: true, portalShape: 'organic', portalColor: '#111318',
+  backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
+  backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
+  backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
+  fog: true, ambient: true, vignette: true, grain: true, scrollLength: 85,
+  parallax: 34, scrollZoom: 18, showProgress: true, showTopLabels: true,
+  showBottomLabels: true, respectReducedMotion: true, previewTopLeft: 'ETH / PRIVATE NETWORK',
+  previewTopRight: 'EXPERIENCE PREVIEW', previewEyebrow: 'A PRIVATE NETWORK',
+  previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.',
+  previewAction: 'A PLACE TO BE YOURSELF', previewFooterLeft: 'SCROLL TO ENTER',
+  previewFooterRight: '01 / 04', scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING',
+}
+
+export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(async (): Promise<ExperienceSettings> => {
+  try {
+    const [row] = await db.select({ value: platformSettings.value })
+      .from(platformSettings)
+      .where(eq(platformSettings.key, 'experience'))
+      .limit(1)
+    const value = row?.value ?? {}
+    const string = (key: keyof ExperienceSettings, max: number) =>
+      typeof value[key] === 'string' ? String(value[key]).slice(0, max) : experienceDefaults[key] as string
+    const number = (key: keyof ExperienceSettings, min: number, max: number) =>
+      typeof value[key] === 'number' ? Math.max(min, Math.min(max, Number(value[key]))) : experienceDefaults[key] as number
+    return {
+      ...experienceDefaults,
+      enabled: value.enabled === true,
+      portalEnabled: value.portalEnabled !== false,
+      portalShape: ['organic', 'diamond', 'circle'].includes(String(value.portalShape)) ? String(value.portalShape) : experienceDefaults.portalShape,
+      portalColor: /^#[0-9a-f]{6}$/i.test(String(value.portalColor)) ? String(value.portalColor) : experienceDefaults.portalColor,
+      backgroundColor: /^#[0-9a-f]{6}$/i.test(String(value.backgroundColor)) ? String(value.backgroundColor) : experienceDefaults.backgroundColor,
+      backgroundImage: string('backgroundImage', 1000),
+      backgroundPosition: string('backgroundPosition', 80),
+      backgroundScale: number('backgroundScale', 100, 180),
+      backgroundOpacity: number('backgroundOpacity', 0, 100),
+      backgroundBrightness: number('backgroundBrightness', 10, 100),
+      backgroundPattern: ['none', 'clouds', 'aurora', 'stars', 'topographic', 'grid'].includes(String(value.backgroundPattern)) ? String(value.backgroundPattern) : experienceDefaults.backgroundPattern,
+      patternOpacity: number('patternOpacity', 0, 100),
+      patternScale: number('patternScale', 50, 200),
+      patternMotion: value.patternMotion !== false,
+      fog: value.fog !== false, ambient: value.ambient !== false, vignette: value.vignette !== false,
+      grain: value.grain !== false, scrollLength: number('scrollLength', 40, 240),
+      parallax: number('parallax', 0, 100), scrollZoom: number('scrollZoom', 0, 100),
+      showProgress: value.showProgress !== false, showTopLabels: value.showTopLabels !== false,
+      showBottomLabels: value.showBottomLabels !== false, respectReducedMotion: value.respectReducedMotion !== false,
+      previewTopLeft: string('previewTopLeft', 40), previewTopRight: string('previewTopRight', 40),
+      previewEyebrow: string('previewEyebrow', 60), previewHeadline: string('previewHeadline', 100),
+      previewDescription: string('previewDescription', 240), previewAction: string('previewAction', 60),
+      previewFooterLeft: string('previewFooterLeft', 40), previewFooterRight: string('previewFooterRight', 24),
+      scrollHint: string('scrollHint', 48), progressLabel: string('progressLabel', 48),
+    }
+  } catch {
+    return experienceDefaults
+  }
+})
