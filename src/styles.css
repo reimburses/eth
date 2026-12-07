@@ -1337,3 +1337,124 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
 @media (prefers-reduced-motion: reduce) {
   .eth-home-hero *, .eth-site-header * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Page-specific composition. These hooks let each part of ETH have its own rhythm. */
+.eth-page-members main,
+.eth-page-discover main { padding-top: clamp(34px, 5vw, 68px); padding-bottom: 88px; }
+.eth-page-members main > div:first-child {
+  border-bottom-color: rgba(255,255,255,.2);
+  padding-bottom: 22px;
+  margin-bottom: 58px;
+}
+.eth-page-members main h1,
+.eth-page-discover main h1,
+.eth-page-feed main h1,
+.eth-page-social h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -.075em;
+}
+.eth-page-members main h1 { font-size: clamp(3.4rem, 8vw, 6.5rem); line-height: .92; }
+.eth-page-members main section:first-of-type { margin-bottom: 40px; }
+.eth-page-members main input,
+.eth-page-discover main input { min-height: 48px; border-radius: 3px; background: #050505; }
+.eth-page-members main [role='tablist'] button,
+.eth-page-discover main [role='tablist'] button { padding-top: 13px; padding-bottom: 13px; }
+.eth-page-members main .rounded-xl,
+.eth-page-members main .rounded-2xl,
+.eth-page-discover main .rounded-xl,
+.eth-page-discover main .rounded-2xl { border-radius: 4px; }
+.eth-page-discover main > div:first-child {
+  border-bottom: 1px solid rgba(255,255,255,.16);
+  padding-bottom: 22px;
+}
+.eth-page-discover main > div:first-child h1 { font-size: clamp(2.7rem, 6vw, 4.6rem); line-height: .95; }
+.eth-page-discover main > .mt-8 { margin-top: 36px; }
+.eth-page-discover main > .mt-12 { margin-top: 64px; }
+.eth-page-discover main a.group { border-radius: 4px; }
+.eth-page-discover main a.group:hover { border-color: rgba(198,242,119,.55); }
+
+.eth-page-feed main { max-width: 850px; padding-top: 56px; padding-bottom: 100px; }
+.eth-page-feed main > div:first-child {
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255,255,255,.18);
+}
+.eth-page-feed main > div:first-child h1 { font-size: clamp(2.8rem, 6vw, 4.4rem); line-height: .95; }
+.eth-page-feed article {
+  border-radius: 4px;
+  border-color: rgba(255,255,255,.14);
+  background: #050505;
+  padding: clamp(16px, 3vw, 24px);
+}
+.eth-page-feed article > div:last-child { border-top-color: rgba(255,255,255,.14); }
+
+.eth-page-social { background: #000; }
+.eth-page-social > div:nth-child(2) { padding-top: 8px; }
+.eth-page-social .rounded-2xl,
+.eth-page-social .rounded-xl,
+.eth-page-social .rounded-lg { border-radius: 4px; }
+.eth-page-social aside > div,
+.eth-page-social article { border-color: rgba(255,255,255,.14); }
+.eth-page-social [class*='bg-white/[.025]'],
+.eth-page-social [class*='bg-white/[.02]'] { background: #050505; }
+.eth-page-social button { transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+
+.eth-page-editor {
+  --editor-line: rgba(255,255,255,.15);
+  --editor-panel: #060606;
+  color: #f4f4f0;
+}
+.eth-page-editor .rounded-xl,
+.eth-page-editor .rounded-2xl,
+.eth-page-editor .rounded-lg { border-radius: 4px; }
+.eth-page-editor [class*='bg-eth-bg-2'],
+.eth-page-editor [class*='bg-white/[.025]'] { background-color: var(--editor-panel); }
+.eth-page-editor [class*='border-border'] { border-color: var(--editor-line); }
+.eth-page-editor input,
+.eth-page-editor textarea,
+.eth-page-editor select { border-radius: 3px; }
+
+.eth-page-owner { background: #000; }
+.eth-page-owner > aside {
+  border-right-color: rgba(255,255,255,.16);
+  background: #040404;
+}
+.eth-page-owner > div > header {
+  border-bottom-color: rgba(255,255,255,.16);
+  background: #000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.eth-page-owner > div > div { max-width: 1320px; }
+.eth-owner-dashboard { --border: rgba(255,255,255,.15); }
+.eth-owner-dashboard h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: .98; }
+.eth-owner-dashboard section { border-radius: 4px !important; }
+.eth-owner-dashboard section > div,
+.eth-owner-dashboard section > a { border-radius: 4px; }
+
+.eth-profile-customized {
+  --profile-surface: rgba(5,5,5,.92);
+  --profile-outline: rgba(255,255,255,.16);
+}
+.eth-profile-customized h1,
+.eth-profile-customized h2,
+.eth-profile-customized h3 { font-family: var(--font-heading); letter-spacing: -.06em; }
+.eth-profile-customized .glass {
+  background: rgba(4,4,4,.88);
+  border-color: var(--profile-outline);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.eth-profile-customized a,
+.eth-profile-customized button { transition-duration: 150ms; }
+.eth-profile-customized a:focus-visible,
+.eth-profile-customized button:focus-visible { outline: 2px solid var(--eth-accent); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .eth-page-members main,
+  .eth-page-discover main { padding-top: 28px; }
+  .eth-page-feed main { padding-top: 34px; }
+  .eth-page-social > div:nth-child(2) { padding-inline: 12px; }
+  .eth-page-editor { overflow-wrap: anywhere; }
+}
