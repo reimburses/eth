@@ -121,24 +121,10 @@ export function PlatformRuntime() {
           atmosphere.dataset.chromatic = experience.chromatic === true ? 'true' : 'false'
           atmosphere.dataset.portal = experience.portalEnabled === false ? 'false' : 'true'
           atmosphere.dataset.portalShape = ['organic', 'diamond', 'circle'].includes(String(experience.portalShape)) ? String(experience.portalShape) : 'organic'
-          const portalColor = /^#[0-9a-f]{6}$/i.test(String(experience.portalColor)) ? String(experience.portalColor) : '#111318'
           const portalDuration = Math.max(300, Math.min(3000, Number(experience.portalDuration ?? 1150)))
           atmosphere.style.setProperty('--eth-exp-portal-duration', portalDuration + 'ms')
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
           const forceMotion = experience.respectReducedMotion === false
           atmosphere.dataset.forceMotion = forceMotion ? 'true' : 'false'
-          if (experience.portalEnabled !== false && (!reducedMotion || forceMotion) && !sessionStorage.getItem('eth-experience-revealed')) {
-            const reveal = document.createElement('div')
-            reveal.className = 'eth-experience-reveal'
-            reveal.dataset.shape = String(experience.portalShape ?? 'organic')
-            reveal.dataset.forceMotion = forceMotion ? 'true' : 'false'
-            reveal.style.setProperty('--eth-exp-portal-color', portalColor)
-            reveal.style.setProperty('--eth-exp-portal-duration', portalDuration + 'ms')
-            reveal.setAttribute('aria-hidden', 'true')
-            document.body.append(reveal)
-            sessionStorage.setItem('eth-experience-revealed', '1')
-            reveal.addEventListener('animationend', () => reveal.remove(), { once: true })
-          }
           let frame = 0
           const updateScroll = () => {
             if (frame) return
