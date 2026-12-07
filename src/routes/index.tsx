@@ -111,7 +111,7 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
           <div className="eth-home-hero__main">
             <p className="eth-home-hero__eyebrow">A private corner of the internet <span className="text-white/30">/</span> est. by its members</p>
             <h1 id="eth-home-title" className={cn('eth-home-hero__title', visible && 'eth-rise')}>
-              <EthMark aria-hidden="true" />
+              <EthMark />
               <span className="mr-[-0.08em]">{homepage.eyebrow || 'ETH'}</span>
             </h1>
             <p className="eth-home-hero__headline">{homepage.headline || SITE.tagline}</p>
