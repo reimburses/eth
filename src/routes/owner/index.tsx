@@ -73,7 +73,7 @@ function Dashboard() {
   ]
 
   return (
-    <div className="space-y-7">
+    <div className="eth-owner-dashboard space-y-7">
       <header>
         <p className="text-xs text-text-3">ETH control</p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight">Dashboard</h1>
