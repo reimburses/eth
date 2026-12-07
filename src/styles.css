@@ -1474,3 +1474,14 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
   .eth-intro-scroll-portal { transition-duration: 0ms !important; }
   .eth-experience-pattern { animation: none !important; }
 }
+
+@keyframes eth-experience-glitch {
+  0%, 100% { filter: none; transform: translate3d(0,0,0); }
+  20% { filter: hue-rotate(12deg); transform: translate3d(1px,0,0); }
+  40% { filter: none; transform: translate3d(-1px,0,0); }
+  60% { filter: hue-rotate(-8deg); transform: translate3d(0,1px,0); }
+}
+.eth-experience-glitch { animation: eth-experience-glitch 900ms steps(2,end) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .eth-experience-glitch { animation: none !important; }
+}
