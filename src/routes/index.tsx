@@ -67,7 +67,8 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
       ? `polygon(50% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% 50%, 50% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% 50%)`
       : `polygon(${50 - revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% ${50 + revealProgress * 90}%)`
 
-<div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
+  return (
+    <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className="relative h-[185svh] bg-black" aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
