@@ -85,25 +85,22 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
             <div className="absolute inset-0 transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none" style={{ clipPath: portalClip, backgroundColor: '#030405' }}>
-              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `scale(${experience.backgroundScale / 100})` }} />
+              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `scale(${experience.backgroundScale / 100})` }} className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" />
-              {experience.backgroundPattern !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100 }} />}
+              {experience.backgroundPattern !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100, animation: experience.patternMotion ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
               {experience.fog && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 25% 55%,rgba(215,225,240,.14),transparent 42%),radial-gradient(ellipse at 75% 35%,rgba(185,205,230,.12),transparent 38%)' }} />}
               {experience.vignette && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.72) 100%)' }} />}
             </div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
-              <p className="text-[10px] uppercase tracking-[.32em] text-white/45">{experience.previewTopLeft || 'ETH / PRIVATE NETWORK'}</p>
+              <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45">{experience.showTopLabels ? <><span>{experience.previewTopLeft}</span><span>{experience.previewTopRight}</span></> : <span />}</div>
               <div className="max-w-xl">
                 <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
                 <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
-                <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p>
+                <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p>
               </div>
-              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[.28em] text-white/65">
-                <ArrowDown className="size-4 animate-bounce" />
-                <span>{experience.previewFooterLeft || 'SCROLL TO ENTER'}</span>
-              </div>
+              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[.28em] text-white/65">{experience.showBottomLabels && <><ArrowDown className="size-4 animate-bounce" /><span>{experience.scrollHint || experience.previewFooterLeft}</span></>}</div>
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / KEEP SCROLLING</div>
+            {experience.showProgress && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
           </div>
         </section>
       )}
