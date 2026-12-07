@@ -148,25 +148,6 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
         </div>
       </section>
 
-      {homepage.showFeaturedMembers && roster.length > 0 && <button
-              type="button"
-              onClick={() => rosterRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="eth-button eth-button-secondary"
-            >
-              Members
-            </button>}
-            <a href="https://discord.gg/Zgfnu3j4h" target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
-              Discord <ArrowUpRight className="size-3.5" />
-            </a>
-          </div>
-        </div>
-
-        <div className="relative z-10 mx-auto flex w-full max-w-content items-center justify-between border-t border-white/[0.08] px-4 py-5 text-[10px] uppercase tracking-[0.18em] text-white/40 sm:px-6">
-          <span>Invite only</span>
-          {homepage.showCommunityStats && <span className="font-mono tracking-normal">{members.length} members</span>}
-        </div>
-      </section>
-
       {homepage.showFeaturedMembers && roster.length > 0 && <section ref={rosterRef} className="min-h-[50vh] bg-black px-4 py-16 sm:px-6" aria-labelledby="roster-title">
         <div className="mx-auto max-w-2xl">
           <div className="mb-4 flex items-end justify-between px-1">
