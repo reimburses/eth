@@ -127,18 +127,6 @@ export function PlatformRuntime() {
           const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
           const forceMotion = experience.respectReducedMotion === false
           atmosphere.dataset.forceMotion = forceMotion ? 'true' : 'false'
-          if (experience.portalEnabled !== false && (!reducedMotion || forceMotion) && !sessionStorage.getItem('eth-experience-revealed')) {
-            const reveal = document.createElement('div')
-            reveal.className = 'eth-experience-reveal'
-            reveal.dataset.shape = String(experience.portalShape ?? 'organic')
-            reveal.dataset.forceMotion = forceMotion ? 'true' : 'false'
-            reveal.style.setProperty('--eth-exp-portal-color', portalColor)
-            reveal.style.setProperty('--eth-exp-portal-duration', portalDuration + 'ms')
-            reveal.setAttribute('aria-hidden', 'true')
-            document.body.append(reveal)
-            sessionStorage.setItem('eth-experience-revealed', '1')
-            reveal.addEventListener('animationend', () => reveal.remove(), { once: true })
-          }
           let frame = 0
           const updateScroll = () => {
             if (frame) return
