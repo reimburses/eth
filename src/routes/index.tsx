@@ -61,6 +61,17 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
 
   const revealProgress = Math.max(0, Math.min(1, introProgress))
+  const patternBackground = experience.backgroundPattern === 'clouds'
+    ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
+    : experience.backgroundPattern === 'aurora'
+      ? 'conic-gradient(from 210deg at 22% 35%,transparent 0deg,rgba(90,150,130,.28) 45deg,rgba(95,125,180,.24) 85deg,transparent 135deg),conic-gradient(from 25deg at 76% 52%,transparent 0deg,rgba(115,170,155,.24) 55deg,rgba(110,125,185,.2) 105deg,transparent 150deg)'
+      : experience.backgroundPattern === 'stars'
+        ? 'radial-gradient(1px 1px at 12% 20%,#fff 99%,transparent),radial-gradient(1px 1px at 72% 16%,#fff 99%,transparent),radial-gradient(2px 2px at 42% 62%,#fff 99%,transparent),radial-gradient(1px 1px at 86% 76%,#fff 99%,transparent),radial-gradient(1px 1px at 24% 84%,#fff 99%,transparent)'
+        : experience.backgroundPattern === 'topographic'
+          ? 'repeating-radial-gradient(ellipse at 30% 45%,transparent 0 18px,rgba(255,255,255,.18) 19px,transparent 20px 34px)'
+          : experience.backgroundPattern === 'grid'
+            ? 'linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px)'
+            : 'none'
   const portalClip = revealProgress >= 0.99 ? 'inset(0)' : experience.portalShape === 'circle'
     ? `circle(${8 + revealProgress * 145}% at 50% 50%)`
     : experience.portalShape === 'diamond'
@@ -74,8 +85,11 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
             <div className="absolute inset-0 transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none" style={{ clipPath: portalClip, backgroundColor: '#030405' }}>
-              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405' }} className="h-full w-full object-cover brightness-[0.38] saturate-[0.7]" />
+              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405' }} className="h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `scale(${experience.backgroundScale / 100})` }} />
               <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" />
+              {experience.backgroundPattern !== 'none' && <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100 }} />}
+              {experience.fog && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 25% 55%,rgba(215,225,240,.14),transparent 42%),radial-gradient(ellipse at 75% 35%,rgba(185,205,230,.12),transparent 38%)' }} />}
+              {experience.vignette && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.72) 100%)' }} />}
             </div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
               <p className="text-[10px] uppercase tracking-[.32em] text-white/45">{experience.previewTopLeft || 'ETH / PRIVATE NETWORK'}</p>
