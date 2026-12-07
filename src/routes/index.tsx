@@ -28,7 +28,7 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
   const rosterRef = useRef<HTMLElement>(null)
   const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
   const [homepage] = useState<HomepageSettings>(initialHomepage)
-  const [experience, setExperience] = useState<{ enabled?: boolean; portalEnabled?: boolean; portalShape?: string; previewTopLeft?: string; previewEyebrow?: string; previewHeadline?: string; previewDescription?: string; previewFooterLeft?: string }>({})
+  const [experience, setExperience] = useState<{ enabled?: boolean; portalEnabled?: boolean; portalShape?: string; backgroundImage?: string; backgroundColor?: string; backgroundPosition?: string; previewTopLeft?: string; previewEyebrow?: string; previewHeadline?: string; previewDescription?: string; previewFooterLeft?: string }>({})
   const introRef = useRef<HTMLElement>(null)
   const [introProgress, setIntroProgress] = useState(0)
   useEffect(() => {
@@ -71,9 +71,9 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className="relative h-[185svh] bg-black" aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
-            <div className="absolute inset-0 bg-[#030405]" />
+            <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
             <div className="absolute inset-0 transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none" style={{ clipPath: portalClip, backgroundColor: '#030405' }}>
-              <img src={cdn('/img/hero.png', 1600)} srcSet={srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" className="h-full w-full object-cover object-[35%_50%] brightness-[0.38] saturate-[0.7]" />
+              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405' }} className="h-full w-full object-cover brightness-[0.38] saturate-[0.7]" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" />
             </div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
