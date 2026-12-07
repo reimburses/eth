@@ -103,7 +103,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                 <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
                 <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p>
               </div>
-              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[.28em] text-white/65">{experience.showBottomLabels && <><ArrowDown className="size-4 motion-safe:animate-bounce" /><span>{experience.scrollHint || experience.previewFooterLeft}</span></>}</div>
+              <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.28em] text-white/65">{experience.showBottomLabels ? <><span className="flex items-center gap-3"><ArrowDown className="size-4 motion-safe:animate-bounce" />{experience.scrollHint || experience.previewFooterLeft}</span><span className="text-white/35">{experience.previewFooterRight}</span></> : <span />}</div>
             </div>
             {experience.showProgress && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
           </div>
