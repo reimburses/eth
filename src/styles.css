@@ -1458,3 +1458,13 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
   .eth-page-social > div:nth-child(2) { padding-inline: 12px; }
   .eth-page-editor { overflow-wrap: anywhere; }
 }
+
+
+/* Owner-controlled homepage experience atmosphere. */
+@keyframes eth-experience-drift {
+  from { transform: scale(1) translate3d(-1.5%, -1%, 0); }
+  to { transform: scale(1.12) translate3d(1.5%, 1%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eth-experience-pattern { animation: none !important; }
+}
