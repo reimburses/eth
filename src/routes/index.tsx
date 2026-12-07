@@ -28,7 +28,7 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
   const rosterRef = useRef<HTMLElement>(null)
   const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
   const [homepage] = useState<HomepageSettings>(initialHomepage)
-  const [experience, setExperience] = useState<{ enabled?: boolean; portalEnabled?: boolean; portalShape?: string; backgroundImage?: string; backgroundColor?: string; backgroundPosition?: string; previewTopLeft?: string; previewEyebrow?: string; previewHeadline?: string; previewDescription?: string; previewFooterLeft?: string }>({})
+  const [experience, setExperience] = useState<{ enabled?: boolean; portalEnabled?: boolean; portalShape?: string; portalColor?: string; backgroundImage?: string; backgroundColor?: string; backgroundPosition?: string; previewTopLeft?: string; previewEyebrow?: string; previewHeadline?: string; previewDescription?: string; previewFooterLeft?: string }>({})
   const introRef = useRef<HTMLElement>(null)
   const [introProgress, setIntroProgress] = useState(0)
   useEffect(() => {
@@ -67,7 +67,7 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
       ? `polygon(50% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% 50%, 50% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% 50%)`
       : `polygon(${50 - revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% ${50 + revealProgress * 90}%)`
 
-'min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
+<div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className="relative h-[185svh] bg-black" aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
