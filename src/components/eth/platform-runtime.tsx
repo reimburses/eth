@@ -99,6 +99,7 @@ export function PlatformRuntime() {
             atmosphere = document.createElement('div')
             atmosphere.id = 'eth-experience-atmosphere'
             atmosphere.setAttribute('aria-hidden', 'true')
+            atmosphere.dataset.layer = 'experience'
             document.body.prepend(atmosphere)
           }
           atmosphere.style.setProperty('--eth-exp-background', backgroundImage ? 'url("' + backgroundImage.replace(/["\\\\]/g, '') + '")' : 'none')
@@ -153,6 +154,7 @@ export function PlatformRuntime() {
           window.addEventListener('pagehide', () => { window.removeEventListener('scroll', updateScroll); if (frame) cancelAnimationFrame(frame) }, { once: true })
         } else {
           document.getElementById('eth-experience-atmosphere')?.remove()
+          document.querySelectorAll('.eth-experience-reveal').forEach((node) => node.remove())
         }
         window.dispatchEvent(new CustomEvent('eth:platform-settings'))
       })
