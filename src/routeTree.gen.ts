@@ -28,6 +28,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecentRouteImport } from './routes/recent'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -60,6 +61,7 @@ import { Route as OwnerArcadeRouteImport } from './routes/owner/arcade'
 import { Route as OwnerBadgesRouteImport } from './routes/owner/badges'
 import { Route as OwnerCommunityRouteImport } from './routes/owner/community'
 import { Route as OwnerDiscordRouteImport } from './routes/owner/discord'
+import { Route as OwnerExperienceRouteImport } from './routes/owner/experience'
 import { Route as OwnerInvitationsRouteImport } from './routes/owner/invitations'
 import { Route as OwnerMembersRouteImport } from './routes/owner/members'
 import { Route as OwnerMusicRouteImport } from './routes/owner/music'
@@ -81,18 +83,17 @@ import { Route as ApiMemberProfileHistoryRouteImport } from './routes/api.member
 import { Route as ApiMemberUsernamesRouteImport } from './routes/api.member.usernames'
 import { Route as ApiMusicAssetIdRouteImport } from './routes/api.music.$assetId'
 import { Route as ApiProfilesUsernameRouteImport } from './routes/api.profiles.$username'
-import { Route as SearchRouteImport } from './routes/search'
 import { Route as ApiSearchPeopleRouteImport } from './routes/api.search.people'
 import { Route as ApiSearchPostsRouteImport } from './routes/api.search.posts'
 import { Route as ApiSearchProjectsRouteImport } from './routes/api.search.projects'
 import { Route as ApiSocialGroupchatsRouteImport } from './routes/api.social.groupchats'
-import { Route as ApiSocialGroupchatsChatIdMessagesRouteImport } from './routes/api.social.groupchats.$chatId.messages'
 import { Route as ApiSocialPostsRouteImport } from './routes/api.social.posts'
-import { Route as ApiSocialPostsPostIdCommentsRouteImport } from './routes/api.social.posts.$postId.comments'
 import { Route as ApiSocialStoriesRouteImport } from './routes/api.social.stories'
 import { Route as OwnerProfilesIndexRouteImport } from './routes/owner/profiles/index'
 import { Route as OwnerProfilesIdRouteImport } from './routes/owner/profiles/$id'
 import { Route as OwnerToolsSectionRouteImport } from './routes/owner/tools/$section'
+import { Route as ApiSocialGroupchatsChatIdMessagesRouteImport } from './routes/api.social.groupchats.$chatId.messages'
+import { Route as ApiSocialPostsPostIdCommentsRouteImport } from './routes/api.social.posts.$postId.comments'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -187,6 +188,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -349,6 +355,11 @@ const OwnerDiscordRoute = OwnerDiscordRouteImport.update({
   path: '/discord',
   getParentRoute: () => OwnerRoute,
 } as any)
+const OwnerExperienceRoute = OwnerExperienceRouteImport.update({
+  id: '/experience',
+  path: '/experience',
+  getParentRoute: () => OwnerRoute,
+} as any)
 const OwnerInvitationsRoute = OwnerInvitationsRouteImport.update({
   id: '/invitations',
   path: '/invitations',
@@ -455,15 +466,36 @@ const ApiProfilesUsernameRoute = ApiProfilesUsernameRouteImport.update({
   path: '/api/profiles/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SearchRoute = SearchRouteImport.update({ id: '/search', path: '/search', getParentRoute: () => rootRouteImport } as any)
-const ApiSearchPeopleRoute = ApiSearchPeopleRouteImport.update({ id: '/api/search/people', path: '/api/search/people', getParentRoute: () => rootRouteImport } as any)
-const ApiSearchPostsRoute = ApiSearchPostsRouteImport.update({ id: '/api/search/posts', path: '/api/search/posts', getParentRoute: () => rootRouteImport } as any)
-const ApiSearchProjectsRoute = ApiSearchProjectsRouteImport.update({ id: '/api/search/projects', path: '/api/search/projects', getParentRoute: () => rootRouteImport } as any)
-const ApiSocialGroupchatsRoute = ApiSocialGroupchatsRouteImport.update({ id: '/api/social/groupchats', path: '/api/social/groupchats', getParentRoute: () => rootRouteImport } as any)
-const ApiSocialGroupchatsChatIdMessagesRoute = ApiSocialGroupchatsChatIdMessagesRouteImport.update({ id: '/api/social/groupchats/$chatId/messages', path: '/api/social/groupchats/$chatId/messages', getParentRoute: () => rootRouteImport } as any)
-const ApiSocialPostsRoute = ApiSocialPostsRouteImport.update({ id: '/api/social/posts', path: '/api/social/posts', getParentRoute: () => rootRouteImport } as any)
-const ApiSocialPostsPostIdCommentsRoute = ApiSocialPostsPostIdCommentsRouteImport.update({ id: '/api/social/posts/$postId/comments', path: '/api/social/posts/$postId/comments', getParentRoute: () => rootRouteImport } as any)
-const ApiSocialStoriesRoute = ApiSocialStoriesRouteImport.update({ id: '/api/social/stories', path: '/api/social/stories', getParentRoute: () => rootRouteImport } as any)
+const ApiSearchPeopleRoute = ApiSearchPeopleRouteImport.update({
+  id: '/api/search/people',
+  path: '/api/search/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSearchPostsRoute = ApiSearchPostsRouteImport.update({
+  id: '/api/search/posts',
+  path: '/api/search/posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSearchProjectsRoute = ApiSearchProjectsRouteImport.update({
+  id: '/api/search/projects',
+  path: '/api/search/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSocialGroupchatsRoute = ApiSocialGroupchatsRouteImport.update({
+  id: '/groupchats',
+  path: '/groupchats',
+  getParentRoute: () => ApiSocialRoute,
+} as any)
+const ApiSocialPostsRoute = ApiSocialPostsRouteImport.update({
+  id: '/posts',
+  path: '/posts',
+  getParentRoute: () => ApiSocialRoute,
+} as any)
+const ApiSocialStoriesRoute = ApiSocialStoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => ApiSocialRoute,
+} as any)
 const OwnerProfilesIndexRoute = OwnerProfilesIndexRouteImport.update({
   id: '/profiles/',
   path: '/profiles/',
@@ -479,17 +511,20 @@ const OwnerToolsSectionRoute = OwnerToolsSectionRouteImport.update({
   path: '/tools/$section',
   getParentRoute: () => OwnerRoute,
 } as any)
+const ApiSocialGroupchatsChatIdMessagesRoute =
+  ApiSocialGroupchatsChatIdMessagesRouteImport.update({
+    id: '/$chatId/messages',
+    path: '/$chatId/messages',
+    getParentRoute: () => ApiSocialGroupchatsRoute,
+  } as any)
+const ApiSocialPostsPostIdCommentsRoute =
+  ApiSocialPostsPostIdCommentsRouteImport.update({
+    id: '/$postId/comments',
+    path: '/$postId/comments',
+    getParentRoute: () => ApiSocialPostsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/search': typeof SearchRoute
-  '/api/search/people': typeof ApiSearchPeopleRoute
-  '/api/search/posts': typeof ApiSearchPostsRoute
-  '/api/search/projects': typeof ApiSearchProjectsRoute
-  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
-  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
-  '/api/social/posts': typeof ApiSocialPostsRoute
-  '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
-  '/api/social/stories': typeof ApiSocialStoriesRoute
   '/': typeof IndexRoute
   '/appeals': typeof AppealsRoute
   '/arcade': typeof ArcadeRoute
@@ -509,6 +544,7 @@ export interface FileRoutesByFullPath {
   '/recent': typeof RecentRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/social': typeof SocialRoute
   '/terms': typeof TermsRoute
@@ -530,7 +566,7 @@ export interface FileRoutesByFullPath {
   '/api/owner-settings': typeof ApiOwnerSettingsRoute
   '/api/platform': typeof ApiPlatformRoute
   '/api/profile-gifts': typeof ApiProfileGiftsRoute
-  '/api/social': typeof ApiSocialRoute
+  '/api/social': typeof ApiSocialRouteWithChildren
   '/invite/$token': typeof InviteTokenRoute
   '/owner/admins': typeof OwnerAdminsRoute
   '/owner/announcements': typeof OwnerAnnouncementsRoute
@@ -539,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/owner/badges': typeof OwnerBadgesRoute
   '/owner/community': typeof OwnerCommunityRoute
   '/owner/discord': typeof OwnerDiscordRoute
+  '/owner/experience': typeof OwnerExperienceRoute
   '/owner/invitations': typeof OwnerInvitationsRoute
   '/owner/members': typeof OwnerMembersRoute
   '/owner/music': typeof OwnerMusicRoute
@@ -562,20 +599,19 @@ export interface FileRoutesByFullPath {
   '/api/member/usernames': typeof ApiMemberUsernamesRoute
   '/api/music/$assetId': typeof ApiMusicAssetIdRoute
   '/api/profiles/$username': typeof ApiProfilesUsernameRoute
-  '/owner/profiles/$id': typeof OwnerProfilesIdRoute
-  '/owner/tools/$section': typeof OwnerToolsSectionRoute
-  '/owner/profiles/': typeof OwnerProfilesIndexRoute
-}
-export interface FileRoutesByTo {
-  '/search': typeof SearchRoute
   '/api/search/people': typeof ApiSearchPeopleRoute
   '/api/search/posts': typeof ApiSearchPostsRoute
   '/api/search/projects': typeof ApiSearchProjectsRoute
-  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
-  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
-  '/api/social/posts': typeof ApiSocialPostsRoute
-  '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRouteWithChildren
+  '/api/social/posts': typeof ApiSocialPostsRouteWithChildren
   '/api/social/stories': typeof ApiSocialStoriesRoute
+  '/owner/profiles/$id': typeof OwnerProfilesIdRoute
+  '/owner/tools/$section': typeof OwnerToolsSectionRoute
+  '/owner/profiles/': typeof OwnerProfilesIndexRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
+  '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
+}
+export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appeals': typeof AppealsRoute
   '/arcade': typeof ArcadeRoute
@@ -594,6 +630,7 @@ export interface FileRoutesByTo {
   '/recent': typeof RecentRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/social': typeof SocialRoute
   '/terms': typeof TermsRoute
@@ -615,7 +652,7 @@ export interface FileRoutesByTo {
   '/api/owner-settings': typeof ApiOwnerSettingsRoute
   '/api/platform': typeof ApiPlatformRoute
   '/api/profile-gifts': typeof ApiProfileGiftsRoute
-  '/api/social': typeof ApiSocialRoute
+  '/api/social': typeof ApiSocialRouteWithChildren
   '/invite/$token': typeof InviteTokenRoute
   '/owner/admins': typeof OwnerAdminsRoute
   '/owner/announcements': typeof OwnerAnnouncementsRoute
@@ -624,6 +661,7 @@ export interface FileRoutesByTo {
   '/owner/badges': typeof OwnerBadgesRoute
   '/owner/community': typeof OwnerCommunityRoute
   '/owner/discord': typeof OwnerDiscordRoute
+  '/owner/experience': typeof OwnerExperienceRoute
   '/owner/invitations': typeof OwnerInvitationsRoute
   '/owner/members': typeof OwnerMembersRoute
   '/owner/music': typeof OwnerMusicRoute
@@ -647,20 +685,19 @@ export interface FileRoutesByTo {
   '/api/member/usernames': typeof ApiMemberUsernamesRoute
   '/api/music/$assetId': typeof ApiMusicAssetIdRoute
   '/api/profiles/$username': typeof ApiProfilesUsernameRoute
-  '/owner/profiles/$id': typeof OwnerProfilesIdRoute
-  '/owner/tools/$section': typeof OwnerToolsSectionRoute
-  '/owner/profiles': typeof OwnerProfilesIndexRoute
-}
-export interface FileRoutesById {
-  '/search': typeof SearchRoute
   '/api/search/people': typeof ApiSearchPeopleRoute
   '/api/search/posts': typeof ApiSearchPostsRoute
   '/api/search/projects': typeof ApiSearchProjectsRoute
-  '/api/social/groupchats': typeof ApiSocialGroupchatsRoute
-  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
-  '/api/social/posts': typeof ApiSocialPostsRoute
-  '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRouteWithChildren
+  '/api/social/posts': typeof ApiSocialPostsRouteWithChildren
   '/api/social/stories': typeof ApiSocialStoriesRoute
+  '/owner/profiles/$id': typeof OwnerProfilesIdRoute
+  '/owner/tools/$section': typeof OwnerToolsSectionRoute
+  '/owner/profiles': typeof OwnerProfilesIndexRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
+  '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
+}
+export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/appeals': typeof AppealsRoute
@@ -681,6 +718,7 @@ export interface FileRoutesById {
   '/recent': typeof RecentRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/social': typeof SocialRoute
   '/terms': typeof TermsRoute
@@ -702,7 +740,7 @@ export interface FileRoutesById {
   '/api/owner-settings': typeof ApiOwnerSettingsRoute
   '/api/platform': typeof ApiPlatformRoute
   '/api/profile-gifts': typeof ApiProfileGiftsRoute
-  '/api/social': typeof ApiSocialRoute
+  '/api/social': typeof ApiSocialRouteWithChildren
   '/invite/$token': typeof InviteTokenRoute
   '/owner/admins': typeof OwnerAdminsRoute
   '/owner/announcements': typeof OwnerAnnouncementsRoute
@@ -711,6 +749,7 @@ export interface FileRoutesById {
   '/owner/badges': typeof OwnerBadgesRoute
   '/owner/community': typeof OwnerCommunityRoute
   '/owner/discord': typeof OwnerDiscordRoute
+  '/owner/experience': typeof OwnerExperienceRoute
   '/owner/invitations': typeof OwnerInvitationsRoute
   '/owner/members': typeof OwnerMembersRoute
   '/owner/music': typeof OwnerMusicRoute
@@ -734,22 +773,21 @@ export interface FileRoutesById {
   '/api/member/usernames': typeof ApiMemberUsernamesRoute
   '/api/music/$assetId': typeof ApiMusicAssetIdRoute
   '/api/profiles/$username': typeof ApiProfilesUsernameRoute
+  '/api/search/people': typeof ApiSearchPeopleRoute
+  '/api/search/posts': typeof ApiSearchPostsRoute
+  '/api/search/projects': typeof ApiSearchProjectsRoute
+  '/api/social/groupchats': typeof ApiSocialGroupchatsRouteWithChildren
+  '/api/social/posts': typeof ApiSocialPostsRouteWithChildren
+  '/api/social/stories': typeof ApiSocialStoriesRoute
   '/owner/profiles/$id': typeof OwnerProfilesIdRoute
   '/owner/tools/$section': typeof OwnerToolsSectionRoute
   '/owner/profiles/': typeof OwnerProfilesIndexRoute
+  '/api/social/groupchats/$chatId/messages': typeof ApiSocialGroupchatsChatIdMessagesRoute
+  '/api/social/posts/$postId/comments': typeof ApiSocialPostsPostIdCommentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/search'
-    | '/api/search/people'
-    | '/api/search/posts'
-    | '/api/search/projects'
-    | '/api/social/groupchats'
-    | '/api/social/groupchats/$chatId/messages'
-    | '/api/social/posts'
-    | '/api/social/posts/$postId/comments'
-    | '/api/social/stories'
     | '/'
     | '/appeals'
     | '/arcade'
@@ -769,6 +807,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/reset-password'
     | '/saved'
+    | '/search'
     | '/settings'
     | '/social'
     | '/terms'
@@ -799,6 +838,7 @@ export interface FileRouteTypes {
     | '/owner/badges'
     | '/owner/community'
     | '/owner/discord'
+    | '/owner/experience'
     | '/owner/invitations'
     | '/owner/members'
     | '/owner/music'
@@ -822,20 +862,19 @@ export interface FileRouteTypes {
     | '/api/member/usernames'
     | '/api/music/$assetId'
     | '/api/profiles/$username'
-    | '/owner/profiles/$id'
-    | '/owner/tools/$section'
-    | '/owner/profiles/'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/search'
     | '/api/search/people'
     | '/api/search/posts'
     | '/api/search/projects'
     | '/api/social/groupchats'
-    | '/api/social/groupchats/$chatId/messages'
     | '/api/social/posts'
-    | '/api/social/posts/$postId/comments'
     | '/api/social/stories'
+    | '/owner/profiles/$id'
+    | '/owner/tools/$section'
+    | '/owner/profiles/'
+    | '/api/social/groupchats/$chatId/messages'
+    | '/api/social/posts/$postId/comments'
+  fileRoutesByTo: FileRoutesByTo
+  to:
     | '/'
     | '/appeals'
     | '/arcade'
@@ -854,6 +893,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/reset-password'
     | '/saved'
+    | '/search'
     | '/settings'
     | '/social'
     | '/terms'
@@ -884,6 +924,7 @@ export interface FileRouteTypes {
     | '/owner/badges'
     | '/owner/community'
     | '/owner/discord'
+    | '/owner/experience'
     | '/owner/invitations'
     | '/owner/members'
     | '/owner/music'
@@ -907,19 +948,18 @@ export interface FileRouteTypes {
     | '/api/member/usernames'
     | '/api/music/$assetId'
     | '/api/profiles/$username'
-    | '/owner/profiles/$id'
-    | '/owner/tools/$section'
-    | '/owner/profiles'
-  id:
-    | '/search'
     | '/api/search/people'
     | '/api/search/posts'
     | '/api/search/projects'
     | '/api/social/groupchats'
-    | '/api/social/groupchats/$chatId/messages'
     | '/api/social/posts'
-    | '/api/social/posts/$postId/comments'
     | '/api/social/stories'
+    | '/owner/profiles/$id'
+    | '/owner/tools/$section'
+    | '/owner/profiles'
+    | '/api/social/groupchats/$chatId/messages'
+    | '/api/social/posts/$postId/comments'
+  id:
     | '__root__'
     | '/'
     | '/appeals'
@@ -940,6 +980,7 @@ export interface FileRouteTypes {
     | '/recent'
     | '/reset-password'
     | '/saved'
+    | '/search'
     | '/settings'
     | '/social'
     | '/terms'
@@ -970,6 +1011,7 @@ export interface FileRouteTypes {
     | '/owner/badges'
     | '/owner/community'
     | '/owner/discord'
+    | '/owner/experience'
     | '/owner/invitations'
     | '/owner/members'
     | '/owner/music'
@@ -993,21 +1035,20 @@ export interface FileRouteTypes {
     | '/api/member/usernames'
     | '/api/music/$assetId'
     | '/api/profiles/$username'
+    | '/api/search/people'
+    | '/api/search/posts'
+    | '/api/search/projects'
+    | '/api/social/groupchats'
+    | '/api/social/posts'
+    | '/api/social/stories'
     | '/owner/profiles/$id'
     | '/owner/tools/$section'
     | '/owner/profiles/'
+    | '/api/social/groupchats/$chatId/messages'
+    | '/api/social/posts/$postId/comments'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  SearchRoute: typeof SearchRoute
-  ApiSearchPeopleRoute: typeof ApiSearchPeopleRoute
-  ApiSearchPostsRoute: typeof ApiSearchPostsRoute
-  ApiSearchProjectsRoute: typeof ApiSearchProjectsRoute
-  ApiSocialGroupchatsRoute: typeof ApiSocialGroupchatsRoute
-  ApiSocialGroupchatsChatIdMessagesRoute: typeof ApiSocialGroupchatsChatIdMessagesRoute
-  ApiSocialPostsRoute: typeof ApiSocialPostsRoute
-  ApiSocialPostsPostIdCommentsRoute: typeof ApiSocialPostsPostIdCommentsRoute
-  ApiSocialStoriesRoute: typeof ApiSocialStoriesRoute
   IndexRoute: typeof IndexRoute
   AppealsRoute: typeof AppealsRoute
   ArcadeRoute: typeof ArcadeRoute
@@ -1027,6 +1068,7 @@ export interface RootRouteChildren {
   RecentRoute: typeof RecentRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
+  SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   SocialRoute: typeof SocialRoute
   TermsRoute: typeof TermsRoute
@@ -1048,7 +1090,7 @@ export interface RootRouteChildren {
   ApiOwnerSettingsRoute: typeof ApiOwnerSettingsRoute
   ApiPlatformRoute: typeof ApiPlatformRoute
   ApiProfileGiftsRoute: typeof ApiProfileGiftsRoute
-  ApiSocialRoute: typeof ApiSocialRoute
+  ApiSocialRoute: typeof ApiSocialRouteWithChildren
   InviteTokenRoute: typeof InviteTokenRoute
   UsernameIndexRoute: typeof UsernameIndexRoute
   ApiAuthEmailRoute: typeof ApiAuthEmailRoute
@@ -1068,19 +1110,13 @@ export interface RootRouteChildren {
   ApiMemberProfileHistoryRoute: typeof ApiMemberProfileHistoryRoute
   ApiMemberUsernamesRoute: typeof ApiMemberUsernamesRoute
   ApiProfilesUsernameRoute: typeof ApiProfilesUsernameRoute
+  ApiSearchPeopleRoute: typeof ApiSearchPeopleRoute
+  ApiSearchPostsRoute: typeof ApiSearchPostsRoute
+  ApiSearchProjectsRoute: typeof ApiSearchProjectsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/search': { id: '/search'; path: '/search'; fullPath: '/search'; preLoaderRoute: typeof SearchRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/search/people': { id: '/api/search/people'; path: '/api/search/people'; fullPath: '/api/search/people'; preLoaderRoute: typeof ApiSearchPeopleRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/search/posts': { id: '/api/search/posts'; path: '/api/search/posts'; fullPath: '/api/search/posts'; preLoaderRoute: typeof ApiSearchPostsRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/search/projects': { id: '/api/search/projects'; path: '/api/search/projects'; fullPath: '/api/search/projects'; preLoaderRoute: typeof ApiSearchProjectsRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/social/groupchats': { id: '/api/social/groupchats'; path: '/api/social/groupchats'; fullPath: '/api/social/groupchats'; preLoaderRoute: typeof ApiSocialGroupchatsRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/social/groupchats/$chatId/messages': { id: '/api/social/groupchats/$chatId/messages'; path: '/api/social/groupchats/$chatId/messages'; fullPath: '/api/social/groupchats/$chatId/messages'; preLoaderRoute: typeof ApiSocialGroupchatsChatIdMessagesRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/social/posts': { id: '/api/social/posts'; path: '/api/social/posts'; fullPath: '/api/social/posts'; preLoaderRoute: typeof ApiSocialPostsRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/social/posts/$postId/comments': { id: '/api/social/posts/$postId/comments'; path: '/api/social/posts/$postId/comments'; fullPath: '/api/social/posts/$postId/comments'; preLoaderRoute: typeof ApiSocialPostsPostIdCommentsRouteImport; parentRoute: typeof rootRouteImport }
-    '/api/social/stories': { id: '/api/social/stories'; path: '/api/social/stories'; fullPath: '/api/social/stories'; preLoaderRoute: typeof ApiSocialStoriesRouteImport; parentRoute: typeof rootRouteImport }
     '/': {
       id: '/'
       path: '/'
@@ -1212,6 +1248,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -1438,6 +1481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerDiscordRouteImport
       parentRoute: typeof OwnerRoute
     }
+    '/owner/experience': {
+      id: '/owner/experience'
+      path: '/experience'
+      fullPath: '/owner/experience'
+      preLoaderRoute: typeof OwnerExperienceRouteImport
+      parentRoute: typeof OwnerRoute
+    }
     '/owner/invitations': {
       id: '/owner/invitations'
       path: '/invitations'
@@ -1585,6 +1635,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProfilesUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/search/people': {
+      id: '/api/search/people'
+      path: '/api/search/people'
+      fullPath: '/api/search/people'
+      preLoaderRoute: typeof ApiSearchPeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/search/posts': {
+      id: '/api/search/posts'
+      path: '/api/search/posts'
+      fullPath: '/api/search/posts'
+      preLoaderRoute: typeof ApiSearchPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/search/projects': {
+      id: '/api/search/projects'
+      path: '/api/search/projects'
+      fullPath: '/api/search/projects'
+      preLoaderRoute: typeof ApiSearchProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/social/groupchats': {
+      id: '/api/social/groupchats'
+      path: '/groupchats'
+      fullPath: '/api/social/groupchats'
+      preLoaderRoute: typeof ApiSocialGroupchatsRouteImport
+      parentRoute: typeof ApiSocialRoute
+    }
+    '/api/social/posts': {
+      id: '/api/social/posts'
+      path: '/posts'
+      fullPath: '/api/social/posts'
+      preLoaderRoute: typeof ApiSocialPostsRouteImport
+      parentRoute: typeof ApiSocialRoute
+    }
+    '/api/social/stories': {
+      id: '/api/social/stories'
+      path: '/stories'
+      fullPath: '/api/social/stories'
+      preLoaderRoute: typeof ApiSocialStoriesRouteImport
+      parentRoute: typeof ApiSocialRoute
+    }
     '/owner/profiles/': {
       id: '/owner/profiles/'
       path: '/profiles'
@@ -1606,6 +1698,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerToolsSectionRouteImport
       parentRoute: typeof OwnerRoute
     }
+    '/api/social/groupchats/$chatId/messages': {
+      id: '/api/social/groupchats/$chatId/messages'
+      path: '/$chatId/messages'
+      fullPath: '/api/social/groupchats/$chatId/messages'
+      preLoaderRoute: typeof ApiSocialGroupchatsChatIdMessagesRouteImport
+      parentRoute: typeof ApiSocialGroupchatsRoute
+    }
+    '/api/social/posts/$postId/comments': {
+      id: '/api/social/posts/$postId/comments'
+      path: '/$postId/comments'
+      fullPath: '/api/social/posts/$postId/comments'
+      preLoaderRoute: typeof ApiSocialPostsPostIdCommentsRouteImport
+      parentRoute: typeof ApiSocialPostsRoute
+    }
   }
 }
 
@@ -1617,6 +1723,7 @@ interface OwnerRouteChildren {
   OwnerBadgesRoute: typeof OwnerBadgesRoute
   OwnerCommunityRoute: typeof OwnerCommunityRoute
   OwnerDiscordRoute: typeof OwnerDiscordRoute
+  OwnerExperienceRoute: typeof OwnerExperienceRoute
   OwnerInvitationsRoute: typeof OwnerInvitationsRoute
   OwnerMembersRoute: typeof OwnerMembersRoute
   OwnerMusicRoute: typeof OwnerMusicRoute
@@ -1634,6 +1741,7 @@ const OwnerRouteChildren: OwnerRouteChildren = {
   OwnerBadgesRoute: OwnerBadgesRoute,
   OwnerCommunityRoute: OwnerCommunityRoute,
   OwnerDiscordRoute: OwnerDiscordRoute,
+  OwnerExperienceRoute: OwnerExperienceRoute,
   OwnerInvitationsRoute: OwnerInvitationsRoute,
   OwnerMembersRoute: OwnerMembersRoute,
   OwnerMusicRoute: OwnerMusicRoute,
@@ -1657,16 +1765,47 @@ const ApiMusicRouteWithChildren = ApiMusicRoute._addFileChildren(
   ApiMusicRouteChildren,
 )
 
-const rootRouteChildren: RootRouteChildren = {
-  SearchRoute: SearchRoute,
-  ApiSearchPeopleRoute: ApiSearchPeopleRoute,
-  ApiSearchPostsRoute: ApiSearchPostsRoute,
-  ApiSearchProjectsRoute: ApiSearchProjectsRoute,
-  ApiSocialGroupchatsRoute: ApiSocialGroupchatsRoute,
-  ApiSocialGroupchatsChatIdMessagesRoute: ApiSocialGroupchatsChatIdMessagesRoute,
-  ApiSocialPostsRoute: ApiSocialPostsRoute,
+interface ApiSocialGroupchatsRouteChildren {
+  ApiSocialGroupchatsChatIdMessagesRoute: typeof ApiSocialGroupchatsChatIdMessagesRoute
+}
+
+const ApiSocialGroupchatsRouteChildren: ApiSocialGroupchatsRouteChildren = {
+  ApiSocialGroupchatsChatIdMessagesRoute:
+    ApiSocialGroupchatsChatIdMessagesRoute,
+}
+
+const ApiSocialGroupchatsRouteWithChildren =
+  ApiSocialGroupchatsRoute._addFileChildren(ApiSocialGroupchatsRouteChildren)
+
+interface ApiSocialPostsRouteChildren {
+  ApiSocialPostsPostIdCommentsRoute: typeof ApiSocialPostsPostIdCommentsRoute
+}
+
+const ApiSocialPostsRouteChildren: ApiSocialPostsRouteChildren = {
   ApiSocialPostsPostIdCommentsRoute: ApiSocialPostsPostIdCommentsRoute,
+}
+
+const ApiSocialPostsRouteWithChildren = ApiSocialPostsRoute._addFileChildren(
+  ApiSocialPostsRouteChildren,
+)
+
+interface ApiSocialRouteChildren {
+  ApiSocialGroupchatsRoute: typeof ApiSocialGroupchatsRouteWithChildren
+  ApiSocialPostsRoute: typeof ApiSocialPostsRouteWithChildren
+  ApiSocialStoriesRoute: typeof ApiSocialStoriesRoute
+}
+
+const ApiSocialRouteChildren: ApiSocialRouteChildren = {
+  ApiSocialGroupchatsRoute: ApiSocialGroupchatsRouteWithChildren,
+  ApiSocialPostsRoute: ApiSocialPostsRouteWithChildren,
   ApiSocialStoriesRoute: ApiSocialStoriesRoute,
+}
+
+const ApiSocialRouteWithChildren = ApiSocialRoute._addFileChildren(
+  ApiSocialRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppealsRoute: AppealsRoute,
   ArcadeRoute: ArcadeRoute,
@@ -1686,6 +1825,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecentRoute: RecentRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
+  SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   SocialRoute: SocialRoute,
   TermsRoute: TermsRoute,
@@ -1707,7 +1847,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOwnerSettingsRoute: ApiOwnerSettingsRoute,
   ApiPlatformRoute: ApiPlatformRoute,
   ApiProfileGiftsRoute: ApiProfileGiftsRoute,
-  ApiSocialRoute: ApiSocialRoute,
+  ApiSocialRoute: ApiSocialRouteWithChildren,
   InviteTokenRoute: InviteTokenRoute,
   UsernameIndexRoute: UsernameIndexRoute,
   ApiAuthEmailRoute: ApiAuthEmailRoute,
@@ -1727,6 +1867,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMemberProfileHistoryRoute: ApiMemberProfileHistoryRoute,
   ApiMemberUsernamesRoute: ApiMemberUsernamesRoute,
   ApiProfilesUsernameRoute: ApiProfilesUsernameRoute,
+  ApiSearchPeopleRoute: ApiSearchPeopleRoute,
+  ApiSearchPostsRoute: ApiSearchPostsRoute,
+  ApiSearchProjectsRoute: ApiSearchProjectsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

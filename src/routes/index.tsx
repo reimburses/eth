@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
@@ -28,14 +28,84 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
   const rosterRef = useRef<HTMLElement>(null)
   const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
   const [homepage] = useState<HomepageSettings>(initialHomepage)
+  const [experience, setExperience] = useState<{ enabled?: boolean; portalEnabled?: boolean; portalShape?: string; portalColor?: string; backgroundImage?: string; backgroundColor?: string; backgroundPosition?: string; previewTopLeft?: string; previewEyebrow?: string; previewHeadline?: string; previewDescription?: string; previewFooterLeft?: string }>({})
+  const introRef = useRef<HTMLElement>(null)
+  const [introProgress, setIntroProgress] = useState(0)
   useEffect(() => {
     let active = true
-    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { homepage?: HomepageSettings; arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
+    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { homepage?: HomepageSettings; experience?: typeof experience; arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.experience) setExperience(data.settings.experience); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    const section = introRef.current
+    if (!section || experience.enabled !== true || experience.portalEnabled === false) return
+    let frame = 0
+    const update = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        const rect = section.getBoundingClientRect()
+        const travel = Math.max(1, section.offsetHeight - window.innerHeight)
+        setIntroProgress(Math.max(0, Math.min(1, -rect.top / travel)))
+      })
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [experience.enabled, experience.portalEnabled])
+
+  const revealProgress = Math.max(0, Math.min(1, introProgress))
+  const portalClip = revealProgress >= 0.99 ? 'inset(0)' : experience.portalShape === 'circle'
+    ? `circle(${8 + revealProgress * 145}% at 50% 50%)`
+    : experience.portalShape === 'diamond'
+      ? `polygon(50% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% 50%, 50% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% 50%)`
+      : `polygon(${50 - revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% ${50 + revealProgress * 90}%)`
+
   return (
     <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
+      {experience.enabled === true && experience.portalEnabled !== false && (
+        <section ref={introRef} className="relative h-[185svh] bg-black" aria-label="Scroll to enter ETH">
+          <div className="sticky top-0 h-svh overflow-hidden bg-black">
+            <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
+            <div className="absolute inset-0 transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none" style={{ clipPath: portalClip, backgroundColor: '#030405' }}>
+              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405' }} className="h-full w-full object-cover brightness-[0.38] saturate-[0.7]" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" />
+            </div>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
+              <p className="text-[10px] uppercase tracking-[.32em] text-white/45">{experience.previewTopLeft || 'ETH / PRIVATE NETWORK'}</p>
+              <div className="max-w-xl">
+                <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
+                <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
+                <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p>
+              </div>
+              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[.28em] text-white/65">
+                <ArrowDown className="size-4 animate-bounce" />
+                <span>{experience.previewFooterLeft || 'SCROLL TO ENTER'}</span>
+              </div>
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / KEEP SCROLLING</div>
+          </div>
+        </section>
+      )}
+
+      <header className="sticky top-0 z-50 mx-auto flex w-full max-w-content items-center justify-between border-b border-white/[0.08] bg-black/75 px-4 py-5 backdrop-blur-xl sm:px-6">
+        <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/65" aria-label="ETH home">
+          <EthMark className="size-4" /> ethereums.me
+        </Link>
+        <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
+          <Link to="/members" className="eth-nav-link">Members</Link>
+          <Link to="/discover" className="eth-nav-link">Discover</Link>
+          {arcadeNav.enabled && <Link to="/arcade" className="eth-nav-link">{arcadeNav.label}</Link>}
+          <Link to="/login" className="eth-button eth-button-secondary ml-1">Sign in</Link>
+        </nav>
+      </header>
+
       <section className="grain relative flex min-h-svh flex-col overflow-hidden bg-black">
         <img
           src={cdn('/img/hero.png', 1600)}
@@ -49,18 +119,6 @@ function Main({ visible, initialHomepage }: { visible: boolean; initialHomepage:
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black" />
         <div className="vignette pointer-events-none absolute inset-0" />
-
-        <header className="relative z-10 mx-auto flex w-full max-w-content items-center justify-between px-4 py-5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/65" aria-label="ETH home">
-            <EthMark className="size-4" />
-            ethereums.me
-          </Link>
-          <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
-            <Link to="/members" className="eth-nav-link">Members</Link>
-            <Link to="/discover" className="eth-nav-link">Discover</Link>\n            {arcadeNav.enabled && <Link to="/arcade" className="eth-nav-link">{arcadeNav.label}</Link>}
-            <Link to="/login" className="eth-button eth-button-secondary ml-1">Sign in</Link>
-          </nav>
-        </header>
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-12 text-center">
           <h1 className={cn('flex items-center gap-4 text-5xl font-semibold tracking-[0.22em] text-white sm:text-6xl', visible && 'eth-rise')}>
