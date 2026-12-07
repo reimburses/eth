@@ -128,7 +128,7 @@ function OwnerLayout() {
   if (checking) return <div className="grid min-h-svh place-items-center bg-background text-sm text-text-3">Checking owner access…</div>
   if (!authorized) return <main className="grid min-h-svh place-items-center bg-background px-4 text-center"><div><h1 className="text-lg font-medium">Owner access required</h1><p className="mt-2 text-sm text-text-3">Sign in with an authorized ETH owner account to continue.</p><Link to="/" className="mt-5 inline-flex text-xs text-text-2 hover:text-foreground">Return to ETH</Link></div></main>
   return (
-    <div className="flex min-h-svh bg-background">
+    <div className="eth-page-owner flex min-h-svh bg-background">
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-border bg-eth-bg-2 lg:flex">
         <div className="flex h-14 items-center justify-between px-4">
           <Link to="/" className="text-sm"><Wordmark /></Link>
