@@ -733,9 +733,8 @@ function MinimalLayout({ m }: { m: Member }) {
           </Section>
         </div>
       )}
-      <div className="mt-8 space-y-4">
+      <div className="mt-8">
         <Reactions m={m} />
-        <Meta m={m} />
       </div>
     </div>
   )
