@@ -92,7 +92,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     return () => media.removeEventListener('change', update)
   }, [])
 
-  const revealProgress = Math.max(0, Math.min(1, introProgress))
+  // Smoothstep keeps the reveal gentle at the beginning and eases it into
+  // its final shape instead of rushing through the last few percent.
+  const rawProgress = Math.max(0, Math.min(1, introProgress))
+  const revealProgress = rawProgress * rawProgress * (3 - 2 * rawProgress)
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
@@ -104,11 +107,13 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           : experience.backgroundPattern === 'grid'
             ? 'linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px)'
             : 'none'
-  const portalClip = revealProgress >= 0.99 ? 'inset(0)' : experience.portalShape === 'circle'
-    ? `circle(${8 + revealProgress * 145}% at 50% 50%)`
+  // Let each silhouette expand beyond the viewport at 100%; switching to
+  // inset(0) at 99% caused a visible one-frame snap at the end.
+  const portalClip = experience.portalShape === 'circle'
+    ? `circle(${8 + revealProgress * 152}% at 50% 50%)`
     : experience.portalShape === 'diamond'
-      ? `polygon(50% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% 50%, 50% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% 50%)`
-      : `polygon(${50 - revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 - revealProgress * 90}%, ${50 + revealProgress * 90}% ${50 + revealProgress * 90}%, ${50 - revealProgress * 90}% ${50 + revealProgress * 90}%)`
+      ? `polygon(50% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% 50%, 50% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% 50%)`
+      : `polygon(${50 - revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% ${50 + revealProgress * 100}%)`
 
   return (
     <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
@@ -116,7 +121,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         <section ref={introRef} className="relative bg-black" style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
-            <div className={cn("eth-intro-scroll-portal absolute inset-0 transition-[clip-path] ease-linear", experience.respectReducedMotion && "motion-reduce:transition-none", experience.glitch && "eth-experience-glitch", experience.glitch && experience.respectReducedMotion && prefersReducedMotion && "motion-reduce:animate-none")} style={{ clipPath: portalClip, backgroundColor: '#030405', transitionDuration: introReady && introInteracted && (!experience.respectReducedMotion || !prefersReducedMotion) ? `${experience.portalDuration}ms` : '0ms' }}>
+            <div className={cn("eth-intro-scroll-portal absolute inset-0", experience.glitch && "eth-experience-glitch", experience.glitch && experience.respectReducedMotion && prefersReducedMotion && "motion-reduce:animate-none")} style={{ clipPath: portalClip, backgroundColor: '#030405', willChange: 'clip-path' }}>
               <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `translateY(${(1 - revealProgress) * experience.parallax * -0.12}px) scale(${experience.backgroundScale / 100 + (revealProgress * experience.scrollZoom / 1000)})` }} className="eth-experience-image h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" style={{ opacity: experience.backgroundOpacity / 100 }} />
               {experience.backgroundPattern !== 'none' && <div className="eth-experience-pattern pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100, animation: experience.patternMotion && (!experience.respectReducedMotion || !prefersReducedMotion) ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
