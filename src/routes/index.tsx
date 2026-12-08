@@ -33,6 +33,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [introProgress, setIntroProgress] = useState(0)
   const [introReady, setIntroReady] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const [introInteracted, setIntroInteracted] = useState(false)
   useEffect(() => {
     let active = true
     fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
@@ -62,11 +63,23 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         measure()
       })
     }
+    const enableMotion = () => setIntroInteracted(true)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
+    window.addEventListener('wheel', enableMotion, { passive: true })
+    window.addEventListener('touchstart', enableMotion, { passive: true })
+    window.addEventListener('pointerdown', enableMotion, { passive: true })
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Space'].includes(event.code)) enableMotion()
+    }
+    window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      window.removeEventListener('wheel', enableMotion)
+      window.removeEventListener('touchstart', enableMotion)
+      window.removeEventListener('pointerdown', enableMotion)
+      window.removeEventListener('keydown', onKeyDown)
       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
@@ -103,7 +116,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         <section ref={introRef} className="relative bg-black" style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
-            <div className={cn("eth-intro-scroll-portal absolute inset-0 transition-[clip-path] ease-linear", experience.respectReducedMotion && "motion-reduce:transition-none", experience.glitch && "eth-experience-glitch", experience.glitch && experience.respectReducedMotion && prefersReducedMotion && "motion-reduce:animate-none")} style={{ clipPath: portalClip, backgroundColor: '#030405', transitionDuration: introReady && (!experience.respectReducedMotion || !prefersReducedMotion) ? `${experience.portalDuration}ms` : '0ms' }}>
+            <div className={cn("eth-intro-scroll-portal absolute inset-0 transition-[clip-path] ease-linear", experience.respectReducedMotion && "motion-reduce:transition-none", experience.glitch && "eth-experience-glitch", experience.glitch && experience.respectReducedMotion && prefersReducedMotion && "motion-reduce:animate-none")} style={{ clipPath: portalClip, backgroundColor: '#030405', transitionDuration: introReady && introInteracted && (!experience.respectReducedMotion || !prefersReducedMotion) ? `${experience.portalDuration}ms` : '0ms' }}>
               <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `translateY(${(1 - revealProgress) * experience.parallax * -0.12}px) scale(${experience.backgroundScale / 100 + (revealProgress * experience.scrollZoom / 1000)})` }} className="eth-experience-image h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" style={{ opacity: experience.backgroundOpacity / 100 }} />
               {experience.backgroundPattern !== 'none' && <div className="eth-experience-pattern pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100, animation: experience.patternMotion && (!experience.respectReducedMotion || !prefersReducedMotion) ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
