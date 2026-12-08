@@ -88,6 +88,7 @@ export type ProfileCustomization = {
   showHighlights?: boolean;
   showGallery?: boolean;
   showGuestbook?: boolean;
+  showComments?: boolean;
   galleryImages?: string[];
   showActivity?: boolean;
   showOnline?: boolean;
@@ -160,8 +161,8 @@ export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
   bannerFit: "cover",
   bannerPositionX: 50,
   bannerPositionY: 50,
-  bannerBrightness: 32,
-  bannerBlur: 2,
+  bannerBrightness: 100,
+  bannerBlur: 0,
   backgroundFit: "cover",
   backgroundPositionX: 50,
   backgroundPositionY: 50,
@@ -182,6 +183,7 @@ export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
   showHighlights: true,
   showGallery: true,
   showGuestbook: true,
+  showComments: true,
   showActivity: true,
   showOnline: true,
   showProfileViews: true,
