@@ -31,9 +31,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [experience] = useState<ExperienceSettings>(initialExperience)
   const introRef = useRef<HTMLElement>(null)
   const [introProgress, setIntroProgress] = useState(0)
-  const [introReady, setIntroReady] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
-  const [introInteracted, setIntroInteracted] = useState(false)
   useEffect(() => {
     let active = true
     fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
@@ -43,7 +41,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   useLayoutEffect(() => {
     const section = introRef.current
     if (!section || experience.enabled !== true || experience.portalEnabled === false) {
-      setIntroReady(true)
       return
     }
     const measure = () => {
@@ -54,7 +51,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     // Measure synchronously before the first paint. This prevents restored scroll
     // positions from briefly rendering the closed portal over the completed page.
     measure()
-    setIntroReady(true)
     let frame = 0
     const update = () => {
       if (frame) return
@@ -63,24 +59,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         measure()
       })
     }
-    const enableMotion = () => setIntroInteracted(true)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
-    window.addEventListener('wheel', enableMotion, { passive: true })
-    window.addEventListener('touchstart', enableMotion, { passive: true })
-    window.addEventListener('pointerdown', enableMotion, { passive: true })
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Space'].includes(event.code)) enableMotion()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
+     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
-      window.removeEventListener('wheel', enableMotion)
-      window.removeEventListener('touchstart', enableMotion)
-      window.removeEventListener('pointerdown', enableMotion)
-      window.removeEventListener('keydown', onKeyDown)
-      if (frame) window.cancelAnimationFrame(frame)
+       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
 
