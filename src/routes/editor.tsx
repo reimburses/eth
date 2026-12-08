@@ -860,7 +860,7 @@ function Editor() {
                   Off shows badge icons only. Hover or focus an icon to see its name.
                 </p>
                 <ToggleRow label="Hide username on public profile" checked={draft.customization?.showUsername === false} onChange={checked=>updateCustomization({showUsername:!checked})} />
-                <ToggleRow label="Hide joined date" checked={draft.customization?.hideJoinedDate===true} onChange={checked=>updateCustomization({hideJoinedDate:checked})} />
+                <ToggleRow label="Show joined date on profile" checked={draft.customization?.hideJoinedDate!==true} onChange={checked=>updateCustomization({hideJoinedDate:!checked})} />
                 <ToggleRow label="Hide location" checked={draft.customization?.hideLocation===true} onChange={checked=>updateCustomization({hideLocation:checked})} />
                 <p className="text-[10px] text-text-3">Your username remains available in your account and profile URL. These controls only change public display.</p>
                 <ChoiceGroup label="Profile visibility" value={draft.visibility} options={[["public","Public"],["unlisted","Unlisted"],["hidden","Hidden"]]} onChange={(value) => set("visibility", value as Visibility)} />
