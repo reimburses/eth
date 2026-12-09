@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { LetterDive } from '@/components/eth/letter-dive'
 import { LetterDiveChrome } from '@/components/eth/letter-dive-chrome'
@@ -111,7 +111,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const discordInviteUrl = /^https:\/\/(discord\.gg\/|discord\.com\/invite\/)/i.test(configuredInvite) && !isLegacyInvite
     ? configuredInvite
     : 'https://discord.gg/eths'
-  const discordInviteLabel = discordInviteUrl.replace(/^https?:\/\//i, '')
   const serverPfpUrl = experience.serverPfpUrl
 
   return (
