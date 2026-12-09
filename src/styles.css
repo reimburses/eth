@@ -1510,3 +1510,7 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
 @media (max-width: 760px) {
   .eth-letter-dive-intro { height: 260svh !important; }
 }
+
+
+/* The reference letter intro is a clean black stage, not the site-wide snow scene. */
+body:has(.eth-letter-dive-intro) .christmas-snow { display: none !important; }

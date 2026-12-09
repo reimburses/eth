@@ -17,7 +17,7 @@ export function LetterDiveChrome({ serverPfpUrl = '', discordInviteUrl = 'https:
   const inviteLabel = inviteUrl.replace(/^https?:\/\//i, '')
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-[6.7vw] pt-[2.8vh] pb-[6vh] text-white">
+    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-[6.7vw] pt-[2.8vh] pb-[6.5vh] text-white">
       <div className="flex w-full items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3.5">
           {serverPfpUrl
@@ -33,7 +33,7 @@ export function LetterDiveChrome({ serverPfpUrl = '', discordInviteUrl = 'https:
           className="pointer-events-auto shrink-0 text-right text-[clamp(14px,1.8vw,22px)] font-semibold tracking-tight text-white/90 transition-opacity hover:opacity-65 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           aria-label={`Join the ETH Discord: ${inviteLabel}`}
         >
-          {inviteLabel}
+          discord.gg/eth
         </a>
       </div>
       <div className="w-full text-left text-[clamp(13px,1.55vw,20px)] font-medium tracking-tight text-white/45">
