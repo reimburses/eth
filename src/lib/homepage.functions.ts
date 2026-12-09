@@ -99,7 +99,7 @@ const experienceDefaults: ExperienceSettings = {
   fog: true, ambient: true, vignette: true, grain: true, scrollLength: 240,
   parallax: 34, scrollZoom: 18, showProgress: true, showTopLabels: true,
   showBottomLabels: true, respectReducedMotion: true, previewTopLeft: 'ETH / PRIVATE NETWORK',
-  previewTopRight: 'EXPERIENCE PREVIEW', previewEyebrow: 'A PRIVATE NETWORK',
+  previewTopRight: 'ETH NETWORK', previewEyebrow: 'A PRIVATE NETWORK',
   previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.',
   previewAction: 'A PLACE TO BE YOURSELF', previewFooterLeft: 'SCROLL TO ENTER',
   previewFooterRight: '01 / 04', scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING',
