@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useMemo } from 'react'
 
 type LetterDiveProps = {
   background: string
@@ -43,6 +43,21 @@ export function LetterDive({
     fontSize: LETTER.size,
     fontWeight: 900,
   }
+  const wall = useMemo(() => Array.from({ length: wallLayers }, (_, index) => {
+    const t = index + 1
+    const offset = (t / wallLayers) * (preview ? 56 : 92)
+    return (
+      <text
+        key={t}
+        {...textProps}
+        fill={`url(#${id}-wall)`}
+        stroke="#080b0b"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+        transform={`translate(${offset * 0.58} ${offset * 0.82})`}
+      >ETH</text>
+    )
+  }), [wallLayers, preview, id])
 
   return (
     <svg
@@ -96,21 +111,7 @@ export function LetterDive({
 
       {/* A single continuous extrusion, lit from above-left, gives the letters their deep side walls. */}
       <text {...textProps} fill="#000" stroke="#000" strokeWidth="112" strokeLinejoin="round" transform="translate(28 38)" filter={`url(#${id}-shadow)`} opacity=".8">ETH</text>
-      {Array.from({ length: wallLayers }, (_, index) => {
-        const t = index + 1
-        const offset = (t / wallLayers) * (preview ? 56 : 92)
-        return (
-          <text
-            key={t}
-            {...textProps}
-            fill={`url(#${id}-wall)`}
-            stroke="#080b0b"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-            transform={`translate(${offset * 0.58} ${offset * 0.82})`}
-          >ETH</text>
-        )
-      })}
+      {wall}
 
       {/* Front bevel: broad dark shoulder, narrow metallic lip, then the image-filled face. */}
       <text {...textProps} fill="none" stroke="#080b0b" strokeWidth="34" strokeLinejoin="round">ETH</text>
