@@ -46,7 +46,7 @@ function ExperienceStudio() {
       window.dispatchEvent(new CustomEvent('eth:experience-settings'))
     } catch (e) { setError(e instanceof Error ? e.message : 'Save failed.') } finally { setSaving(false) }
   }
-  const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition])
+  const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition, config.mode])
   const patternPreview = config.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%)'
     : config.backgroundPattern === 'aurora'
