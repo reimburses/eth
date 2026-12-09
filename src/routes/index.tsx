@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
+import { LetterDive } from '@/components/eth/letter-dive'
 import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
 import { SITE, type Member } from '@/lib/fixtures'
@@ -99,10 +100,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       ? `polygon(50% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% 50%, 50% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% 50%)`
       : `polygon(${50 - revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% ${50 + revealProgress * 100}%)`
 
-  const letterScale = 1 + revealProgress * (experience.letterZoom - 1)
   // Crossfade the enlarged letter mask into one clean full-frame background.
   // Keeping the pattern and letter SVG out of the final frame prevents the mesh-like double image.
-  const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.76) / 0.24))
+  const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.82) / 0.18))
   const letterHandoff = letterHandoffRaw * letterHandoffRaw * (3 - 2 * letterHandoffRaw)
   const letterBackground = experience.backgroundImage || cdn('/img/hero.png', 1600)
 
@@ -113,51 +113,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
-                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${3.2 - letterHandoff * 2.05}px) brightness(${experience.backgroundBrightness / 100}) saturate(.92)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})`, transition: 'opacity 140ms linear' }} />
-                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ opacity: 1 - letterHandoff, transform: `perspective(1400px) rotateX(${(1 - revealProgress) * 1.35}deg) scale(${letterScale})`, transformOrigin: `${experience.letterFocusX}% ${experience.letterFocusY}%`, willChange: 'transform, opacity', filter: 'drop-shadow(0 12px 20px rgba(0,0,0,.52))' }}>
-                  <defs>
-                    <mask id="eth-letter-mask">
-                      <rect width="1600" height="900" fill="black" />
-                      <text x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="white">ETH</text>
-                    </mask>
-                    <linearGradient id="eth-letter-wall" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#777b7b" />
-                      <stop offset=".16" stopColor="#242829" />
-                      <stop offset=".48" stopColor="#070909" />
-                      <stop offset=".76" stopColor="#343a39" />
-                      <stop offset="1" stopColor="#090b0b" />
-                    </linearGradient>
-                    <linearGradient id="eth-letter-rim" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#a5aaaa" stopOpacity=".62" />
-                      <stop offset=".22" stopColor="#363c3c" stopOpacity=".82" />
-                      <stop offset=".58" stopColor="#090b0b" />
-                      <stop offset=".86" stopColor="#596160" stopOpacity=".7" />
-                      <stop offset="1" stopColor="#111515" />
-                    </linearGradient>
-                    <linearGradient id="eth-letter-gloss" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#ffffff" stopOpacity=".18" />
-                      <stop offset=".28" stopColor="#d9ffff" stopOpacity=".035" />
-                      <stop offset=".58" stopColor="#ffffff" stopOpacity="0" />
-                      <stop offset="1" stopColor="#d9ffff" stopOpacity=".09" />
-                    </linearGradient>
-                    <filter id="eth-letter-soft-glow" x="-30%" y="-30%" width="160%" height="160%">
-                      <feGaussianBlur stdDeviation="15" />
-                    </filter>
-                  </defs>
-                  {/* Deep, continuous extrusion: stacked faces create real visible sidewalls as the camera pushes in. */}
-                  {Array.from({ length: 28 }, (_, index) => {
-                    const depth = index + 1
-                    return (
-                      <text key={depth} x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="url(#eth-letter-wall)" stroke="#050707" strokeWidth="1.15" strokeLinejoin="round" transform={`translate(${depth * 1.55} ${depth * 1.9})`} opacity={.98 - depth * .008}>ETH</text>
-                    )
-                  })}
-                  <text x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="none" stroke="#030505" strokeWidth="8" strokeLinejoin="round" transform="translate(2 3)" opacity={.95}>ETH</text>
-                  <image href={letterBackground} x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice" mask="url(#eth-letter-mask)" style={{ filter: `blur(${(1 - revealProgress) * 1.8}px) brightness(${experience.backgroundBrightness / 100}) saturate(.88)` }} />
-                  <rect width="1600" height="900" fill="url(#eth-letter-gloss)" mask="url(#eth-letter-mask)" />
-                  <text x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="none" stroke="#080b0b" strokeWidth="7" strokeLinejoin="round" opacity={.92}>ETH</text>
-                  <text x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="none" stroke="#8c9694" strokeWidth="2.5" strokeLinejoin="round" opacity={.42}>ETH</text>
-                  <text x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="none" stroke="#d8eeee" strokeOpacity=".2" strokeWidth="1.1">ETH</text>
-                </svg>
+                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${0.45 + letterHandoff * 1.2}px) brightness(${experience.backgroundBrightness / 100}) saturate(.92)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} />
+                <LetterDive background={letterBackground} brightness={experience.backgroundBrightness} progress={revealProgress} zoom={experience.letterZoom} focusX={experience.letterFocusX} focusY={experience.letterFocusY} depth={experience.letterDepth} />
               </div>
             ) : (
               <>
@@ -177,7 +134,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </>
             )}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
-              <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45">{experience.showTopLabels ? <><span>{experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></> : <span />}</div>
+              {experience.showTopLabels && (experience.mode === 'letter' ? <div className="flex w-full items-center justify-between text-white"><span className="flex items-center gap-2.5 text-[18px] font-semibold tracking-tight"><EthMark className="size-7" /> eth</span><a href="https://discord.gg/Zgfnu3j4h" target="_blank" rel="noreferrer" className="pointer-events-auto text-[14px] font-semibold tracking-tight text-white/90 transition-opacity hover:opacity-65 sm:text-base">discord.gg/Zgfnu3j4h</a></div> : <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>)}
               {experience.mode !== 'letter' && <div className="max-w-xl">
                 <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
                 <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
