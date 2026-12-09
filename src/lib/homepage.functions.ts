@@ -46,6 +46,8 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
 
 
 export type ExperienceSettings = {
+  serverPfpUrl: string
+  discordInviteUrl: string
   enabled: boolean
   mode: string
   letterZoom: number
@@ -93,6 +95,7 @@ export type ExperienceSettings = {
 }
 
 const experienceDefaults: ExperienceSettings = {
+  serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/Zgfnu3j4h',
   enabled: false, mode: 'classic', letterZoom: 5.2, letterDepth: 92, letterFocusX: 64, letterFocusY: 52, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
@@ -127,6 +130,8 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       letterFocusY: number('letterFocusY', 30, 70),
       portalEnabled: value.portalEnabled !== false,
       portalShape: ['organic', 'diamond', 'circle'].includes(String(value.portalShape)) ? String(value.portalShape) : experienceDefaults.portalShape,
+      serverPfpUrl: string('serverPfpUrl', 1000),
+      discordInviteUrl: string('discordInviteUrl', 200),
       montageUrl: string('montageUrl', 1000),
       scanlines: value.scanlines === true, chromatic: value.chromatic === true, glitch: value.glitch === true,
       portalColor: /^#[0-9a-f]{6}$/i.test(String(value.portalColor)) ? String(value.portalColor) : experienceDefaults.portalColor,
