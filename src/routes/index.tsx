@@ -100,6 +100,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       : `polygon(${50 - revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% ${50 + revealProgress * 100}%)`
 
   const letterScale = 1 + revealProgress * (experience.letterZoom - 1)
+  // Crossfade the enlarged letter mask into one clean full-frame background.
+  // Keeping the pattern and letter SVG out of the final frame prevents the mesh-like double image.
+  const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.76) / 0.24))
+  const letterHandoff = letterHandoffRaw * letterHandoffRaw * (3 - 2 * letterHandoffRaw)
   const letterBackground = experience.backgroundImage || cdn('/img/hero.png', 1600)
 
   return (
@@ -109,8 +113,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
-                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${(1 - revealProgress) * 2.6}px) brightness(${experience.backgroundBrightness / 100}) saturate(.9)`, opacity: Math.max(0, Math.min(1, (revealProgress - .88) / .12)), transform: `scale(${1 + (1 - revealProgress) * .035})`, transition: 'opacity 80ms linear' }} />
-                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ transform: `perspective(1400px) rotateX(${(1 - revealProgress) * 1.35}deg) scale(${letterScale})`, transformOrigin: `${experience.letterFocusX}% ${experience.letterFocusY}%`, willChange: 'transform, filter', filter: 'drop-shadow(0 24px 34px rgba(0,0,0,.72))' }}>
+                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${3.2 - letterHandoff * 2.05}px) brightness(${experience.backgroundBrightness / 100}) saturate(.92)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})`, transition: 'opacity 140ms linear' }} />
+                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ opacity: 1 - letterHandoff, transform: `perspective(1400px) rotateX(${(1 - revealProgress) * 1.35}deg) scale(${letterScale})`, transformOrigin: `${experience.letterFocusX}% ${experience.letterFocusY}%`, willChange: 'transform, opacity', filter: 'drop-shadow(0 24px 34px rgba(0,0,0,.72))' }}>
                   <defs>
                     <mask id="eth-letter-mask">
                       <rect width="1600" height="900" fill="black" />
@@ -167,7 +171,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </>
             )}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
-              <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45">{experience.showTopLabels ? <><span>{experience.previewTopLeft}</span><span>{experience.previewTopRight}</span></> : <span />}</div>
+              <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45">{experience.showTopLabels ? <><span>{experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></> : <span />}</div>
               {experience.mode !== 'letter' && <div className="max-w-xl">
                 <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
                 <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
