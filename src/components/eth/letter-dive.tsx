@@ -64,7 +64,7 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 28
+  const wallLayers = 12
 
   return (
     <svg
