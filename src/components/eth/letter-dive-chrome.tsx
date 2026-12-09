@@ -17,7 +17,7 @@ export function LetterDiveChrome({ serverPfpUrl = '', discordInviteUrl = 'https:
   const inviteLabel = inviteUrl.replace(/^https?:\/\//i, '')
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-[6.7%] py-[2.8%] text-white">
+    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-[6.7vw] pt-[2.8vh] pb-[6vh] text-white">
       <div className="flex w-full items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3.5">
           {serverPfpUrl
