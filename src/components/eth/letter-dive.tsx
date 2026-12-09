@@ -45,11 +45,11 @@ export function LetterDive({
   const scale = preview ? 1 : 1 + p * (zoom - 1)
   const handoffRaw = Math.max(0, Math.min(1, (p - 0.82) / 0.18))
   const handoff = handoffRaw * handoffRaw * (3 - 2 * handoffRaw)
-  const wallLayers = Math.max(32, Math.min(140, Math.round(depth)))
+  const wallLayers = 72
   const textProps = LETTER_TEXT_PROPS
   const wall = useMemo(() => Array.from({ length: wallLayers }, (_, index) => {
     const t = index + 1
-    const offset = (t / wallLayers) * (preview ? 56 : 92)
+    const offset = (t / wallLayers) * (preview ? depth * 0.55 : depth * 1.25)
     return (
       <text
         key={t}
@@ -61,7 +61,7 @@ export function LetterDive({
         transform={`translate(${offset * 0.58} ${offset * 0.82})`}
       >ETH</text>
     )
-  }), [wallLayers, preview, id])
+  }), [wallLayers, preview, id, depth, textProps])
 
   return (
     <svg
@@ -107,9 +107,6 @@ export function LetterDive({
         </linearGradient>
         <filter id={`${id}-shadow`} x="-35%" y="-35%" width="170%" height="180%">
           <feGaussianBlur stdDeviation="24" />
-        </filter>
-        <filter id={`${id}-front-softness`} x="-5%" y="-5%" width="110%" height="110%">
-          <feGaussianBlur stdDeviation=".55" />
         </filter>
       </defs>
 
