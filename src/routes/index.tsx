@@ -118,7 +118,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                   <defs>
                     <mask id="eth-letter-mask">
                       <rect width="1600" height="900" fill="black" />
-                      <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="white">ETH</text>
+                      <text x="800" y="610" textAnchor="middle" textLength="1320" lengthAdjust="spacingAndGlyphs" fontFamily="Arial, Helvetica, sans-serif" fontSize="560" fontWeight="800" fill="white">ETH</text>
                     </mask>
                     <linearGradient id="eth-letter-wall" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0" stopColor="#777b7b" />
