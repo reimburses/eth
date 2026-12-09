@@ -76,7 +76,7 @@ export function LetterDive({
         opacity: preview ? 1 : 1 - handoff,
         transform: preview
           ? undefined
-          : `perspective(1100px) translateZ(${cameraProgress * 46}px) scale(${cameraScale})`,
+          : 'perspective(1100px) translateZ(var(--eth-camera-z)) scale(var(--eth-camera-scale))',
         transformOrigin: `${focusX}% ${focusY}%`,
         transformStyle: 'preserve-3d',
         willChange: 'transform, opacity',
