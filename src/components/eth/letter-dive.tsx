@@ -49,7 +49,10 @@ export function LetterDive({
   const textProps = LETTER_TEXT_PROPS
   const wall = useMemo(() => Array.from({ length: wallLayers }, (_, index) => {
     const t = index + 1
-    const offset = (t / wallLayers) * (preview ? depth * 0.55 : depth * 1.25)
+    const progress = t / wallLayers
+    const wallDepth = preview ? depth * 0.55 : depth * 1.25
+    const xOffset = (progress - 0.5) * wallDepth * 0.64
+    const yOffset = progress * wallDepth * 0.82
     return (
       <text
         key={t}
@@ -58,7 +61,7 @@ export function LetterDive({
         stroke="#080b0b"
         strokeWidth="1.7"
         strokeLinejoin="round"
-        transform={`translate(${offset * 0.58} ${offset * 0.82})`}
+        transform={`translate(${xOffset} ${yOffset})`}
       >ETH</text>
     )
   }), [wallLayers, preview, id, depth, textProps])
@@ -114,10 +117,6 @@ export function LetterDive({
       <text {...textProps} fill="#000" stroke="#000" strokeWidth="112" strokeLinejoin="round" transform="translate(28 38)" filter={`url(#${id}-shadow)`} opacity=".8">ETH</text>
       {wall}
 
-      {/* Front bevel: broad dark shoulder, narrow metallic lip, then the image-filled face. */}
-      <text {...textProps} fill="none" stroke="#080b0b" strokeWidth="34" strokeLinejoin="round">ETH</text>
-      <text {...textProps} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="23" strokeLinejoin="round">ETH</text>
-      <text {...textProps} fill="none" stroke="#aab4b1" strokeOpacity=".28" strokeWidth="2.2" strokeLinejoin="round" transform="translate(-1 -1)">ETH</text>
       <image
         href={background}
         x="0"
@@ -129,6 +128,10 @@ export function LetterDive({
         style={{ filter: `blur(.55px) brightness(${brightness / 100}) saturate(.88)` }}
       />
       <rect width="1600" height="900" fill={`url(#${id}-gloss)`} mask={`url(#${id}-letter-mask)`} />
+      {/* Raised metallic rim sits above the image face, like a machined letter edge. */}
+      <text {...textProps} fill="none" stroke="#080b0b" strokeWidth="34" strokeLinejoin="round">ETH</text>
+      <text {...textProps} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="23" strokeLinejoin="round">ETH</text>
+      <text {...textProps} fill="none" stroke="#aab4b1" strokeOpacity=".28" strokeWidth="2.2" strokeLinejoin="round" transform="translate(-1 -1)">ETH</text>
       <text {...textProps} fill="none" stroke="#050707" strokeWidth="7" strokeLinejoin="round" opacity=".94">ETH</text>
       <text {...textProps} fill="none" stroke="#d8eeee" strokeOpacity=".24" strokeWidth="1.2" strokeLinejoin="round">ETH</text>
     </svg>
