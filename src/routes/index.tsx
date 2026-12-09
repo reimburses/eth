@@ -113,7 +113,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
-                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${0.45 + letterHandoff * 1.2}px) brightness(${experience.backgroundBrightness / 100}) saturate(.92)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})`, transition: 'opacity 140ms linear' }} />
+                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${0.45 + letterHandoff * 1.2}px) brightness(${experience.backgroundBrightness / 100}) saturate(.92)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} />
                 <LetterDive background={letterBackground} brightness={experience.backgroundBrightness} progress={revealProgress} zoom={experience.letterZoom} focusX={experience.letterFocusX} focusY={experience.letterFocusY} depth={experience.letterDepth} />
               </div>
             ) : (
