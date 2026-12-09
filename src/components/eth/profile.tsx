@@ -9,27 +9,24 @@ import { LinkIcon } from './link-icon'
 import { EthMark } from './logo'
 import { GiftShowcase } from './gift-studio'
 import { DEFAULT_PROFILE_CUSTOMIZATION, profileUrl, type Member, type Project } from '@/lib/fixtures'
-import { cdn, srcSet } from '@/lib/img'
+import { cdn } from '@/lib/img'
 import { cn } from '@/lib/utils'
 
 let lastProfileSoundAt = 0
 
-/** Background layer: image, overlay, vignette and grain. Shared by all layouts. */
+/** Full-page profile background. Kept independent from the profile banner. */
 export function ProfileBackdrop({ m, contained }: { m: Member; contained?: boolean }) {
-  const usesBanner = Boolean(m.bannerUrl);
   const customization = m.customization;
   const imageStyle = {
-    objectFit: (usesBanner ? customization?.bannerFit : customization?.backgroundFit) ?? 'cover',
-    objectPosition: `${usesBanner ? customization?.bannerPositionX ?? 50 : customization?.backgroundPositionX ?? 50}% ${usesBanner ? customization?.bannerPositionY ?? 50 : customization?.backgroundPositionY ?? 50}%`,
-    filter: `blur(${usesBanner ? customization?.bannerBlur ?? 2 : customization?.backgroundBlur ?? 2}px) brightness(${(usesBanner ? customization?.bannerBrightness ?? 32 : customization?.backgroundBrightness ?? 32) / 100}) saturate(.7)`,
+    objectFit: customization?.backgroundFit ?? 'cover',
+    objectPosition: `${customization?.backgroundPositionX ?? 50}% ${customization?.backgroundPositionY ?? 50}%`,
+    filter: `blur(${customization?.backgroundBlur ?? 2}px) brightness(${(customization?.backgroundBrightness ?? 32) / 100}) saturate(.7)`,
   } as CSSProperties;
   return (
     <div className={cn('grain pointer-events-none inset-0 -z-10 overflow-hidden', contained ? 'absolute' : 'fixed')} aria-hidden="true">
-      {(m.bannerUrl || m.background) && m.layout !== 'minimal' ? (
+      {m.background ? (
         <img
-          src={cdn(m.bannerUrl || m.background!, 1600)}
-          srcSet={srcSet(m.bannerUrl || m.background!, [800, 1200, 1600, 2400])}
-          sizes="100vw"
+          src={cdn(m.background, 1600)}
           alt=""
           className="h-full w-full scale-105"
           style={imageStyle}
@@ -37,8 +34,31 @@ export function ProfileBackdrop({ m, contained }: { m: Member; contained?: boole
       ) : (
         <div className="h-full w-full" style={{ background: 'radial-gradient(55% 38% at 50% 0%, rgba(255,255,255,.035), transparent 72%), #000' }} />
       )}
-      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute inset-0 bg-black/35" />
       <div className="vignette absolute inset-0" />
+    </div>
+  )
+}
+
+/** Separate cover image so the banner and page background can both be used. */
+function ProfileBanner({ m }: { m: Member }) {
+  if (!m.bannerUrl) return null;
+  const customization = m.customization;
+  const width = m.layout === 'portfolio'
+    ? 'max-w-content px-4 sm:px-6'
+    : m.layout === 'minimal'
+      ? 'max-w-sm px-4'
+      : 'max-w-md px-4';
+  const imageStyle = {
+    objectFit: customization?.bannerFit ?? 'cover',
+    objectPosition: `${customization?.bannerPositionX ?? 50}% ${customization?.bannerPositionY ?? 50}%`,
+    filter: `blur(${customization?.bannerBlur ?? 2}px) brightness(${(customization?.bannerBrightness ?? 32) / 100}) saturate(.9)`,
+  } as CSSProperties;
+  return (
+    <div className={cn('mx-auto w-full pt-4', width)} aria-hidden="true">
+      <div className="h-32 overflow-hidden rounded-xl border border-white/10 sm:h-40">
+        <img src={cdn(m.bannerUrl, 1600)} alt="" className="h-full w-full" style={imageStyle} />
+      </div>
     </div>
   )
 }
@@ -610,6 +630,7 @@ export function ProfileView({ m }: { m: Member }) {
       onPointerLeave={() => setPointer((current) => ({ ...current, visible: false }))}
     >
       {(customization.customFonts ?? []).map((font, index) => <style key={font.id}>{`@font-face{font-family:"eth-custom-${index}";src:url("${font.url}") format("${font.format ?? 'truetype'}");font-display:swap}`}</style>)}
+      <ProfileBanner m={m} />
       {layout}
       <CommentsPanel m={m} />
       {customization.clickEnterEnabled && <ClickEnterOverlay m={m} />}
