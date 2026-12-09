@@ -14,8 +14,8 @@ type LetterDiveProps = {
 const LETTER = {
   x: 800,
   y: 650,
-  width: 1320,
-  size: 580,
+  width: 1880,
+  size: 600,
   family: '"Arial Black", "Helvetica Neue", Arial, sans-serif',
 }
 
@@ -64,7 +64,7 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 12
+  const wallLayers = 16
 
   return (
     <svg
