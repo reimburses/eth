@@ -105,8 +105,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.82) / 0.18))
   const letterHandoff = letterHandoffRaw * letterHandoffRaw * (3 - 2 * letterHandoffRaw)
   const letterBackground = experience.backgroundImage || cdn('/img/hero.png', 1600)
-  const discordInviteUrl = /^https:\\/\\/(discord\\.gg\\/|discord\\.com\\/invite\\/)/i.test(experience.discordInviteUrl) ? experience.discordInviteUrl : 'https://discord.gg/Zgfnu3j4h'
-  const discordInviteLabel = discordInviteUrl.replace(/^https?:\\/\\//i, '')
+  const discordInviteUrl = /^https:\/\/(discord\.gg\/|discord\.com\/invite\/)/i.test(experience.discordInviteUrl) ? experience.discordInviteUrl : 'https://discord.gg/Zgfnu3j4h'
+  const discordInviteLabel = discordInviteUrl.replace(/^https?:\/\//i, '')
   const serverPfpUrl = experience.serverPfpUrl
 
   return (
