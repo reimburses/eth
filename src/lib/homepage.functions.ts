@@ -122,7 +122,7 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       enabled: value.enabled === true,
       mode: value.mode === 'letter' ? 'letter' : 'classic',
       letterZoom: number('letterZoom', 3, 8),
-      letterDepth: number('letterDepth', 32, 140),
+      letterDepth: number('letterDepth', 48, 160),
       letterFocusX: number('letterFocusX', 35, 80),
       letterFocusY: number('letterFocusY', 30, 70),
       portalEnabled: value.portalEnabled !== false,
