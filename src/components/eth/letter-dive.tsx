@@ -13,9 +13,9 @@ type LetterDiveProps = {
 
 const LETTER = {
   x: 800,
-  y: 784,
+  y: 650,
   width: 1880,
-  size: 680,
+  size: 600,
   family: '"Arial Rounded MT Bold", "Arial Rounded", "Outfit", "Helvetica Neue", sans-serif',
 }
 
@@ -64,7 +64,6 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 12
 
   return (
     <svg
@@ -155,23 +154,18 @@ export function LetterDive({
           opacity=".82"
         >eth</text>
 
-        {/* Closely spaced, un-stroked silhouettes create one continuous
-            extruded metal wall without the striped/mesh artifact. */}
-        {Array.from({ length: wallLayers }, (_, index) => {
-          const t = (index + 1) / wallLayers
-          return (
-            <text
-              key={index}
-              className="eth-letter-dive-wall"
-              {...TEXT_PROPS}
-              fill={`url(#${id}-wall)`}
-              transform={`translate(${t * wallX} ${t * wallY})`}
-            >eth</text>
-          )
-        })}
+        {/* One continuous extruded side wall. Repeating offset text silhouettes
+            created the visible nested contour rings in the live render. */}
+        <text
+          {...TEXT_PROPS}
+          className="eth-letter-dive-wall"
+          fill={`url(#${id}-wall)`}
+          stroke="#020504"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          transform={`translate(${wallX} ${wallY})`}
+        >eth</text>
 
-        {/* The back edge catches a narrow rim light; the front edge gets a
-            darker chamfer and a separate polished highlight. */}
         <text
           {...TEXT_PROPS}
           fill="none"
@@ -184,8 +178,8 @@ export function LetterDive({
           {...TEXT_PROPS}
           fill="none"
           stroke="#b9c9c1"
-          strokeOpacity=".42"
-          strokeWidth="2.2"
+          strokeOpacity=".22"
+          strokeWidth="1.2"
           strokeLinejoin="round"
           transform={`translate(${wallX} ${wallY})`}
         >eth</text>
