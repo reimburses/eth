@@ -26,7 +26,12 @@ function ExperienceStudio() {
     fetch('/api/owner-settings?section=experience', { cache: 'no-store' }).then(async r => {
       const data = await r.json() as { settings?: { experience?: Partial<Config> }; error?: string }
       if (!r.ok) throw new Error(data.error ?? 'Could not load Experience Studio.')
-      const saved = data.settings?.experience ?? {}; setConfig({ ...defaults, ...saved, letterZoom: Math.max(12, Math.min(32, Number(saved.letterZoom ?? defaults.letterZoom))), letterDepth: Math.max(24, Math.min(180, Number(saved.letterDepth ?? defaults.letterDepth))) })
+      const saved = data.settings?.experience ?? {}
+      const merged = { ...defaults, ...saved }
+      if (!merged.discordInviteUrl.trim() || /^https:\/\/discord\.gg\/Zgfnu3j4h\/?$/i.test(merged.discordInviteUrl.trim())) {
+        merged.discordInviteUrl = defaults.discordInviteUrl
+      }
+      setConfig({ ...merged, letterZoom: Math.max(12, Math.min(32, Number(saved.letterZoom ?? defaults.letterZoom))), letterDepth: Math.max(24, Math.min(180, Number(saved.letterDepth ?? defaults.letterDepth))) })
     }).catch(e => setError(e instanceof Error ? e.message : 'Could not load settings.')).finally(() => setLoading(false))
   }, [])
   const update = <K extends keyof Config>(key: K, value: Config[K]) => { setConfig(current => ({ ...current, [key]: value })); setDirty(true); setNotice('') }
