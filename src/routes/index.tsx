@@ -105,6 +105,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.82) / 0.18))
   const letterHandoff = letterHandoffRaw * letterHandoffRaw * (3 - 2 * letterHandoffRaw)
   const letterBackground = experience.backgroundImage || cdn('/img/hero.png', 1600)
+  const discordInviteUrl = /^https:\\/\\/(discord\\.gg\\/|discord\\.com\\/invite\\/)/i.test(experience.discordInviteUrl) ? experience.discordInviteUrl : 'https://discord.gg/Zgfnu3j4h'
+  const discordInviteLabel = discordInviteUrl.replace(/^https?:\\/\\//i, '')
+  const serverPfpUrl = experience.serverPfpUrl
 
   return (
     <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
@@ -134,7 +137,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </>
             )}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
-              {experience.showTopLabels && (experience.mode === 'letter' ? <div className="flex w-full items-center justify-between text-white"><span className="flex items-center gap-2.5 text-[18px] font-semibold tracking-tight"><EthMark className="size-7" /> eth</span><a href="https://discord.gg/Zgfnu3j4h" target="_blank" rel="noreferrer" className="pointer-events-auto text-[14px] font-semibold tracking-tight text-white/90 transition-opacity hover:opacity-65 sm:text-base">discord.gg/Zgfnu3j4h</a></div> : <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>)}
+              {experience.showTopLabels && (experience.mode === 'letter' ? <div className="flex w-full items-center justify-between text-white"><span className="flex items-center gap-2.5 text-[18px] font-semibold tracking-tight">{serverPfpUrl ? <img src={serverPfpUrl} alt="" className="size-7 rounded-lg object-cover" /> : <EthMark className="size-7" />} eth</span><a href={discordInviteUrl} target="_blank" rel="noreferrer" className="pointer-events-auto text-[14px] font-semibold tracking-tight text-white/90 transition-opacity hover:opacity-65 sm:text-base">{discordInviteLabel}</a></div> : <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>)}
               {experience.mode !== 'letter' && <div className="max-w-xl">
                 <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
                 <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
@@ -180,7 +183,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               >
                 Meet the members
               </button>}
-              <a href="https://discord.gg/Zgfnu3j4h" target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
+              <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
                 Discord <ArrowUpRight className="size-3.5" />
               </a>
             </div>
