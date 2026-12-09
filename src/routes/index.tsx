@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { LetterDive } from '@/components/eth/letter-dive'
+import { LetterDiveChrome } from '@/components/eth/letter-dive-chrome'
 import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
 import { SITE, type Member } from '@/lib/fixtures'
@@ -140,29 +141,13 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                 </div>
               </>
             )}
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-[6.7vw] pt-[2.8vh] pb-[6vh]">
-              {(experience.mode === 'letter' || experience.showTopLabels) && (experience.mode === 'letter' ? (
-                <div className="flex w-full items-center justify-between text-white">
-                  <div className="flex items-center gap-3.5">
-                    {serverPfpUrl ? <img src={serverPfpUrl} alt="" className="size-10 rounded-xl border border-white/15 object-cover shadow-lg" /> : <EthMark className="size-10" />}
-                    <span className="text-[clamp(17px,1.8vw,23px)] font-semibold tracking-tight">eth</span>
-                    <BadgeCheck className="size-6 fill-[#5865f2] text-white drop-shadow-[0_2px_8px_#5865f266]" strokeWidth={2.2} aria-label="Verified" />
-                  </div>
-                  <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="pointer-events-auto text-[clamp(14px,1.8vw,22px)] font-semibold tracking-tight text-white/90 transition-opacity hover:opacity-65">{discordInviteLabel}</a>
-                </div>
-              ) : <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>)}
-              {experience.mode !== 'letter' && <div className="max-w-xl text-center">
-                <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
-                <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
-                <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p>
-              </div>}
-              <div className="flex w-full items-center justify-between text-white/45">
-                {(experience.mode === 'letter' || experience.showBottomLabels) ? (experience.mode === 'letter'
-                  ? <span className="text-[clamp(13px,1.55vw,20px)] font-medium tracking-tight">private group.</span>
-                  : <><span className="flex items-center gap-3 text-[10px] uppercase tracking-[.28em] text-white/65"><ArrowDown className={cn("size-4", (!experience.respectReducedMotion || !prefersReducedMotion) && "animate-bounce")} />{experience.scrollHint || experience.previewFooterLeft}</span><span className="text-[10px] uppercase tracking-[.28em] text-white/35">{experience.previewFooterRight}</span></>)
-                  : <span />}
+            {experience.mode === 'letter' ? <LetterDiveChrome serverPfpUrl={serverPfpUrl} discordInviteUrl={discordInviteUrl} /> : (
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
+                {experience.showTopLabels && <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>}
+                <div className="max-w-xl text-center"><p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p><h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1><p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p></div>
+                {experience.showBottomLabels && <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.28em] text-white/45"><span>{experience.scrollHint || experience.previewFooterLeft}</span><span>{experience.previewFooterRight}</span></div>}
               </div>
-            </div>
+            )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
           </div>
         </section>
