@@ -126,8 +126,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                   <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="#080808" stroke="url(#eth-letter-edge)" strokeWidth="13" paintOrder="stroke" opacity={1 - revealProgress * .82}>ETH</text>
                   <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="#ffffff" strokeOpacity=".16" strokeWidth="2">ETH</text>
                 </svg>
-                {experience.backgroundPattern !== 'none' && <div className="eth-experience-pattern pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: (experience.patternOpacity / 100) * Math.max(0, 1 - revealProgress), animation: experience.patternMotion && (!experience.respectReducedMotion || !prefersReducedMotion) ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
-                {experience.grain && <div className="pointer-events-none absolute inset-0 grain opacity-30" />}
               </div>
             ) : (
               <>
