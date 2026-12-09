@@ -37,7 +37,7 @@ export function LetterDive({
   zoom = 7,
   focusX = 50,
   focusY = 48,
-  depth = 56,
+  depth = 104,
   preview = false,
 }: LetterDiveProps) {
   const id = useId().replace(/:/g, '')
@@ -46,8 +46,10 @@ export function LetterDive({
   const scale = preview ? 1 : 1 + eased * (zoom - 1)
   const handoffRaw = Math.max(0, Math.min(1, (p - 0.84) / 0.16))
   const handoff = handoffRaw * handoffRaw * (3 - 2 * handoffRaw)
-  const wallDepth = Math.max(24, Math.min(180, depth)) * (preview ? 0.72 : 1)
-  const wallLayers = 56
+  const wallDepth = Math.max(64, Math.min(220, depth)) * (preview ? 0.82 : 1)
+  const wallLayers = 96
+  const wallX = wallDepth * 0.46
+  const wallY = wallDepth * 0.88
 
   return (
     <svg
@@ -59,11 +61,11 @@ export function LetterDive({
         opacity: preview ? 1 : 1 - handoff,
         transform: preview
           ? undefined
-          : `perspective(1400px) rotateX(${(1 - eased) * 0.65}deg) scale(${scale})`,
+          : `perspective(1400px) rotateX(${(1 - eased) * 0.45}deg) scale(${scale})`,
         transformOrigin: `${focusX}% ${focusY}%`,
         transformStyle: 'preserve-3d',
         willChange: 'transform, opacity',
-        filter: 'drop-shadow(0 28px 38px rgba(0,0,0,.72))',
+        filter: 'drop-shadow(0 30px 42px rgba(0,0,0,.78))',
       }}
     >
       <defs>
@@ -72,45 +74,43 @@ export function LetterDive({
           <text {...TEXT_PROPS} fill="white">eth</text>
         </mask>
         <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#aab5b2" />
-          <stop offset=".045" stopColor="#596360" />
-          <stop offset=".16" stopColor="#252d2b" />
-          <stop offset=".42" stopColor="#080b0a" />
-          <stop offset=".72" stopColor="#171e1c" />
-          <stop offset=".9" stopColor="#56615e" />
-          <stop offset="1" stopColor="#111615" />
+          <stop offset="0" stopColor="#aebbb6" />
+          <stop offset=".035" stopColor="#788680" />
+          <stop offset=".12" stopColor="#39443f" />
+          <stop offset=".3" stopColor="#111714" />
+          <stop offset=".56" stopColor="#050807" />
+          <stop offset=".78" stopColor="#1a2420" />
+          <stop offset=".94" stopColor="#63716b" />
+          <stop offset="1" stopColor="#17201c" />
         </linearGradient>
         <linearGradient id={`${id}-face-glass`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e5ffff" stopOpacity=".13" />
-          <stop offset=".18" stopColor="#d9ffff" stopOpacity=".025" />
-          <stop offset=".54" stopColor="#000" stopOpacity=".04" />
-          <stop offset="1" stopColor="#c8e5df" stopOpacity=".13" />
+          <stop offset="0" stopColor="#e5ffff" stopOpacity=".12" />
+          <stop offset=".16" stopColor="#d9ffff" stopOpacity=".018" />
+          <stop offset=".52" stopColor="#000" stopOpacity=".025" />
+          <stop offset="1" stopColor="#c8e5df" stopOpacity=".1" />
         </linearGradient>
         <linearGradient id={`${id}-edge-light`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d9e7e3" stopOpacity=".58" />
-          <stop offset=".24" stopColor="#84918d" stopOpacity=".12" />
-          <stop offset=".72" stopColor="#030605" stopOpacity=".12" />
-          <stop offset="1" stopColor="#a8b7b2" stopOpacity=".3" />
+          <stop offset="0" stopColor="#e5f2ed" stopOpacity=".78" />
+          <stop offset=".2" stopColor="#9baaa3" stopOpacity=".24" />
+          <stop offset=".62" stopColor="#030605" stopOpacity=".08" />
+          <stop offset="1" stopColor="#c4d2cb" stopOpacity=".52" />
         </linearGradient>
         <filter id={`${id}-shadow`} x="-35%" y="-35%" width="180%" height="190%">
-          <feGaussianBlur stdDeviation="22" />
-        </filter>
-        <filter id={`${id}-soft-face`} x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation=".7" />
+          <feGaussianBlur stdDeviation="24" />
         </filter>
       </defs>
 
-      {/* The extrusion is a real offset silhouette. The face covers its front,
-          leaving only the continuous side wall visible around the letter edges. */}
+      {/* Deep offset extrusion. The tightly spaced silhouettes form one continuous
+          side wall; the unblurred front face then sits over its leading edge. */}
       <text
         {...TEXT_PROPS}
         fill="#000"
         stroke="#000"
-        strokeWidth="42"
+        strokeWidth="48"
         strokeLinejoin="round"
-        transform={`translate(${wallDepth * 0.34} ${wallDepth * 0.78 + 18})`}
+        transform={`translate(${wallX + 10} ${wallY + 22})`}
         filter={`url(#${id}-shadow)`}
-        opacity=".82"
+        opacity=".9"
       >eth</text>
       {Array.from({ length: wallLayers }, (_, index) => {
         const t = (index + 1) / wallLayers
@@ -119,11 +119,17 @@ export function LetterDive({
             key={index}
             {...TEXT_PROPS}
             fill={`url(#${id}-wall)`}
-            transform={`translate(${t * wallDepth * 0.34} ${t * wallDepth * 0.78})`}
+            stroke="#080d0b"
+            strokeOpacity=".16"
+            strokeWidth=".55"
+            strokeLinejoin="round"
+            transform={`translate(${t * wallX} ${t * wallY})`}
           >eth</text>
         )
       })}
 
+      {/* Original uploaded pixels are used directly. No blur, resampling filter,
+          or destructive compression is applied to the image inside the glyphs. */}
       <image
         href={background}
         x="0"
@@ -131,10 +137,9 @@ export function LetterDive({
         width="1600"
         height="900"
         preserveAspectRatio="xMidYMid slice"
+        imageRendering="auto"
         mask={`url(#${id}-face)`}
-        style={{
-          filter: `blur(.65px) brightness(${brightness / 100}) saturate(.88)`,
-        }}
+        style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
       />
       <rect
         width="1600"
@@ -143,29 +148,17 @@ export function LetterDive({
         mask={`url(#${id}-face)`}
       />
 
-      {/* Fine machined edge, not a thick outline. */}
-      <text
-        {...TEXT_PROPS}
-        fill="none"
-        stroke="#030605"
-        strokeWidth="5"
-        strokeLinejoin="round"
-      >eth</text>
-      <text
-        {...TEXT_PROPS}
-        fill="none"
-        stroke={`url(#${id}-edge-light)`}
-        strokeWidth="1.65"
-        strokeLinejoin="round"
-      >eth</text>
+      {/* Thin machined bevels: a dark inset edge and a restrained top highlight. */}
+      <text {...TEXT_PROPS} fill="none" stroke="#020403" strokeWidth="6" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-edge-light)`} strokeWidth="2.2" strokeLinejoin="round">eth</text>
       <text
         {...TEXT_PROPS}
         fill="none"
         stroke="#e2f4ef"
-        strokeOpacity=".17"
-        strokeWidth=".7"
+        strokeOpacity=".2"
+        strokeWidth=".8"
         strokeLinejoin="round"
-        transform="translate(-.8 -.8)"
+        transform="translate(-1 -1)"
       >eth</text>
     </svg>
   )
