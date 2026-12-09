@@ -96,7 +96,7 @@ export type ExperienceSettings = {
 
 const experienceDefaults: ExperienceSettings = {
   serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/Zgfnu3j4h',
-  enabled: false, mode: 'classic', letterZoom: 7, letterDepth: 56, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -124,8 +124,8 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       ...experienceDefaults,
       enabled: value.enabled === true,
       mode: value.mode === 'letter' ? 'letter' : 'classic',
-      letterZoom: number('letterZoom', 3, 8),
-      letterDepth: Number(value.letterDepth) === 56 ? 104 : number('letterDepth', 64, 220),
+      letterZoom: number('letterZoom', 12, 32),
+      letterDepth: number('letterDepth', 24, 180),
       letterFocusX: number('letterFocusX', 35, 80),
       letterFocusY: number('letterFocusY', 30, 70),
       portalEnabled: value.portalEnabled !== false,
