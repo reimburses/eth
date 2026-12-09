@@ -19,6 +19,17 @@ const LETTER = {
   family: '"Arial Black", Impact, Arial, sans-serif',
 }
 
+const LETTER_TEXT_PROPS = {
+  x: LETTER.x,
+  y: LETTER.y,
+  textAnchor: 'middle' as const,
+  textLength: LETTER.width,
+  lengthAdjust: 'spacingAndGlyphs' as const,
+  fontFamily: LETTER.family,
+  fontSize: LETTER.size,
+  fontWeight: 900,
+}
+
 export function LetterDive({
   background,
   brightness = 38,
@@ -32,17 +43,10 @@ export function LetterDive({
   const id = useId().replace(/:/g, '')
   const p = Math.max(0, Math.min(1, progress))
   const scale = preview ? 1 : 1 + p * (zoom - 1)
+  const handoffRaw = Math.max(0, Math.min(1, (p - 0.82) / 0.18))
+  const handoff = handoffRaw * handoffRaw * (3 - 2 * handoffRaw)
   const wallLayers = Math.max(32, Math.min(140, Math.round(depth)))
-  const textProps = {
-    x: LETTER.x,
-    y: LETTER.y,
-    textAnchor: 'middle' as const,
-    textLength: LETTER.width,
-    lengthAdjust: 'spacingAndGlyphs' as const,
-    fontFamily: LETTER.family,
-    fontSize: LETTER.size,
-    fontWeight: 900,
-  }
+  const textProps = LETTER_TEXT_PROPS
   const wall = useMemo(() => Array.from({ length: wallLayers }, (_, index) => {
     const t = index + 1
     const offset = (t / wallLayers) * (preview ? 56 : 92)
@@ -66,7 +70,7 @@ export function LetterDive({
       aria-hidden="true"
       className="absolute inset-0 h-full w-full"
       style={{
-        opacity: preview ? 1 : 1 - Math.max(0, Math.min(1, (p - 0.82) / 0.18)) ** 2,
+        opacity: preview ? 1 : 1 - handoff,
         transform: preview ? undefined : `perspective(1200px) rotateX(${(1 - p) * 1.1}deg) scale(${scale})`,
         transformOrigin: `${focusX}% ${focusY}%`,
         transformStyle: 'preserve-3d',
