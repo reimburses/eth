@@ -70,7 +70,7 @@ function ExperienceStudio() {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]">
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#080808]">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3"><span className="flex items-center gap-2 text-xs font-medium"><Eye className="size-3.5 text-white/50" /> Live preview</span><span className="text-[10px] uppercase tracking-widest text-white/35">ETH / experience</span></div>
-        <div className="relative isolate min-h-[440px] overflow-hidden p-5 sm:p-8" style={previewStyle}>
+        <div className="relative isolate aspect-video min-h-[390px] overflow-hidden p-5 sm:p-8" style={previewStyle}>
           <div className="pointer-events-none absolute inset-0" style={{ opacity: config.backgroundOpacity / 100, filter: 'brightness(' + config.backgroundBrightness / 100 + ')', background: 'radial-gradient(ellipse at 50% 10%, #a6b2ce55, transparent 60%),linear-gradient(120deg,#08090d,#11131a,#020203)', transform: 'scale(' + config.backgroundScale / 100 + ')' }} />
           {config.mode !== 'letter' && config.fog && <div className="pointer-events-none absolute -inset-20 opacity-30 blur-3xl" style={{ background: 'radial-gradient(ellipse at 25% 55%,#aab4c522,transparent 45%),radial-gradient(ellipse at 70% 35%,#7e899f22,transparent 40%)' }} />}
           {config.mode !== 'letter' && config.ambient && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 22%,rgba(180,205,230,.18),transparent 58%)' }} />}
