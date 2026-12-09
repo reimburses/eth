@@ -100,7 +100,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       ? `polygon(50% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% 50%, 50% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% 50%)`
       : `polygon(${50 - revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% ${50 + revealProgress * 100}%)`
 
-  const letterScale = 1 + revealProgress * (experience.letterZoom - 1)
   // Crossfade the enlarged letter mask into one clean full-frame background.
   // Keeping the pattern and letter SVG out of the final frame prevents the mesh-like double image.
   const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.82) / 0.18))
