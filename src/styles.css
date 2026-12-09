@@ -1514,3 +1514,14 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
 
 /* The reference letter intro is a clean black stage, not the site-wide snow scene. */
 body:has(.eth-letter-dive-intro) .christmas-snow { display: none !important; }
+
+
+/* Keep the ETH intro in the document's native scroll flow. */
+.eth-letter-dive-intro {
+  position: relative;
+  min-height: 340svh;
+  overflow: visible;
+}
+@media (max-width: 760px) {
+  .eth-letter-dive-intro { min-height: 260svh; }
+}
