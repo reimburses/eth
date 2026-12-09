@@ -1,0 +1,212 @@
+import { useId } from 'react'
+
+type LetterDiveProps = {
+  background: string
+  brightness?: number
+  progress?: number
+  zoom?: number
+  focusX?: number
+  focusY?: number
+  depth?: number
+  preview?: boolean
+}
+
+const LETTER = {
+  x: 800,
+  y: 620,
+  width: 1320,
+  size: 650,
+  family: '"Arial Black", "Helvetica Neue", Arial, sans-serif',
+}
+
+const TEXT_PROPS = {
+  x: LETTER.x,
+  y: LETTER.y,
+  textAnchor: 'middle' as const,
+  textLength: LETTER.width,
+  lengthAdjust: 'spacingAndGlyphs' as const,
+  fontFamily: LETTER.family,
+  fontSize: LETTER.size,
+  fontWeight: 900,
+}
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+const smoothstep = (value: number) => {
+  const t = clamp(value, 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
+export function LetterDive({
+  background,
+  brightness = 42,
+  progress = 0,
+  zoom = 18,
+  focusX = 50,
+  focusY = 48,
+  depth = 96,
+  preview = false,
+}: LetterDiveProps) {
+  const id = useId().replace(/:/g, '')
+  const p = clamp(progress, 0, 1)
+
+  // The camera keeps accelerating into the letter instead of simply scaling
+  // the word until its extrusion becomes an endless wall.
+  const cameraProgress = smoothstep(p)
+  const cameraScale = preview ? 1 : 1 + cameraProgress * (clamp(zoom, 12, 32) - 1)
+
+  // During the final part of the dive, the camera clears the extrusion. The
+  // side walls move out of the camera frustum before the background handoff.
+  const passThrough = smoothstep((p - 0.68) / 0.29)
+  const wallTravel = preview ? 1 : 1 - passThrough * 0.985
+  const wallOpacity = preview ? 1 : 1 - passThrough * 0.92
+  const wallDepth = clamp(depth, 24, 180) * (preview ? 1 : wallTravel)
+  const wallX = wallDepth * 0.58
+  const wallY = wallDepth * 0.74
+
+  const handoff = smoothstep((p - 0.88) / 0.12)
+  const wallLayers = 12
+
+  return (
+    <svg
+      viewBox="0 0 1600 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      className="eth-letter-dive-svg absolute inset-0 h-full w-full"
+      style={{
+        opacity: preview ? 1 : 1 - handoff,
+        transform: preview
+          ? undefined
+          : `perspective(1100px) translateZ(${cameraProgress * 46}px) scale(${cameraScale})`,
+        transformOrigin: `${focusX}% ${focusY}%`,
+        transformStyle: 'preserve-3d',
+        willChange: 'transform, opacity',
+        '--eth-camera-scale': cameraScale,\n        '--eth-camera-z': cameraProgress * 46,\n
+      }}
+    >
+      <defs>
+        <mask id={`${id}-face`} maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+          <rect width="1600" height="900" fill="black" />
+          <text {...TEXT_PROPS} fill="white">eth</text>
+        </mask>
+        <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#b8c4bf" />
+          <stop offset=".018" stopColor="#87948e" />
+          <stop offset=".07" stopColor="#53615b" />
+          <stop offset=".2" stopColor="#26312c" />
+          <stop offset=".43" stopColor="#0a100e" />
+          <stop offset=".68" stopColor="#030605" />
+          <stop offset=".86" stopColor="#202a25" />
+          <stop offset=".97" stopColor="#84918a" />
+          <stop offset="1" stopColor="#303b35" />
+        </linearGradient>
+        <linearGradient id={`${id}-bevel`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f0fff9" stopOpacity=".92" />
+          <stop offset=".12" stopColor="#aab9b2" stopOpacity=".52" />
+          <stop offset=".38" stopColor="#29342f" stopOpacity=".18" />
+          <stop offset=".72" stopColor="#020504" stopOpacity=".72" />
+          <stop offset="1" stopColor="#d8e6df" stopOpacity=".58" />
+        </linearGradient>
+        <linearGradient id={`${id}-face-glass`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#eaffff" stopOpacity=".16" />
+          <stop offset=".12" stopColor="#d9ffff" stopOpacity=".035" />
+          <stop offset=".48" stopColor="#000" stopOpacity=".035" />
+          <stop offset=".82" stopColor="#b7d2c9" stopOpacity=".035" />
+          <stop offset="1" stopColor="#d9fff2" stopOpacity=".14" />
+        </linearGradient>
+        <linearGradient id={`${id}-reflection`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e9fff9" stopOpacity=".2" />
+          <stop offset=".24" stopColor="#c4e7df" stopOpacity=".025" />
+          <stop offset=".7" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#d9fff2" stopOpacity=".12" />
+        </linearGradient>
+        <filter id={`${id}-shadow`} x="-35%" y="-35%" width="180%" height="190%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+        <filter id={`${id}-soft-edge`} x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="2.5" />
+        </filter>
+      </defs>
+
+      <g opacity={wallOpacity}>
+        {/* Deep cast shadow beneath the extrusion. */}
+        <text
+          {...TEXT_PROPS}
+          fill="#000"
+          stroke="#000"
+          strokeWidth="54"
+          strokeLinejoin="round"
+          transform={`translate(${wallX + 13} ${wallY + 24})`}
+          filter={`url(#${id}-shadow)`}
+          opacity=".96"
+        >eth</text>
+
+        {/* Closely spaced, un-stroked silhouettes create one continuous
+            extruded metal wall without the striped/mesh artifact. */}
+        {Array.from({ length: wallLayers }, (_, index) => {
+          const t = (index + 1) / wallLayers
+          return (
+            <text
+              key={index}
+              {...TEXT_PROPS}
+              fill={`url(#${id}-wall)`}
+              transform={`translate(${t * wallX} ${t * wallY})`}
+            >eth</text>
+          )
+        })}
+
+        {/* The back edge catches a narrow rim light; the front edge gets a
+            darker chamfer and a separate polished highlight. */}
+        <text
+          {...TEXT_PROPS}
+          fill="none"
+          stroke="#020504"
+          strokeWidth="9"
+          strokeLinejoin="round"
+          transform={`translate(${wallX} ${wallY})`}
+        >eth</text>
+        <text
+          {...TEXT_PROPS}
+          fill="none"
+          stroke="#b9c9c1"
+          strokeOpacity=".42"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          transform={`translate(${wallX} ${wallY})`}
+        >eth</text>
+      </g>
+
+      {/* Use the uploaded source directly inside the face mask. No forced
+          downscaling, blur, or rasterized text texture is applied here. */}
+      <image
+        href={background}
+        x="0"
+        y="0"
+        width="1600"
+        height="900"
+        preserveAspectRatio="xMidYMid slice"
+        imageRendering="auto"
+        mask={`url(#${id}-face)`}
+        style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
+      />
+      <rect
+        width="1600"
+        height="900"
+        fill={`url(#${id}-face-glass)`}
+        mask={`url(#${id}-face)`}
+      />
+      <rect
+        width="1600"
+        height="900"
+        fill={`url(#${id}-reflection)`}
+        mask={`url(#${id}-face)`}
+      />
+
+      {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
+          hairline highlight. This keeps the letters glossy, not outlined. */}
+      <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="15" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="5.2" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".24" strokeWidth="1.15" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2.2" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
+    </svg>
+  )
+}
