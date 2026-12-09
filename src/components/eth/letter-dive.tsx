@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 type LetterDiveProps = {
   background: string
@@ -82,7 +82,7 @@ export function LetterDive({
         willChange: 'transform, opacity',
         '--eth-camera-scale': cameraScale,
         '--eth-camera-z': `${cameraProgress * 46}px`,
-      }}
+      } as CSSProperties}
     >
       <defs>
         <mask id={`${id}-face`} maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
