@@ -13,9 +13,9 @@ type LetterDiveProps = {
 
 const LETTER = {
   x: 800,
-  y: 650,
+  y: 784,
   width: 1880,
-  size: 600,
+  size: 680,
   family: '"Arial Rounded MT Bold", "Arial Rounded", "Outfit", "Helvetica Neue", sans-serif',
 }
 
