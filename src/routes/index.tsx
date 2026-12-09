@@ -19,7 +19,7 @@ export const Route = createFileRoute('/')({
 function Home() {
   const { homepage, experience } = Route.useLoaderData()
   return (
-    <div className="relative min-h-svh overflow-clip bg-black text-white">
+    <div className="relative min-h-svh bg-black text-white">
       <Main visible initialHomepage={homepage} initialExperience={experience} />
     </div>
   )
@@ -47,8 +47,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
     const measure = () => {
       const rect = section.getBoundingClientRect()
+      const sectionTop = rect.top + window.scrollY
       const travel = Math.max(1, section.offsetHeight - window.innerHeight)
-      setIntroProgress(Math.max(0, Math.min(1, -rect.top / travel)))
+      const scrolled = window.scrollY - sectionTop
+      setIntroProgress(Math.max(0, Math.min(1, scrolled / travel)))
     }
     // Measure synchronously before the first paint. This prevents restored scroll
     // positions from briefly rendering the closed portal over the completed page.
@@ -61,10 +63,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         measure()
       })
     }
-    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('scroll', update, { passive: true, capture: true })
     window.addEventListener('resize', update)
      return () => {
-      window.removeEventListener('scroll', update)
+      window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
        if (frame) window.cancelAnimationFrame(frame)
     }
@@ -116,8 +118,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   return (
     <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
-        <section ref={introRef} className={cn("relative bg-black", experience.mode === 'letter' && "eth-letter-dive-intro")} style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
-          <div className="sticky top-0 h-svh overflow-hidden bg-black">
+        <section ref={introRef} className={cn("relative isolate bg-black", experience.mode === 'letter' && "eth-letter-dive-intro")} style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
+          <div className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
                 {letterBackground && <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${letterHandoff * 0.35}px) brightness(${experience.backgroundBrightness / 100}) saturate(.96)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} /> }
