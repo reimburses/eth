@@ -9,7 +9,7 @@ import { LinkIcon } from './link-icon'
 import { EthMark } from './logo'
 import { GiftShowcase } from './gift-studio'
 import { DEFAULT_PROFILE_CUSTOMIZATION, profileUrl, type Member, type Project } from '@/lib/fixtures'
-import { cdn, srcSet } from '@/lib/img'
+import { cdn } from '@/lib/img'
 import { cn } from '@/lib/utils'
 
 let lastProfileSoundAt = 0
