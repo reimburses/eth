@@ -34,10 +34,10 @@ export function LetterDive({
   background,
   brightness = 38,
   progress = 0,
-  zoom = 5.2,
-  focusX = 65,
-  focusY = 52,
-  depth = 92,
+  zoom = 7,
+  focusX = 50,
+  focusY = 48,
+  depth = 56,
   preview = false,
 }: LetterDiveProps) {
   const id = useId().replace(/:/g, '')
