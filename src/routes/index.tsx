@@ -99,31 +99,58 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       ? `polygon(50% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% 50%, 50% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% 50%)`
       : `polygon(${50 - revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 - revealProgress * 100}%, ${50 + revealProgress * 100}% ${50 + revealProgress * 100}%, ${50 - revealProgress * 100}% ${50 + revealProgress * 100}%)`
 
+  const letterScale = 1 + revealProgress * (experience.letterZoom - 1)
+  const letterBackground = experience.backgroundImage || cdn('/img/hero.png', 1600)
+
   return (
     <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className="relative bg-black" style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
-            <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
-            <div className={cn("eth-intro-scroll-portal absolute inset-0", experience.glitch && "eth-experience-glitch", experience.glitch && experience.respectReducedMotion && prefersReducedMotion && "motion-reduce:animate-none")} style={{ clipPath: portalClip, backgroundColor: '#030405', willChange: 'clip-path' }}>
-              <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `translateY(${(1 - revealProgress) * experience.parallax * -0.12}px) scale(${experience.backgroundScale / 100 + (revealProgress * experience.scrollZoom / 1000)})` }} className="eth-experience-image h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" style={{ opacity: experience.backgroundOpacity / 100 }} />
-              {experience.backgroundPattern !== 'none' && <div className="eth-experience-pattern pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100, animation: experience.patternMotion && (!experience.respectReducedMotion || !prefersReducedMotion) ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
-              {experience.ambient && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 25%,rgba(180,205,230,.16),transparent 58%)' }} />}
-              {experience.grain && <div className="pointer-events-none absolute inset-0 grain opacity-40" />}
-              {experience.scanlines && <div className="pointer-events-none absolute inset-0" style={{ background: 'repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(255,255,255,.08) 4px)' }} />}
-              {experience.fog && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 25% 55%,rgba(215,225,240,.14),transparent 42%),radial-gradient(ellipse at 75% 35%,rgba(185,205,230,.12),transparent 38%)' }} />}
-              {experience.montageUrl && <img src={experience.montageUrl} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-screen" />}
-              {experience.chromatic && <div className="pointer-events-none absolute inset-0 shadow-[inset_8px_0_24px_rgba(80,120,255,.08),inset_-8px_0_24px_rgba(255,80,120,.07)]" />}
-              {experience.vignette && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.72) 100%)' }} />}
-            </div>
+            {experience.mode === 'letter' ? (
+              <div className="absolute inset-0 overflow-hidden bg-black">
+                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.82)`, opacity: Math.max(0, Math.min(1, (revealProgress - .88) / .12)) }} />
+                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ transform: `scale(${letterScale})`, transformOrigin: `${experience.letterFocusX}% ${experience.letterFocusY}%`, willChange: 'transform' }}>
+                  <defs>
+                    <mask id="eth-letter-mask">
+                      <rect width="1600" height="900" fill="black" />
+                      <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="white">ETH</text>
+                    </mask>
+                    <linearGradient id="eth-letter-edge" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#343434" />
+                      <stop offset=".5" stopColor="#111" />
+                      <stop offset="1" stopColor="#555" />
+                    </linearGradient>
+                  </defs>
+                  <image href={letterBackground} x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice" mask="url(#eth-letter-mask)" />
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="#080808" stroke="url(#eth-letter-edge)" strokeWidth="13" paintOrder="stroke" opacity={1 - revealProgress * .82}>ETH</text>
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="#ffffff" strokeOpacity=".16" strokeWidth="2">ETH</text>
+                </svg>
+              </div>
+            ) : (
+              <>
+                <div className="absolute inset-0" style={{ backgroundColor: experience.portalColor || experience.backgroundColor || "#030405" }} />
+                <div className={cn("eth-intro-scroll-portal absolute inset-0", experience.glitch && "eth-experience-glitch", experience.glitch && experience.respectReducedMotion && prefersReducedMotion && "motion-reduce:animate-none")} style={{ clipPath: portalClip, backgroundColor: '#030405', willChange: 'clip-path' }}>
+                  <img src={experience.backgroundImage || cdn('/img/hero.png', 1600)} srcSet={experience.backgroundImage ? undefined : srcSet('/img/hero.png', [800, 1200, 1600, 2400])} sizes="100vw" alt="" style={{ objectPosition: experience.backgroundPosition || 'center center', backgroundColor: experience.backgroundColor || '#030405', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.7)`, transform: `translateY(${(1 - revealProgress) * experience.parallax * -0.12}px) scale(${experience.backgroundScale / 100 + (revealProgress * experience.scrollZoom / 1000)})` }} className="eth-experience-image h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/70" style={{ opacity: experience.backgroundOpacity / 100 }} />
+                  {experience.backgroundPattern !== 'none' && <div className="eth-experience-pattern pointer-events-none absolute inset-0" style={{ backgroundImage: patternBackground, backgroundSize: experience.backgroundPattern === 'grid' ? `${experience.patternScale}px ${experience.patternScale}px` : `${experience.patternScale}% ${experience.patternScale}%`, opacity: experience.patternOpacity / 100, animation: experience.patternMotion && (!experience.respectReducedMotion || !prefersReducedMotion) ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
+                  {experience.ambient && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 25%,rgba(180,205,230,.16),transparent 58%)' }} />}
+                  {experience.grain && <div className="pointer-events-none absolute inset-0 grain opacity-40" />}
+                  {experience.scanlines && <div className="pointer-events-none absolute inset-0" style={{ background: 'repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(255,255,255,.08) 4px)' }} />}
+                  {experience.fog && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 25% 55%,rgba(215,225,240,.14),transparent 42%),radial-gradient(ellipse at 75% 35%,rgba(185,205,230,.12),transparent 38%)' }} />}
+                  {experience.montageUrl && <img src={experience.montageUrl} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-screen" />}
+                  {experience.chromatic && <div className="pointer-events-none absolute inset-0 shadow-[inset_8px_0_24px_rgba(80,120,255,.08),inset_-8px_0_24px_rgba(255,80,120,.07)]" />}
+                  {experience.vignette && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.72) 100%)' }} />}
+                </div>
+              </>
+            )}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
               <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45">{experience.showTopLabels ? <><span>{experience.previewTopLeft}</span><span>{experience.previewTopRight}</span></> : <span />}</div>
-              <div className="max-w-xl">
+              {experience.mode !== 'letter' && <div className="max-w-xl">
                 <p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p>
                 <h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1>
                 <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p>
-              </div>
+              </div>}
               <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.28em] text-white/65">{experience.showBottomLabels ? <><span className="flex items-center gap-3"><ArrowDown className={cn("size-4", (!experience.respectReducedMotion || !prefersReducedMotion) && "animate-bounce")} />{experience.scrollHint || experience.previewFooterLeft}</span><span className="text-white/35">{experience.previewFooterRight}</span></> : <span />}</div>
             </div>
             {experience.showProgress && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}

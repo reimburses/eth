@@ -47,6 +47,10 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
 
 export type ExperienceSettings = {
   enabled: boolean
+  mode: string
+  letterZoom: number
+  letterFocusX: number
+  letterFocusY: number
   portalEnabled: boolean
   portalShape: string
   montageUrl: string
@@ -88,7 +92,7 @@ export type ExperienceSettings = {
 }
 
 const experienceDefaults: ExperienceSettings = {
-  enabled: false, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, mode: 'classic', letterZoom: 5.2, letterFocusX: 64, letterFocusY: 52, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -115,6 +119,10 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
     return {
       ...experienceDefaults,
       enabled: value.enabled === true,
+      mode: value.mode === 'letter' ? 'letter' : 'classic',
+      letterZoom: number('letterZoom', 3, 8),
+      letterFocusX: number('letterFocusX', 35, 80),
+      letterFocusY: number('letterFocusY', 30, 70),
       portalEnabled: value.portalEnabled !== false,
       portalShape: ['organic', 'diamond', 'circle'].includes(String(value.portalShape)) ? String(value.portalShape) : experienceDefaults.portalShape,
       montageUrl: string('montageUrl', 1000),
