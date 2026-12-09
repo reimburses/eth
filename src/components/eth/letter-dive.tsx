@@ -89,6 +89,26 @@ export function LetterDive({
           <rect width="1600" height="900" fill="black" />
           <text {...TEXT_PROPS} fill="white">eth</text>
         </mask>
+        <linearGradient id={`${id}-face-metal`} x1="0" y1="0" x2="0.92" y2="1">
+          <stop offset="0" stopColor="#020605" />
+          <stop offset=".12" stopColor="#17231f" />
+          <stop offset=".24" stopColor="#07100e" />
+          <stop offset=".39" stopColor="#263b39" />
+          <stop offset=".52" stopColor="#050908" />
+          <stop offset=".68" stopColor="#101b19" />
+          <stop offset=".82" stopColor="#020504" />
+          <stop offset=".94" stopColor="#1b2925" />
+          <stop offset="1" stopColor="#030605" />
+        </linearGradient>
+        <linearGradient id={`${id}-face-sheen`} x1="0" y1="0" x2="1" y2=".22">
+          <stop offset="0" stopColor="#d7eee8" stopOpacity=".02" />
+          <stop offset=".18" stopColor="#b5d5cf" stopOpacity=".18" />
+          <stop offset=".28" stopColor="#07100f" stopOpacity="0" />
+          <stop offset=".55" stopColor="#d5eee8" stopOpacity=".1" />
+          <stop offset=".72" stopColor="#020706" stopOpacity="0" />
+          <stop offset=".9" stopColor="#c6e6df" stopOpacity=".14" />
+          <stop offset="1" stopColor="#07100f" stopOpacity=".02" />
+        </linearGradient>
         <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#b8c4bf" />
           <stop offset=".018" stopColor="#87948e" />
@@ -170,6 +190,22 @@ export function LetterDive({
           transform={`translate(${wallX} ${wallY})`}
         >eth</text>
       </g>
+
+      {/* Keep the metal face visible on a clean black intro; configured
+          imagery is layered over this base when the owner supplies it. */}
+      {!background && <text {...TEXT_PROPS} fill={`url(#${id}-face-metal)`}>eth</text>}
+      {!background && <rect
+        width="1600"
+        height="900"
+        fill={`url(#${id}-face-sheen)`}
+        mask={`url(#${id}-face)`}
+      />}
+      {!background && <rect
+        width="1600"
+        height="900"
+        fill={`url(#${id}-face-glass)`}
+        mask={`url(#${id}-face)`}
+      />}
 
       {/* Use the uploaded source directly inside the face mask. No forced
           downscaling, blur, or rasterized text texture is applied here. */}
