@@ -13,9 +13,9 @@ type LetterDiveProps = {
 
 const LETTER = {
   x: 800,
-  y: 620,
+  y: 650,
   width: 1320,
-  size: 650,
+  size: 580,
   family: '"Arial Black", "Helvetica Neue", Arial, sans-serif',
 }
 
@@ -43,7 +43,7 @@ export function LetterDive({
   zoom = 18,
   focusX = 50,
   focusY = 48,
-  depth = 96,
+  depth = 48,
   preview = false,
 }: LetterDiveProps) {
   const id = useId().replace(/:/g, '')
@@ -173,7 +173,7 @@ export function LetterDive({
 
       {/* Use the uploaded source directly inside the face mask. No forced
           downscaling, blur, or rasterized text texture is applied here. */}
-      <image
+      {background && <image
         href={background}
         x="0"
         y="0"
@@ -183,19 +183,19 @@ export function LetterDive({
         imageRendering="auto"
         mask={`url(#${id}-face)`}
         style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
-      />
-      <rect
+      />}
+      {background && <rect
         width="1600"
         height="900"
         fill={`url(#${id}-face-glass)`}
         mask={`url(#${id}-face)`}
-      />
-      <rect
+      />}
+      {background && <rect
         width="1600"
         height="900"
         fill={`url(#${id}-reflection)`}
         mask={`url(#${id}-face)`}
-      />
+      />}
 
       {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
           hairline highlight. This keeps the letters glossy, not outlined. */}
