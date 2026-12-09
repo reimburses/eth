@@ -141,7 +141,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </>
             )}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-[6.7vw] pt-[2.8vh] pb-[6vh]">
-              {experience.showTopLabels && (experience.mode === 'letter' ? (
+              {(experience.mode === 'letter' || experience.showTopLabels) && (experience.mode === 'letter' ? (
                 <div className="flex w-full items-center justify-between text-white">
                   <div className="flex items-center gap-3.5">
                     {serverPfpUrl ? <img src={serverPfpUrl} alt="" className="size-10 rounded-xl border border-white/15 object-cover shadow-lg" /> : <EthMark className="size-10" />}
@@ -157,7 +157,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                 <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p>
               </div>}
               <div className="flex w-full items-center justify-between text-white/45">
-                {experience.showBottomLabels ? (experience.mode === 'letter'
+                {(experience.mode === 'letter' || experience.showBottomLabels) ? (experience.mode === 'letter'
                   ? <span className="text-[clamp(13px,1.55vw,20px)] font-medium tracking-tight">private group.</span>
                   : <><span className="flex items-center gap-3 text-[10px] uppercase tracking-[.28em] text-white/65"><ArrowDown className={cn("size-4", (!experience.respectReducedMotion || !prefersReducedMotion) && "animate-bounce")} />{experience.scrollHint || experience.previewFooterLeft}</span><span className="text-[10px] uppercase tracking-[.28em] text-white/35">{experience.previewFooterRight}</span></>)
                   : <span />}
