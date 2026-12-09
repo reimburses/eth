@@ -1485,3 +1485,31 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
 @media (prefers-reduced-motion: reduce) {
   .eth-experience-glitch { animation: none !important; }
 }
+
+
+/* Keep the cinematic letter dive responsive without asking mobile GPUs to
+   composite dozens of full-screen SVG silhouettes on every scroll frame. */
+.eth-letter-dive-svg {
+  transform: perspective(1100px) translateZ(var(--eth-camera-z, 0px)) scale(var(--eth-camera-scale, 1));
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+@media (max-width: 760px) {
+  .eth-letter-dive-svg {
+    transform: perspective(900px) translateZ(var(--eth-camera-z, 0px)) scale(min(var(--eth-camera-scale, 1), 14)) !important;
+  }
+  .eth-letter-dive-wall:nth-of-type(even) {
+    display: none;
+  }
+  .eth-letter-dive-shadow {
+    filter: none;
+    opacity: .5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eth-letter-dive-svg { will-change: auto; }
+}
+
+@media (max-width: 760px) {
+  .eth-letter-dive-intro { height: 260svh !important; }
+}
