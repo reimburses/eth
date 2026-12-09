@@ -64,14 +64,14 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 72
+  const wallLayers = 12
 
   return (
     <svg
       viewBox="0 0 1600 900"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
-      className="absolute inset-0 h-full w-full"
+      className="eth-letter-dive-svg absolute inset-0 h-full w-full"
       style={{
         opacity: preview ? 1 : 1 - handoff,
         transform: preview
@@ -80,7 +80,8 @@ export function LetterDive({
         transformOrigin: `${focusX}% ${focusY}%`,
         transformStyle: 'preserve-3d',
         willChange: 'transform, opacity',
-        filter: 'drop-shadow(0 28px 48px rgba(0,0,0,.82))',
+        '--eth-camera-scale': cameraScale,
+        '--eth-camera-z': `${cameraProgress * 46}px`,
       }}
     >
       <defs>
@@ -120,10 +121,7 @@ export function LetterDive({
           <stop offset="1" stopColor="#d9fff2" stopOpacity=".12" />
         </linearGradient>
         <filter id={`${id}-shadow`} x="-35%" y="-35%" width="180%" height="190%">
-          <feGaussianBlur stdDeviation="22" />
-        </filter>
-        <filter id={`${id}-soft-edge`} x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur stdDeviation="2.5" />
+          <feGaussianBlur stdDeviation="7" />
         </filter>
       </defs>
 
@@ -137,7 +135,8 @@ export function LetterDive({
           strokeLinejoin="round"
           transform={`translate(${wallX + 13} ${wallY + 24})`}
           filter={`url(#${id}-shadow)`}
-          opacity=".96"
+          className="eth-letter-dive-shadow"
+          opacity=".72"
         >eth</text>
 
         {/* Closely spaced, un-stroked silhouettes create one continuous
@@ -147,6 +146,7 @@ export function LetterDive({
           return (
             <text
               key={index}
+              className="eth-letter-dive-wall"
               {...TEXT_PROPS}
               fill={`url(#${id}-wall)`}
               transform={`translate(${t * wallX} ${t * wallY})`}
