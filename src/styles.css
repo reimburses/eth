@@ -1498,10 +1498,7 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
   .eth-letter-dive-svg {
     transform: perspective(900px) translateZ(var(--eth-camera-z, 0px)) scale(min(var(--eth-camera-scale, 1), 14)) !important;
   }
-  .eth-letter-dive-wall:nth-of-type(even) {
-    display: none;
-  }
-  .eth-letter-dive-shadow {
+.eth-letter-dive-shadow {
     filter: none;
     opacity: .5;
   }

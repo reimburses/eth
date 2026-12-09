@@ -64,7 +64,7 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 12
+  const wallLayers = 28
 
   return (
     <svg
@@ -120,23 +120,19 @@ export function LetterDive({
           <stop offset=".7" stopColor="#fff" stopOpacity="0" />
           <stop offset="1" stopColor="#d9fff2" stopOpacity=".12" />
         </linearGradient>
-        <filter id={`${id}-shadow`} x="-35%" y="-35%" width="180%" height="190%">
-          <feGaussianBlur stdDeviation="7" />
-        </filter>
-      </defs>
+</defs>
 
       <g opacity={wallOpacity}>
-        {/* Deep cast shadow beneath the extrusion. */}
+        {/* A crisp contact shadow anchors the extrusion without a costly blur. */}
         <text
           {...TEXT_PROPS}
           fill="#000"
           stroke="#000"
-          strokeWidth="54"
+          strokeWidth="24"
           strokeLinejoin="round"
-          transform={`translate(${wallX + 13} ${wallY + 24})`}
-          filter={`url(#${id}-shadow)`}
+          transform={`translate(${wallX + 15} ${wallY + 22})`}
           className="eth-letter-dive-shadow"
-          opacity=".72"
+          opacity=".82"
         >eth</text>
 
         {/* Closely spaced, un-stroked silhouettes create one continuous
