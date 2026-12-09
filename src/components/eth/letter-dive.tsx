@@ -16,7 +16,7 @@ const LETTER = {
   y: 650,
   width: 1880,
   size: 600,
-  family: '"Arial Black", "Helvetica Neue", Arial, sans-serif',
+  family: '"Arial Rounded MT Bold", "Arial Rounded", "Outfit", "Helvetica Neue", sans-serif',
 }
 
 const TEXT_PROPS = {
@@ -64,7 +64,7 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 16
+  const wallLayers = 12
 
   return (
     <svg
@@ -218,7 +218,7 @@ export function LetterDive({
         preserveAspectRatio="xMidYMid slice"
         imageRendering="auto"
         mask={`url(#${id}-face)`}
-        style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
+        style={{ filter: `brightness(${Math.max(36, brightness) / 100}) contrast(1.16) saturate(1.18)` }}
       />}
       {background && <rect
         width="1600"
@@ -235,10 +235,9 @@ export function LetterDive({
 
       {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
           hairline highlight. This keeps the letters glossy, not outlined. */}
-      <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="15" strokeLinejoin="round">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="5.2" strokeLinejoin="round">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".24" strokeWidth="1.15" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2.2" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="8" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeOpacity=".72" strokeWidth="2.4" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".16" strokeWidth=".75" strokeLinejoin="round" transform="translate(-.8 -.8)">eth</text>
     </svg>
   )
 }
