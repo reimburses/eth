@@ -96,7 +96,7 @@ export type ExperienceSettings = {
 
 const experienceDefaults: ExperienceSettings = {
   serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/Zgfnu3j4h',
-  enabled: false, mode: 'classic', letterZoom: 5.2, letterDepth: 92, letterFocusX: 64, letterFocusY: 52, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, mode: 'classic', letterZoom: 7, letterDepth: 56, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
