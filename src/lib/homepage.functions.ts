@@ -95,7 +95,7 @@ export type ExperienceSettings = {
 }
 
 const experienceDefaults: ExperienceSettings = {
-  serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/Zgfnu3j4h',
+  serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths',
   enabled: false, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
