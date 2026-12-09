@@ -109,22 +109,44 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="sticky top-0 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
-                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `brightness(${experience.backgroundBrightness / 100}) saturate(.82)`, opacity: Math.max(0, Math.min(1, (revealProgress - .88) / .12)) }} />
-                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ transform: `scale(${letterScale})`, transformOrigin: `${experience.letterFocusX}% ${experience.letterFocusY}%`, willChange: 'transform' }}>
+                <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${(1 - revealProgress) * 2.6}px) brightness(${experience.backgroundBrightness / 100}) saturate(.9)`, opacity: Math.max(0, Math.min(1, (revealProgress - .88) / .12)), transform: `scale(${1 + (1 - revealProgress) * .035})`, transition: 'opacity 80ms linear' }} />
+                <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ transform: `perspective(1400px) rotateX(${(1 - revealProgress) * 1.35}deg) scale(${letterScale})`, transformOrigin: `${experience.letterFocusX}% ${experience.letterFocusY}%`, willChange: 'transform, filter', filter: 'drop-shadow(0 24px 34px rgba(0,0,0,.72))' }}>
                   <defs>
                     <mask id="eth-letter-mask">
                       <rect width="1600" height="900" fill="black" />
                       <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="white">ETH</text>
                     </mask>
-                    <linearGradient id="eth-letter-edge" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#343434" />
-                      <stop offset=".5" stopColor="#111" />
-                      <stop offset="1" stopColor="#555" />
+                    <linearGradient id="eth-letter-wall" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#777b7b" />
+                      <stop offset=".16" stopColor="#242829" />
+                      <stop offset=".48" stopColor="#070909" />
+                      <stop offset=".76" stopColor="#343a39" />
+                      <stop offset="1" stopColor="#090b0b" />
                     </linearGradient>
+                    <linearGradient id="eth-letter-rim" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#a5aaaa" stopOpacity=".62" />
+                      <stop offset=".22" stopColor="#363c3c" stopOpacity=".82" />
+                      <stop offset=".58" stopColor="#090b0b" />
+                      <stop offset=".86" stopColor="#596160" stopOpacity=".7" />
+                      <stop offset="1" stopColor="#111515" />
+                    </linearGradient>
+                    <linearGradient id="eth-letter-gloss" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#ffffff" stopOpacity=".18" />
+                      <stop offset=".28" stopColor="#d9ffff" stopOpacity=".035" />
+                      <stop offset=".58" stopColor="#ffffff" stopOpacity="0" />
+                      <stop offset="1" stopColor="#d9ffff" stopOpacity=".09" />
+                    </linearGradient>
+                    <filter id="eth-letter-soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="15" />
+                    </filter>
                   </defs>
-                  <image href={letterBackground} x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice" mask="url(#eth-letter-mask)" />
-                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="#080808" stroke="url(#eth-letter-edge)" strokeWidth="13" paintOrder="stroke" opacity={1 - revealProgress * .82}>ETH</text>
-                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="#ffffff" strokeOpacity=".16" strokeWidth="2">ETH</text>
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="#020303" stroke="#020303" strokeWidth="94" strokeLinejoin="round" transform="translate(20 26)" filter="url(#eth-letter-soft-glow)" opacity={.72 * (1 - revealProgress * .45)}>ETH</text>
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="url(#eth-letter-wall)" strokeWidth="78" strokeLinejoin="round" opacity={1 - revealProgress * .72}>ETH</text>
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="url(#eth-letter-rim)" strokeWidth="48" strokeLinejoin="round" opacity={1 - revealProgress * .72}>ETH</text>
+                  <image href={letterBackground} x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice" mask="url(#eth-letter-mask)" style={{ filter: `blur(${(1 - revealProgress) * 1.8}px) brightness(${experience.backgroundBrightness / 100}) saturate(.88)` }} />
+                  <rect width="1600" height="900" fill="url(#eth-letter-gloss)" mask="url(#eth-letter-mask)" />
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="url(#eth-letter-rim)" strokeWidth="10" strokeLinejoin="round" opacity={1 - revealProgress * .62}>ETH</text>
+                  <text x="800" y="610" textAnchor="middle" textLength="1370" lengthAdjust="spacingAndGlyphs" fontFamily="Arial Black, Arial, sans-serif" fontSize="560" fontWeight="900" fill="none" stroke="#ffffff" strokeOpacity=".2" strokeWidth="2">ETH</text>
                 </svg>
               </div>
             ) : (
