@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Users } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { LetterDive } from '@/components/eth/letter-dive'
 import { LetterDiveChrome } from '@/components/eth/letter-dive-chrome'
 import { SiteFooter } from '@/components/eth/site-footer'
+import { Avatar } from '@/components/eth/avatar'
+import { BadgeRow } from '@/components/eth/badges'
+import { type Member } from '@/lib/fixtures'
 import { getExperienceSettings, getHomepageSettings, type ExperienceSettings, type HomepageSettings } from '@/lib/homepage.functions'
 import { cdn, srcSet } from '@/lib/img'
 import { cn } from '@/lib/utils'
@@ -26,6 +29,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [homepage] = useState<HomepageSettings>(initialHomepage)
   const [experience] = useState<ExperienceSettings>(initialExperience)
   const introRef = useRef<HTMLElement>(null)
+  const membersRef = useRef<HTMLElement>(null)
+  const [members, setMembers] = useState<Member[]>([])
+  const [membersLoaded, setMembersLoaded] = useState(false)
+  const [memberCount, setMemberCount] = useState(6)
   const [introProgress, setIntroProgress] = useState(0)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   useLayoutEffect(() => {
@@ -77,6 +84,32 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       if (frame !== null) window.cancelAnimationFrame(frame)
     }
   }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
+
+  useEffect(() => {
+    const section = membersRef.current
+    if (!section || membersLoaded) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setMembersLoaded(true)
+      observer.disconnect()
+      fetch('/api/members', { cache: 'no-store' })
+        .then((response) => { if (!response.ok) throw new Error('Could not load members'); return response.json() as Promise<{ members: Member[] }> })
+        .then((data) => setMembers(data.members))
+        .catch(() => setMembers([]))
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.05 })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [membersLoaded])
+
+  useEffect(() => {
+    const target = membersRef.current?.querySelector('[data-members-load-more]')
+    if (!target || memberCount >= members.length) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setMemberCount((count) => Math.min(count + 6, members.length))
+    }, { rootMargin: '260px 0px', threshold: 0 })
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [memberCount, members.length])
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -170,7 +203,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <EthMark className="size-4" /> {homepage.siteBrandLabel}
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
-          {homepage.navMembersLabel && <Link to="/members" className="eth-nav-link">{homepage.navMembersLabel}</Link>}
+          {homepage.navMembersLabel && <a href="#homepage-members" className="eth-nav-link">{homepage.navMembersLabel}</a>}
+          <Link to="/terms" className="eth-nav-link">Terms</Link>
+          <Link to="/privacy" className="eth-nav-link">Privacy</Link>
           {homepage.navDiscordLabel && <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-nav-link">{homepage.navDiscordLabel}</a>}
           {homepage.navSignInLabel && <Link to="/login" className="eth-button eth-button-secondary ml-1">{homepage.navSignInLabel}</Link>}
         </nav>
@@ -190,6 +225,21 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </a>
             </div>}
           </div>
+        </div>
+      </section>
+      <section id="homepage-members" ref={membersRef} className="eth-home-members scroll-mt-24" aria-labelledby="homepage-members-title">
+        <div className="eth-home-members__inner">
+          <div className="eth-home-members__heading">
+            <div><p className="eth-home-members__eyebrow">THE NETWORK / PEOPLE</p><h2 id="homepage-members-title">Members</h2><p className="eth-home-members__description">The people behind ETH.</p></div>
+            <span className="eth-home-members__count">{membersLoaded ? members.length : '—'} MEMBERS</span>
+          </div>
+          {!membersLoaded ? <div className="eth-home-members__placeholder"><span />Members appear as you enter the directory.</div> : members.length ? (
+            <div className="eth-home-members__grid">
+              {members.slice(0, memberCount).map((member) => <Link key={member.id} to="/$username" params={{ username: member.username }} className="eth-home-member-card"><Avatar name={member.discord?.globalName ?? member.displayName} accent={member.accent} url={member.avatarUrl || member.discord?.avatarUrl} size="lg" /><div className="eth-home-member-card__info"><strong>{member.displayName}</strong><span>{member.username}</span><BadgeRow ids={member.badges} definitions={member.badgeDetails} max={4} compact /></div><ArrowUpRight className="eth-home-member-card__arrow size-4" /></Link>)}
+            </div>
+          ) : <div className="eth-home-members__placeholder"><Users className="size-4" />No members to display.</div>}
+          {members.length > memberCount && <div data-members-load-more className="eth-home-members__more" />}
+          <Link to="/members" className="eth-home-members__all">VIEW ALL MEMBERS <ArrowUpRight className="size-3.5" /></Link>
         </div>
       </section>
       <SiteFooter />
