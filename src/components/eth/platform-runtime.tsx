@@ -55,7 +55,7 @@ export function PlatformRuntime() {
         const mode = ['black', 'image', 'video'].includes(String(background.mode)) ? String(background.mode) : legacyMode
         const safeUrl = (value: unknown) => typeof value === 'string' && /^(https:\/\/|\/)/i.test(value.trim()) ? value.trim().replace(/["\\\\]/g, '') : ''
         const imageUrl = safeUrl(background.imageUrl) || safeUrl(appearance.siteBackgroundImage)
-        const mobileImageUrl = safeUrl(background.mobileImageUrl)
+        const mobileImageUrl = safeUrl(background.mobileImageUrl) || imageUrl
         const videoUrl = safeUrl(background.videoUrl)
         const atmosphere = document.getElementById('eth-site-atmosphere') ?? document.createElement('div')
         atmosphere.id = 'eth-site-atmosphere'
