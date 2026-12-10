@@ -38,6 +38,7 @@ function NotificationsLink({ mobile = false }: { mobile?: boolean }) {
 
 export function SiteHeader({ transparent }: { transparent?: boolean }) {
   const navigate = useNavigate()
+  const [authenticated, setAuthenticated] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [paletteQuery, setPaletteQuery] = useState('')
   const commands = [
@@ -57,6 +58,11 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
     { label: 'Owner dashboard', detail: 'Platform administration', to: '/owner' },
   ]
   const filteredCommands = commands.filter(command => (command.label + ' ' + command.detail).toLowerCase().includes(paletteQuery.trim().toLowerCase()))
+  useEffect(() => {
+    let active = true
+    fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then(response => { if (active) setAuthenticated(response.ok) }).catch(() => { if (active) setAuthenticated(false) })
+    return () => { active = false }
+  }, [])
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen(true) }
@@ -85,7 +91,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
         </Link>
         <nav className="hidden items-center gap-1 text-sm sm:flex" aria-label="Main">
           <Link to="/members" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Members</Link>
-          {navGroups.map(group => {
+          {authenticated && navGroups.map(group => {
             const Icon = group.icon
             return <details key={group.label} className="group relative">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md px-3 py-2 text-text-2 transition-colors hover:bg-white/[.04] hover:text-foreground [&::-webkit-details-marker]:hidden">
@@ -98,8 +104,8 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
               </div>
             </details>
           })}
-          <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Settings</Link>
-          <button type="button" onClick={() => setPaletteOpen(true)} className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-2 text-[11px] text-text-3 transition hover:text-foreground" aria-label="Open command palette"><Command className="size-3.5"/><span>⌘K</span></button>
+          {authenticated && <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Settings</Link>}
+          {authenticated && <button type="button" onClick={() => setPaletteOpen(true)} className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-2 text-[11px] text-text-3 transition hover:text-foreground" aria-label="Open command palette"><Command className="size-3.5"/><span>⌘K</span></button>}
           <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground">Discord</a>
           <span className="mx-1 h-4 w-px bg-border" />
           <Link to="/login" className="eth-site-header__sign-in rounded-md border border-border bg-white/[0.04] px-3 py-2 text-foreground transition-colors hover:bg-white/[0.08]">Sign in</Link>
@@ -115,7 +121,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             <SheetDescription className="sr-only">Site navigation</SheetDescription>
             <nav className="flex flex-col gap-1 p-4 text-sm" aria-label="Mobile">
               <Link to="/members" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Members</Link>
-              {navGroups.map(group => {
+              {authenticated && navGroups.map(group => {
                 const Icon = group.icon
                 return <div key={group.label} className="pt-3">
                   <p className="flex items-center gap-2 px-3 pb-1 text-[10px] font-medium uppercase tracking-[.16em] text-text-3"><Icon className="size-3" />{group.label}</p>
@@ -124,7 +130,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
                 </div>
               })}
               <div className="my-2 border-t border-border" />
-              <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Settings</Link>
+              {authenticated && <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Settings</Link>}
               <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Discord</a>
               <Link to="/login" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Sign in</Link>
             </nav>
@@ -132,7 +138,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
         </Sheet>
       </div>
     </header>
-    {paletteOpen && <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="ETH command palette" onMouseDown={() => setPaletteOpen(false)}><div className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-eth-bg-2 shadow-2xl" onMouseDown={event => event.stopPropagation()}><div className="flex items-center gap-3 border-b border-border px-4"><Search className="size-4 text-text-3"/><input autoFocus value={paletteQuery} onChange={event => setPaletteQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && filteredCommands[0]) openCommand(filteredCommands[0].to) }} placeholder="Search ETH or jump to…" className="h-14 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-text-3"/><kbd className="rounded border border-border px-1.5 py-1 text-[10px] text-text-3">ESC</kbd><button onClick={() => setPaletteOpen(false)} aria-label="Close command palette" className="text-text-3 hover:text-foreground"><X className="size-4"/></button></div><div className="max-h-[55vh] overflow-y-auto p-2">{filteredCommands.map(command=><button key={command.to} onClick={() => openCommand(command.to)} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition hover:bg-white/[.06]"><span className="grid size-8 place-items-center rounded-md border border-border bg-white/[.03]"><ArrowRight className="size-3.5 text-text-3"/></span><span className="min-w-0 flex-1"><span className="block text-sm">{command.label}</span><span className="block text-[11px] text-text-3">{command.detail}</span></span><span className="font-mono text-[10px] text-text-3">↵</span></button>)}{!filteredCommands.length&&<p className="px-3 py-8 text-center text-xs text-text-3">No matching ETH destinations.</p>}</div><div className="flex items-center justify-between border-t border-border px-4 py-2 text-[10px] text-text-3"><span>Navigate anywhere in ETH</span><span>Enter · Esc</span></div></div></div>}
+    {authenticated && paletteOpen && <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="ETH command palette" onMouseDown={() => setPaletteOpen(false)}><div className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-eth-bg-2 shadow-2xl" onMouseDown={event => event.stopPropagation()}><div className="flex items-center gap-3 border-b border-border px-4"><Search className="size-4 text-text-3"/><input autoFocus value={paletteQuery} onChange={event => setPaletteQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && filteredCommands[0]) openCommand(filteredCommands[0].to) }} placeholder="Search ETH or jump to…" className="h-14 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-text-3"/><kbd className="rounded border border-border px-1.5 py-1 text-[10px] text-text-3">ESC</kbd><button onClick={() => setPaletteOpen(false)} aria-label="Close command palette" className="text-text-3 hover:text-foreground"><X className="size-4"/></button></div><div className="max-h-[55vh] overflow-y-auto p-2">{filteredCommands.map(command=><button key={command.to} onClick={() => openCommand(command.to)} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition hover:bg-white/[.06]"><span className="grid size-8 place-items-center rounded-md border border-border bg-white/[.03]"><ArrowRight className="size-3.5 text-text-3"/></span><span className="min-w-0 flex-1"><span className="block text-sm">{command.label}</span><span className="block text-[11px] text-text-3">{command.detail}</span></span><span className="font-mono text-[10px] text-text-3">↵</span></button>)}{!filteredCommands.length&&<p className="px-3 py-8 text-center text-xs text-text-3">No matching ETH destinations.</p>}</div><div className="flex items-center justify-between border-t border-border px-4 py-2 text-[10px] text-text-3"><span>Navigate anywhere in ETH</span><span>Enter · Esc</span></div></div></div>}
     </>
   )
 }
