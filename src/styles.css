@@ -1800,33 +1800,11 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 .eth-invite-footer__music span:first-child { color: rgba(255,255,255,.3); }
 
 
-/* A continuous, text-free blur bridge between the intro (page one) and homepage (page two). */
+/* The blur is confined to the intro handoff and fades fully out at completion. */
 .eth-intro-exit-blur {
   z-index: 8;
-  background: linear-gradient(180deg, rgba(3,3,3,0) 0%, rgba(3,3,3,.035) 48%, rgba(3,3,3,.22) 100%);
+  background: linear-gradient(180deg, rgba(3,3,3,0) 0%, rgba(3,3,3,.035) 52%, rgba(3,3,3,.16) 100%);
   will-change: opacity, backdrop-filter;
-}
-.eth-glass-handoff {
-  position: relative;
-  isolation: isolate;
-  height: clamp(280px, 46svh, 620px);
-  overflow: hidden;
-  margin-top: -1px;
-  background: transparent;
-}
-.eth-glass-handoff__image {
-  position: absolute;
-  inset: -42px;
-  background-size: cover;
-  background-repeat: no-repeat;
-  filter: blur(30px) saturate(.82);
-  opacity: .62;
-  transform: scale(1.08);
-}
-.eth-glass-handoff__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(3,3,3,0) 0%, rgba(3,3,3,.08) 48%, rgba(3,3,3,.025) 100%);
 }
 @media (prefers-reduced-motion: reduce) {
   .eth-intro-exit-blur { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
