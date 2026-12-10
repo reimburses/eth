@@ -34,19 +34,11 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [memberCount, setMemberCount] = useState(6)
   const [introProgress, setIntroProgress] = useState(0)
-  const [isFirstVisitImpact] = useState(() => {
-    if (typeof window === 'undefined') return false
-    try {
-      return experience.firstVisitImpact && window.localStorage.getItem('eth-intro-seen') !== '1'
-    } catch {
-      return false
-    }
-  })
-  const impactSoundPlayedRef = useRef(false)
-  const impactTriggeredRef = useRef(false)
   const impactLayerRef = useRef<HTMLDivElement>(null)
   const impactFlashRef = useRef<HTMLDivElement>(null)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const impactEnabled = experience.firstVisitImpact
+    && (!experience.respectReducedMotion || !prefersReducedMotion)
 
   useLayoutEffect(() => {
     const section = introRef.current
@@ -138,67 +130,39 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const easedProgress = rawProgress * rawProgress * (3 - 2 * rawProgress)
   // On a visitor's first pass, front-load the camera travel so the intro
   // feels like one deliberate impact instead of a slow, linear zoom.
-  const impactEnabled = isFirstVisitImpact && experience.firstVisitImpact
-    && (!experience.respectReducedMotion || !prefersReducedMotion)
-  const revealProgress = isFirstVisitImpact && experience.firstVisitImpact
+  const revealProgress = experience.firstVisitImpact
     ? 1 - Math.pow(1 - easedProgress, 2.35)
     : easedProgress
-  // Trigger once when the visitor starts entering. Web Animations starts the
-  // punch directly on the compositor, even if a fast scroll skips progress values.
-  useEffect(() => {
-    if (!impactEnabled || rawProgress < 0.035 || impactTriggeredRef.current) return
-    impactTriggeredRef.current = true
-    impactLayerRef.current?.animate([
-      { transform: 'translate3d(0,0,0) scale(1)' },
-      { transform: 'translate3d(0,22px,0) scale(1.065)', offset: 0.34 },
-      { transform: 'translate3d(0,-5px,0) scale(.995)', offset: 0.58 },
-      { transform: 'translate3d(0,2px,0) scale(1.008)', offset: 0.76 },
-      { transform: 'translate3d(0,0,0) scale(1)' },
-    ], { duration: 820, easing: 'cubic-bezier(.18,.72,.22,1)' })
-    impactFlashRef.current?.animate([
-      { opacity: 0 },
-      { opacity: 0.82, offset: 0.3 },
-      { opacity: 0.24, offset: 0.52 },
-      { opacity: 0.08, offset: 0.68 },
-      { opacity: 0 },
-    ], { duration: 820, easing: 'ease-out' })
-  }, [impactEnabled, rawProgress])
 
+  // Play one automatic impact on every homepage load, including refreshes.
+  // It is deliberately independent of scroll progress and audio autoplay.
   useEffect(() => {
-    if (!isFirstVisitImpact || !experience.firstVisitImpact || prefersReducedMotion) return
-    if (rawProgress >= 0.16 && !impactSoundPlayedRef.current) {
-      impactSoundPlayedRef.current = true
-      try {
-        const AudioContextClass = window.AudioContext
-        if (AudioContextClass) {
-          const context = new AudioContextClass()
-          const oscillator = context.createOscillator()
-          const gain = context.createGain()
-          const filter = context.createBiquadFilter()
-          oscillator.type = 'sine'
-          oscillator.frequency.setValueAtTime(78, context.currentTime)
-          oscillator.frequency.exponentialRampToValueAtTime(34, context.currentTime + 0.22)
-          filter.type = 'lowpass'
-          filter.frequency.value = 150
-          gain.gain.setValueAtTime(0.0001, context.currentTime)
-          gain.gain.exponentialRampToValueAtTime(0.22, context.currentTime + 0.012)
-          gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.34)
-          oscillator.connect(filter)
-          filter.connect(gain)
-          gain.connect(context.destination)
-          oscillator.start()
-          oscillator.stop(context.currentTime + 0.36)
-          oscillator.onended = () => { void context.close() }
-          if (context.state === 'suspended') void context.resume()
-        }
-      } catch {
-        // Audio is optional; the visual impact still works when playback is blocked.
-      }
+    if (!impactEnabled) return
+    let firstFrame = 0
+    let secondFrame = 0
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        impactLayerRef.current?.animate([
+          { transform: 'translate3d(0,0,0) scale(1)' },
+          { transform: 'translate3d(0,28px,0) scale(1.085)', offset: 0.26 },
+          { transform: 'translate3d(0,-7px,0) scale(.985)', offset: 0.52 },
+          { transform: 'translate3d(0,3px,0) scale(1.012)', offset: 0.72 },
+          { transform: 'translate3d(0,0,0) scale(1)' },
+        ], { duration: 1050, easing: 'cubic-bezier(.16,.78,.22,1)' })
+        impactFlashRef.current?.animate([
+          { opacity: 0 },
+          { opacity: 0.9, offset: 0.24 },
+          { opacity: 0.3, offset: 0.48 },
+          { opacity: 0.06, offset: 0.72 },
+          { opacity: 0 },
+        ], { duration: 1050, easing: 'ease-out' })
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(firstFrame)
+      window.cancelAnimationFrame(secondFrame)
     }
-    if (rawProgress >= 0.995) {
-      try { window.localStorage.setItem('eth-intro-seen', '1') } catch { /* storage may be unavailable */ }
-    }
-  }, [rawProgress, experience.firstVisitImpact, prefersReducedMotion])
+  }, [impactEnabled])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
