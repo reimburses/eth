@@ -1654,9 +1654,10 @@ body:has(.eth-letter-dive-intro) .christmas-snow { display: none !important; }
 /* Global site atmosphere: a soft, blurred image behind the interface, never over it. */
 html, body { min-height: 100%; background: #030303; }
 body { position: relative; isolation: isolate; }
+body > *:not(#eth-site-atmosphere) { position: relative; z-index: 1; }
 #eth-site-atmosphere {
   position: fixed;
-  z-index: -1;
+  z-index: 0;
   inset: -52px;
   pointer-events: none;
   background-color: #030303;
@@ -1664,14 +1665,20 @@ body { position: relative; isolation: isolate; }
   background-size: cover;
   background-repeat: no-repeat;
   filter: blur(var(--eth-site-background-blur, 24px)) saturate(.78);
-  transform: scale(1.045);
+  transform: scale(var(--eth-site-background-scale, 1.1));
   transition: opacity 500ms ease, filter 500ms ease, background-image 300ms ease;
   will-change: opacity;
 }
 #eth-site-atmosphere[data-mode='black'] { background-image: none !important; opacity: 1 !important; }
-@media (prefers-reduced-motion: reduce) {
-  #eth-site-atmosphere { transition: none; }
+@media (max-width: 760px) {
+  #eth-site-atmosphere { background-image: var(--eth-site-background-mobile, none); }
 }
+#eth-site-atmosphere video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: inherit; }
+#eth-site-atmosphere[data-vignette='true']::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.62) 100%); }
+#eth-site-atmosphere[data-grain='true']::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .12; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); }
+body:has(.eth-letter-dive-intro) #eth-site-atmosphere[data-show-on-intro='false'] { opacity: 0 !important; }
+body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { #eth-site-atmosphere { transition: none; } }
 
 /* The closing invite: a quiet, oversized ETH mark that settles into view. */
 .eth-invite-footer {
