@@ -14,9 +14,9 @@ type LetterDiveProps = {
 const LETTER = {
   x: 800,
   y: 650,
-  width: 1880,
-  size: 600,
-  family: '"Arial Rounded MT Bold", "Arial Rounded", "Outfit", "Helvetica Neue", sans-serif',
+  width: 1320,
+  size: 580,
+  family: '"Arial Black", "Helvetica Neue", Arial, sans-serif',
 }
 
 const TEXT_PROPS = {
@@ -64,6 +64,7 @@ export function LetterDive({
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
+  const wallLayers = 12
 
   return (
     <svg
@@ -88,26 +89,6 @@ export function LetterDive({
           <rect width="1600" height="900" fill="black" />
           <text {...TEXT_PROPS} fill="white">eth</text>
         </mask>
-        <linearGradient id={`${id}-face-metal`} x1="0" y1="0" x2="0.92" y2="1">
-          <stop offset="0" stopColor="#020605" />
-          <stop offset=".12" stopColor="#17231f" />
-          <stop offset=".24" stopColor="#07100e" />
-          <stop offset=".39" stopColor="#263b39" />
-          <stop offset=".52" stopColor="#050908" />
-          <stop offset=".68" stopColor="#101b19" />
-          <stop offset=".82" stopColor="#020504" />
-          <stop offset=".94" stopColor="#1b2925" />
-          <stop offset="1" stopColor="#030605" />
-        </linearGradient>
-        <linearGradient id={`${id}-face-sheen`} x1="0" y1="0" x2="1" y2=".22">
-          <stop offset="0" stopColor="#d7eee8" stopOpacity=".02" />
-          <stop offset=".18" stopColor="#b5d5cf" stopOpacity=".18" />
-          <stop offset=".28" stopColor="#07100f" stopOpacity="0" />
-          <stop offset=".55" stopColor="#d5eee8" stopOpacity=".1" />
-          <stop offset=".72" stopColor="#020706" stopOpacity="0" />
-          <stop offset=".9" stopColor="#c6e6df" stopOpacity=".14" />
-          <stop offset="1" stopColor="#07100f" stopOpacity=".02" />
-        </linearGradient>
         <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#b8c4bf" />
           <stop offset=".018" stopColor="#87948e" />
@@ -154,18 +135,23 @@ export function LetterDive({
           opacity=".82"
         >eth</text>
 
-        {/* One continuous extruded side wall. Repeating offset text silhouettes
-            created the visible nested contour rings in the live render. */}
-        <text
-          {...TEXT_PROPS}
-          className="eth-letter-dive-wall"
-          fill={`url(#${id}-wall)`}
-          stroke="#020504"
-          strokeWidth="3"
-          strokeLinejoin="round"
-          transform={`translate(${wallX} ${wallY})`}
-        >eth</text>
+        {/* Closely spaced, un-stroked silhouettes create one continuous
+            extruded metal wall without the striped/mesh artifact. */}
+        {Array.from({ length: wallLayers }, (_, index) => {
+          const t = (index + 1) / wallLayers
+          return (
+            <text
+              key={index}
+              className="eth-letter-dive-wall"
+              {...TEXT_PROPS}
+              fill={`url(#${id}-wall)`}
+              transform={`translate(${t * wallX} ${t * wallY})`}
+            >eth</text>
+          )
+        })}
 
+        {/* The back edge catches a narrow rim light; the front edge gets a
+            darker chamfer and a separate polished highlight. */}
         <text
           {...TEXT_PROPS}
           fill="none"
@@ -178,28 +164,12 @@ export function LetterDive({
           {...TEXT_PROPS}
           fill="none"
           stroke="#b9c9c1"
-          strokeOpacity=".22"
-          strokeWidth="1.2"
+          strokeOpacity=".42"
+          strokeWidth="2.2"
           strokeLinejoin="round"
           transform={`translate(${wallX} ${wallY})`}
         >eth</text>
       </g>
-
-      {/* Keep the metal face visible on a clean black intro; configured
-          imagery is layered over this base when the owner supplies it. */}
-      {!background && <text {...TEXT_PROPS} fill={`url(#${id}-face-metal)`}>eth</text>}
-      {!background && <rect
-        width="1600"
-        height="900"
-        fill={`url(#${id}-face-sheen)`}
-        mask={`url(#${id}-face)`}
-      />}
-      {!background && <rect
-        width="1600"
-        height="900"
-        fill={`url(#${id}-face-glass)`}
-        mask={`url(#${id}-face)`}
-      />}
 
       {/* Use the uploaded source directly inside the face mask. No forced
           downscaling, blur, or rasterized text texture is applied here. */}
@@ -212,7 +182,7 @@ export function LetterDive({
         preserveAspectRatio="xMidYMid slice"
         imageRendering="auto"
         mask={`url(#${id}-face)`}
-        style={{ filter: `brightness(${Math.max(36, brightness) / 100}) contrast(1.16) saturate(1.18)` }}
+        style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
       />}
       {background && <rect
         width="1600"
@@ -229,9 +199,10 @@ export function LetterDive({
 
       {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
           hairline highlight. This keeps the letters glossy, not outlined. */}
-      <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="8" strokeLinejoin="round">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeOpacity=".72" strokeWidth="2.4" strokeLinejoin="round">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".16" strokeWidth=".75" strokeLinejoin="round" transform="translate(-.8 -.8)">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="15" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="5.2" strokeLinejoin="round">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".24" strokeWidth="1.15" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
+      <text {...TEXT_PROPS} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2.2" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
     </svg>
   )
 }
