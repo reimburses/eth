@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId } from 'react'
 
 type LetterDiveProps = {
   background: string
@@ -53,6 +53,7 @@ export function LetterDive({
   // the word until its extrusion becomes an endless wall.
   const cameraProgress = smoothstep(p)
   const cameraScale = preview ? 1 : 1 + cameraProgress * (clamp(zoom, 12, 32) - 1)
+  const cameraTransform = `translate(${focusX * 16} ${focusY * 9}) scale(${cameraScale}) translate(${-focusX * 16} ${-focusY * 9})`
 
   // During the final part of the dive, the camera clears the extrusion. The
   // side walls move out of the camera frustum before the background handoff.
@@ -72,22 +73,12 @@ export function LetterDive({
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       className="eth-letter-dive-svg absolute inset-0 h-full w-full"
-      style={{
-        opacity: preview ? 1 : 1 - handoff,
-        transform: preview
-          ? undefined
-          : 'perspective(1100px) translateZ(var(--eth-camera-z)) scale(var(--eth-camera-scale))',
-        transformOrigin: `${focusX}% ${focusY}%`,
-        transformStyle: 'preserve-3d',
-        willChange: 'transform, opacity',
-        '--eth-camera-scale': cameraScale,
-        '--eth-camera-z': `${cameraProgress * 46}px`,
-      } as CSSProperties}
+      style={{ opacity: preview ? 1 : 1 - handoff }}
     >
       <defs>
         <mask id={`${id}-face`} maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
           <rect width="1600" height="900" fill="black" />
-          <text {...TEXT_PROPS} fill="white">eth</text>
+          <text {...TEXT_PROPS} fill="white" transform={cameraTransform}>eth</text>
         </mask>
         <linearGradient id={`${id}-face-metal`} x1="0" y1="0" x2="0.92" y2="1">
           <stop offset="0" stopColor="#020605" />
@@ -142,7 +133,7 @@ export function LetterDive({
         </linearGradient>
 </defs>
 
-      <g opacity={wallOpacity}>
+      <g opacity={wallOpacity} transform={cameraTransform}>
         {/* A crisp contact shadow anchors the extrusion without a costly blur. */}
         <text
           {...TEXT_PROPS}
@@ -193,7 +184,7 @@ export function LetterDive({
 
       {/* Keep the metal face visible on a clean black intro; configured
           imagery is layered over this base when the owner supplies it. */}
-      {!background && <text {...TEXT_PROPS} fill={`url(#${id}-face-metal)`}>eth</text>}
+      {!background && <text {...TEXT_PROPS} fill={`url(#${id}-face-metal)`} transform={cameraTransform}>eth</text>}
       {!background && <rect
         width="1600"
         height="900"
@@ -221,7 +212,6 @@ export function LetterDive({
             height="900"
             preserveAspectRatio="xMidYMid slice"
             imageRendering="auto"
-            transform={`translate(${(focusX / 100) * 1600} ${(focusY / 100) * 900}) scale(${1 / Math.max(1, cameraScale)}) translate(${-(focusX / 100) * 1600} ${-(focusY / 100) * 900})`}
             style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
           />
           <rect width="1600" height="900" fill={`url(#${id}-face-glass)`} />
@@ -231,10 +221,12 @@ export function LetterDive({
 
       {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
           hairline highlight. This keeps the letters glossy, not outlined. */}
-      <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="15" strokeLinejoin="round">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="5.2" strokeLinejoin="round">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".24" strokeWidth="1.15" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
-      <text {...TEXT_PROPS} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2.2" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
+      <g transform={cameraTransform}>
+        <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="15" strokeLinejoin="round">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="5.2" strokeLinejoin="round">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".24" strokeWidth="1.15" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2.2" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
+      </g>
     </svg>
   )
 }
