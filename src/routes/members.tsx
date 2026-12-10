@@ -15,10 +15,10 @@ export const Route = createFileRoute('/members')({
 })
 
 const sorts = [
-  { id: 'recent', label: 'Recently joined' },
-  { id: 'views', label: 'Most viewed' },
-  { id: 'likes', label: 'Most liked' },
-  { id: 'alpha', label: 'A to Z' },
+  { id: 'recent', label: 'membersSortRecentLabel' },
+  { id: 'views', label: 'membersSortViewsLabel' },
+  { id: 'likes', label: 'membersSortLikesLabel' },
+  { id: 'alpha', label: 'membersSortAlphaLabel' },
 ] as const
 
 type Sort = (typeof sorts)[number]['id']
@@ -144,7 +144,7 @@ function MembersPage() {
             </label>
 
             <label className="flex h-12 items-center gap-3 rounded-xl border border-border bg-white/[0.025] px-4 text-xs text-text-3 lg:w-[240px]">
-              <span className="shrink-0">Badge</span>
+              <span className="shrink-0">{copy?.membersBadgeLabel ?? "Badge"}</span>
               <span className="h-4 w-px bg-border" />
               <select
                 value={badge ?? ''}
@@ -152,7 +152,7 @@ function MembersPage() {
                 className="min-w-0 flex-1 appearance-none bg-transparent text-right text-xs text-foreground outline-none"
                 aria-label="Filter by badge"
               >
-                <option value="">All badges</option>
+                <option value="">{copy?.membersAllBadgesLabel ?? "All badges"}</option>
                 {badgeDefinitions.filter((item) => item.id !== 'owner').map((item) => (
                   <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
@@ -180,7 +180,7 @@ function MembersPage() {
               ))}
             </div>
             <p className="font-mono text-[10px] uppercase tracking-wider text-text-3">
-              {results.length} / {members.length} listed
+              {results.length} / {members.length} {copy?.membersResultsLabel ?? "listed"}
             </p>
           </div>
         </section>
@@ -234,9 +234,9 @@ function MembersPage() {
           <div className="rounded-xl border border-border bg-white/[0.02] px-6 py-20 text-center">
             <Users className="mx-auto size-6 text-text-3" />
             <p className="mt-4 text-sm">
-              {q || badge ? 'No members match those filters.' : 'The directory is waiting for its first members.'}
+              {q || badge ? (copy?.membersNoMatchLabel ?? 'No members match those filters.') : (copy?.membersEmptyLabel ?? 'No members yet.')}
             </p>
-            <p className="mt-1 text-xs text-text-3">Try another search or clear the selected filters.</p>
+            <p className="mt-1 text-xs text-text-3">{copy?.membersEmptyHint ?? 'Try another search or clear the selected filters.'}</p>
             {(q || badge) && (
               <button
                 type="button"
