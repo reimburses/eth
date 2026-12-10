@@ -82,6 +82,7 @@ export type ProfileCustomization = {
   showProjects?: boolean;
   showSkills?: boolean;
   showMeta?: boolean;
+  showComments?: boolean;
   showStatus?: boolean;
   showReactions?: boolean;
   showDiscordWidget?: boolean;
