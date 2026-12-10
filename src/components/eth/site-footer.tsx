@@ -12,7 +12,9 @@ export function SiteFooter() {
 
   useEffect(() => {
     getHomepageSettings().then(setCopy).catch(() => undefined)
-    setNode(document.documentElement.dataset.ethFooterNode || 'ch-zrh-eth-038')
+    const syncNode = () => setNode(document.documentElement.dataset.ethFooterNode || 'ch-zrh-eth-038')
+    syncNode()
+    window.addEventListener('eth:platform-settings', syncNode)
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         wordmarkRef.current?.classList.add('is-visible')
@@ -20,7 +22,7 @@ export function SiteFooter() {
       }
     }, { threshold: 0.18 })
     if (wordmarkRef.current) observer.observe(wordmarkRef.current)
-    return () => observer.disconnect()
+    return () => { observer.disconnect(); window.removeEventListener('eth:platform-settings', syncNode) }
   }, [])
 
   const copyInvite = async () => {
