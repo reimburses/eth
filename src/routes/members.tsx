@@ -187,15 +187,22 @@ function MembersPage() {
 
         {/* Member cards */}
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading members">
+            <span className="sr-only">Loading members…</span>
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="aspect-[1.42/1] animate-pulse rounded-[24px] border border-white/[0.08] bg-white/[0.02]" />
+              <div key={index} className="eth-member-skeleton aspect-[1.42/1] rounded-[24px] border border-white/[0.08] bg-white/[0.02]" />
             ))}
           </div>
         ) : results.length ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {results.map((m) => (
-              <Link key={m.id} to="/$username" params={{ username: m.username }} className="eth-member-card group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-[24px] border border-white/[0.09] p-6 transition duration-300 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-[280px]">
+            {results.map((m, index) => (
+              <Link
+                key={m.id}
+                to="/$username"
+                params={{ username: m.username }}
+                style={{ animationDelay: `${Math.min(index, 10) * 42}ms` }}
+                className="eth-member-card eth-member-card--arrive group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-[24px] border border-white/[0.09] p-6 transition duration-300 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-[280px]"
+              >
                 <div className="relative z-10 mb-5 flex items-end justify-between">
                   <div className="relative">
                     <Avatar name={m.discord?.globalName ?? m.displayName} accent={m.accent} url={m.avatarUrl || m.discord?.avatarUrl} size="xl" className="eth-member-card__avatar" />
