@@ -59,21 +59,7 @@ function MembersPage() {
       }
     }, { rootMargin: '560px 0px', threshold: 0 })
     observer.observe(target)
-    useEffect(() => {
-    setVisibleCount(9)
-  }, [debounced, badge, sort])
-
-  useEffect(() => {
-    const target = loadMoreRef.current
-    if (!shouldLoad || !target || visibleCount >= results.length) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setVisibleCount((count) => Math.min(count + 9, results.length))
-    }, { rootMargin: '420px 0px', threshold: 0 })
-    observer.observe(target)
     return () => observer.disconnect()
-  }, [shouldLoad, visibleCount, results.length])
-
-  return () => observer.disconnect()
   }, [shouldLoad])
 
   useEffect(() => {
@@ -143,6 +129,19 @@ function MembersPage() {
     )
   }, [members, badgeDefinitions, debounced, badge, sort])
 
+  useEffect(() => {
+    setVisibleCount(9)
+  }, [debounced, badge, sort])
+
+  useEffect(() => {
+    const target = loadMoreRef.current
+    if (!shouldLoad || !target || visibleCount >= results.length) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setVisibleCount((count) => Math.min(count + 9, results.length))
+    }, { rootMargin: '420px 0px', threshold: 0 })
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [shouldLoad, visibleCount, results.length])
 
   return (
     <div className="eth-page-members flex min-h-svh flex-col bg-background">
