@@ -11,6 +11,16 @@ export type HomepageSettings = {
   primaryUrl: string
   showCommunityStats: boolean
   showFeaturedMembers: boolean
+  introBrandLabel: string
+  introInviteLabel: string
+  introFooterLabel: string
+  navMembersLabel: string
+  navDiscordLabel: string
+  navSignInLabel: string
+  footerTermsLabel: string
+  footerPrivacyLabel: string
+  membersTitle: string
+  membersSearchPlaceholder: string
 }
 
 const defaults: HomepageSettings = {
@@ -21,6 +31,16 @@ const defaults: HomepageSettings = {
   primaryUrl: 'https://discord.gg/eths',
   showCommunityStats: false,
   showFeaturedMembers: false,
+  introBrandLabel: 'eth',
+  introInviteLabel: 'discord.gg/eths',
+  introFooterLabel: 'private group.',
+  navMembersLabel: 'Members',
+  navDiscordLabel: 'Discord',
+  navSignInLabel: 'Sign in',
+  footerTermsLabel: 'Terms',
+  footerPrivacyLabel: 'Privacy',
+  membersTitle: 'Members',
+  membersSearchPlaceholder: 'Search members',
 }
 
 export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(async (): Promise<HomepageSettings> => {
@@ -36,8 +56,18 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       description: typeof value.description === 'string' ? value.description.slice(0, 240) : defaults.description,
       primaryLabel: typeof value.primaryLabel === 'string' ? value.primaryLabel.slice(0, 32) : defaults.primaryLabel,
       primaryUrl: typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
-      showCommunityStats: value.showCommunityStats !== false,
-      showFeaturedMembers: value.showFeaturedMembers !== false,
+      showCommunityStats: value.showCommunityStats === true,
+      showFeaturedMembers: value.showFeaturedMembers === true,
+      introBrandLabel: typeof value.introBrandLabel === 'string' ? value.introBrandLabel.slice(0, 32) : defaults.introBrandLabel,
+      introInviteLabel: typeof value.introInviteLabel === 'string' ? value.introInviteLabel.slice(0, 80) : defaults.introInviteLabel,
+      introFooterLabel: typeof value.introFooterLabel === 'string' ? value.introFooterLabel.slice(0, 80) : defaults.introFooterLabel,
+      navMembersLabel: typeof value.navMembersLabel === 'string' ? value.navMembersLabel.slice(0, 32) : defaults.navMembersLabel,
+      navDiscordLabel: typeof value.navDiscordLabel === 'string' ? value.navDiscordLabel.slice(0, 32) : defaults.navDiscordLabel,
+      navSignInLabel: typeof value.navSignInLabel === 'string' ? value.navSignInLabel.slice(0, 32) : defaults.navSignInLabel,
+      footerTermsLabel: typeof value.footerTermsLabel === 'string' ? value.footerTermsLabel.slice(0, 32) : defaults.footerTermsLabel,
+      footerPrivacyLabel: typeof value.footerPrivacyLabel === 'string' ? value.footerPrivacyLabel.slice(0, 32) : defaults.footerPrivacyLabel,
+      membersTitle: typeof value.membersTitle === 'string' ? value.membersTitle.slice(0, 40) : defaults.membersTitle,
+      membersSearchPlaceholder: typeof value.membersSearchPlaceholder === 'string' ? value.membersSearchPlaceholder.slice(0, 80) : defaults.membersSearchPlaceholder,
     }
   } catch {
     return defaults
