@@ -38,6 +38,9 @@ function MembersPage() {
   const [debounced, setDebounced] = useState('')
   const [badge, setBadge] = useState<string | null>(null)
   const [sort, setSort] = useState<Sort>('recent')
+  const [copy, setCopy] = useState<HomepageSettings | null>(null)
+
+  useEffect(() => { getHomepageSettings().then(setCopy).catch(() => undefined) }, [])
 
   useEffect(() => {
     let active = true
