@@ -11,9 +11,9 @@ const sections: Record<string, SettingSection> = {
   homepage: { title: 'Homepage', description: 'Control the public ETH homepage content and featured presentation.', fields: [
     { key: 'eyebrow', label: 'Eyebrow', type: 'text' }, { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'description', label: 'Description', type: 'textarea' }, { key: 'primaryLabel', label: 'Primary action label', type: 'text' },
-    { key: 'primaryUrl', label: 'Primary action URL', type: 'text' }, { key: 'showCommunityStats', label: 'Show community statistics', type: 'toggle' },
+    { key: 'primaryUrl', label: 'Primary action URL', type: 'url', help: 'Use a site path or Discord invite URL.' }, { key: 'showCommunityStats', label: 'Show community statistics', type: 'toggle' },
     { key: 'showFeaturedMembers', label: 'Show featured members', type: 'toggle' },
-  ], defaults: { eyebrow: 'ETH', headline: 'A private network.', description: 'Invite-only profiles and projects.', primaryLabel: 'Discover', primaryUrl: '/discover', showCommunityStats: true, showFeaturedMembers: true } },
+  ], defaults: { eyebrow: 'ETH', headline: 'private group on Discord', description: '', primaryLabel: 'discord.gg/eths', primaryUrl: 'https://discord.gg/eths', showCommunityStats: false, showFeaturedMembers: false } },
   entrance: { title: 'Entrance', description: 'Tune the connection sequence shown before entering ETH.', fields: [
     { key: 'enabled', label: 'Enable entrance sequence', type: 'toggle' }, { key: 'duration', label: 'Stage duration (ms)', type: 'number', min: 250, max: 10000 },
     { key: 'title', label: 'Sequence title', type: 'text' }, { key: 'subtitle', label: 'Sequence subtitle', type: 'text' },
