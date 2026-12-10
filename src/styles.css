@@ -1806,3 +1806,6 @@ body { position: relative; isolation: isolate; }
 .eth-letter-dive-intro .sticky > div {
   background-color: #000 !important;
 }
+
+.eth-invite-footer__music { display: flex; flex-wrap: wrap; gap: 8px; color: rgba(255,255,255,.5); }
+.eth-invite-footer__music span:first-child { color: rgba(255,255,255,.3); }
