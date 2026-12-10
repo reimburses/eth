@@ -1793,3 +1793,17 @@ body { position: relative; isolation: isolate; }
   -webkit-backdrop-filter: blur(22px);
   backdrop-filter: blur(22px);
 }
+
+/* Page-height shells stay transparent so the same owner-set backdrop works on every route. */
+body > div:not(#eth-site-atmosphere) { background-color: transparent; }
+.min-h-svh.bg-black,
+.min-h-screen.bg-black,
+.min-h-svh.bg-background,
+.min-h-screen.bg-background {
+  background-color: transparent !important;
+}
+.eth-letter-dive-intro,
+.eth-letter-dive-intro .sticky,
+.eth-letter-dive-intro .sticky > div {
+  background-color: #000 !important;
+}
