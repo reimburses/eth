@@ -138,27 +138,15 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </div>
             )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
+            {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: letterHandoff, backdropFilter: 'blur(24px) saturate(108%)', WebkitBackdropFilter: 'blur(24px) saturate(108%)' }} />}
           </div>
         </section>
       )}
 
       {experience.enabled === true && experience.portalEnabled !== false && (
-        <section className="eth-glass-handoff relative isolate flex min-h-[82svh] items-center justify-center overflow-hidden bg-[#030303] px-6 py-24" aria-label="ETH transition">
-          <div className="eth-glass-handoff__backdrop absolute inset-[-8%] -z-20 scale-110 bg-cover bg-center opacity-35 blur-[34px]" style={{ backgroundImage: experience.backgroundImage ? `url("${experience.backgroundImage}")` : 'radial-gradient(ellipse at 50% 45%, rgba(190,210,220,.18), transparent 52%), radial-gradient(ellipse at 18% 80%, rgba(120,145,155,.12), transparent 35%)' }} />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.48),rgba(0,0,0,.2)_45%,rgba(0,0,0,.78))]" />
-          <div className="pointer-events-none absolute inset-0 -z-10" style={{ backdropFilter: 'blur(18px) saturate(115%)', WebkitBackdropFilter: 'blur(18px) saturate(115%)' }} />
-          <div className="eth-glass-handoff__panel relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/[.13] bg-white/[.045] px-8 py-14 text-center shadow-[0_30px_120px_rgba(0,0,0,.42),inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-2xl sm:px-16 sm:py-20">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,.10),transparent_58%)]" />
-            <div className="relative mx-auto flex size-12 items-center justify-center rounded-2xl border border-white/[.16] bg-white/[.055] shadow-[inset_0_1px_0_rgba(255,255,255,.12)]">
-              <EthMark className="size-5 text-white/90" />
-            </div>
-            <p className="relative mt-8 text-[9px] font-medium uppercase tracking-[.38em] text-white/40">ETH / PRIVATE NETWORK</p>
-            <div className="relative mx-auto mt-7 h-px w-20 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-            <p className="relative mt-7 text-[10px] uppercase tracking-[.3em] text-white/55">Beyond the surface.</p>
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">
-            <span className="text-[9px] uppercase tracking-[.28em] text-white/25">Continue</span>
-          </div>
+        <section className="eth-glass-handoff" aria-hidden="true">
+          <div className="eth-glass-handoff__image" style={{ backgroundImage: experience.backgroundImage ? `url("${experience.backgroundImage}")` : 'radial-gradient(ellipse at 50% 45%, rgba(190,210,220,.18), transparent 52%), radial-gradient(ellipse at 18% 80%, rgba(120,145,155,.12), transparent 35%)', backgroundPosition: experience.backgroundPosition || 'center center' }} />
+          <div className="eth-glass-handoff__shade" />
         </section>
       )}
 
