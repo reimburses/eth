@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Search, X, ArrowUpRight, Users, ChevronDown } from 'lucide-react'
-import { SiteHeader } from '@/components/eth/site-header'
+import { Search, X, ArrowUpRight, Users, ChevronDown, ArrowDown } from 'lucide-react'
+import { EthMark } from '@/components/eth/logo'
 import { SiteFooter } from '@/components/eth/site-footer'
 import { Avatar } from '@/components/eth/avatar'
 import { BadgeRow } from '@/components/eth/badges'
@@ -33,7 +33,11 @@ function presenceColor(status?: string) {
 function MembersPage() {
   const [members, setMembers] = useState<Member[]>([])
   const [badgeDefinitions, setBadgeDefinitions] = useState<BadgeDef[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
+  const [shouldLoad, setShouldLoad] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(9)
+  const directoryRef = useRef<HTMLElement>(null)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
   const [q, setQ] = useState('')
   const [debounced, setDebounced] = useState('')
   const [badge, setBadge] = useState<string | null>(null)
@@ -42,10 +46,40 @@ function MembersPage() {
 
   useEffect(() => { getHomepageSettings().then(setCopy).catch(() => undefined) }, [])
 
+  // Keep /api/members available, but only request its data as the visitor
+  // scrolls toward the directory section.
   useEffect(() => {
-    let active = true
+    const target = directoryRef.current
+    if (!target || shouldLoad) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShouldLoad(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '560px 0px', threshold: 0 })
+    observer.observe(target)
+    useEffect(() => {
+    setVisibleCount(9)
+  }, [debounced, badge, sort])
 
+  useEffect(() => {
+    const target = loadMoreRef.current
+    if (!shouldLoad || !target || visibleCount >= results.length) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setVisibleCount((count) => Math.min(count + 9, results.length))
+    }, { rootMargin: '420px 0px', threshold: 0 })
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [shouldLoad, visibleCount, results.length])
+
+  return () => observer.disconnect()
+  }, [shouldLoad])
+
+  useEffect(() => {
+    if (!shouldLoad) return
+    let active = true
     const load = async () => {
+      if (active && members.length === 0) setLoading(true)
       try {
         const response = await fetch('/api/members', { cache: 'no-store' })
         if (!response.ok) throw new Error('Could not load members')
@@ -60,15 +94,13 @@ function MembersPage() {
         if (active) setLoading(false)
       }
     }
-
     void load()
     const interval = window.setInterval(() => void load(), 30_000)
-
     return () => {
       active = false
       window.clearInterval(interval)
     }
-  }, [])
+  }, [shouldLoad])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(q.trim().toLowerCase()), 180)
@@ -112,13 +144,38 @@ function MembersPage() {
 
   return (
     <div className="eth-page-members flex min-h-svh flex-col bg-background">
-      <SiteHeader />
-
-      <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
-        <div className="mb-5 flex items-center justify-between pb-2">
-          <h1 className="text-xl font-medium tracking-tight">{copy?.membersTitle ?? "Members"}</h1>
-          <span className="text-xs tabular-nums text-text-3">{members.length}</span>
+      <header className="eth-members-header sticky top-0 z-50">
+        <div className="eth-members-header__inner">
+          <Link to="/" className="eth-members-brand" aria-label="ETH home"><EthMark className="size-4" /><span>{copy?.siteBrandLabel ?? 'ethereums.me'}</span></Link>
+          <nav aria-label="Public navigation">
+            <a href="#directory">{copy?.navMembersLabel ?? 'Members'}</a>
+            <Link to="/terms">{copy?.footerTermsLabel ?? 'Terms'}</Link>
+            <Link to="/privacy">{copy?.footerPrivacyLabel ?? 'Privacy'}</Link>
+            <a href="https://discord.gg/eths" target="_blank" rel="noreferrer">{copy?.navDiscordLabel ?? 'Discord'}</a>
+            <Link to="/login" className="eth-members-signin">{copy?.navSignInLabel ?? 'Sign in'}</Link>
+          </nav>
         </div>
+      </header>
+
+      <section className="eth-members-intro" aria-labelledby="eth-members-title">
+        <div className="eth-members-intro__content">
+          <p className="eth-members-kicker">ETH / NETWORK</p>
+          <h1 id="eth-members-title">{copy?.membersTitle ?? 'Members'}</h1>
+          <p className="eth-members-intro__description">The people behind the network.</p>
+          <a className="eth-members-scroll" href="#directory"><span>SCROLL TO EXPLORE</span><ArrowDown className="size-3.5" /></a>
+        </div>
+        <div className="eth-members-intro__index" aria-hidden="true">01 / MEMBERS</div>
+      </section>
+
+      <main id="directory" ref={directoryRef} className="mx-auto w-full max-w-[1180px] flex-1 scroll-mt-24 px-4 pb-10 pt-16 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between pb-2">
+          <div><p className="eth-members-kicker">THE NETWORK</p><h2 className="text-2xl font-medium tracking-tight">{copy?.membersTitle ?? 'Members'}</h2></div>
+          <span className="text-xs tabular-nums text-text-3">{shouldLoad ? members.length : '—'}</span>
+        </div>
+        {!shouldLoad ? (
+          <div className="eth-members-deferred"><span className="eth-members-deferred__line" /><span>Scroll to load members</span></div>
+        ) : (
+        <>
         {/* Search and filters */}
         <section className="mb-5">
           <div className="flex flex-col gap-3 lg:flex-row">
@@ -195,7 +252,7 @@ function MembersPage() {
           </div>
         ) : results.length ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {results.map((m, index) => (
+            {results.slice(0, visibleCount).map((m, index) => (
               <Link
                 key={m.id}
                 to="/$username"
@@ -228,6 +285,9 @@ function MembersPage() {
             <p className="mt-1 text-xs text-text-3">{copy?.membersEmptyHint ?? "Try another search or clear the selected filters."}</p>
             {(q || badge) && <button type="button" onClick={() => { setQ(""); setBadge(null) }} className="mt-4 text-xs text-text-2 underline underline-offset-4 hover:text-foreground">Clear filters</button>}
           </div>
+        )}
+        {results.length > visibleCount && <div ref={loadMoreRef} className="eth-members-load-more" aria-hidden="true"><span /></div>}
+        </>
         )}
 
       </main>
