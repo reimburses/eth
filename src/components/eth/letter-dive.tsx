@@ -101,29 +101,37 @@ export function LetterDive({
           <stop offset="1" stopColor="#07100f" stopOpacity=".02" />
         </linearGradient>
         <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#b8c4bf" />
-          <stop offset=".018" stopColor="#87948e" />
-          <stop offset=".07" stopColor="#53615b" />
-          <stop offset=".2" stopColor="#26312c" />
-          <stop offset=".43" stopColor="#0a100e" />
-          <stop offset=".68" stopColor="#030605" />
-          <stop offset=".86" stopColor="#202a25" />
-          <stop offset=".97" stopColor="#84918a" />
-          <stop offset="1" stopColor="#303b35" />
+          <stop offset="0" stopColor="#f5fffb" stopOpacity=".72" />
+          <stop offset=".018" stopColor="#c9e4da" stopOpacity=".42" />
+          <stop offset=".07" stopColor="#91b7aa" stopOpacity=".2" />
+          <stop offset=".2" stopColor="#d8f5e9" stopOpacity=".075" />
+          <stop offset=".43" stopColor="#d8fff1" stopOpacity=".025" />
+          <stop offset=".68" stopColor="#b6d7ca" stopOpacity=".045" />
+          <stop offset=".86" stopColor="#eafff7" stopOpacity=".12" />
+          <stop offset=".97" stopColor="#f5fffb" stopOpacity=".62" />
+          <stop offset="1" stopColor="#c4e6d8" stopOpacity=".3" />
         </linearGradient>
         <linearGradient id={`${id}-bevel`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f0fff9" stopOpacity=".92" />
-          <stop offset=".12" stopColor="#aab9b2" stopOpacity=".52" />
-          <stop offset=".38" stopColor="#29342f" stopOpacity=".18" />
-          <stop offset=".72" stopColor="#020504" stopOpacity=".72" />
-          <stop offset="1" stopColor="#d8e6df" stopOpacity=".58" />
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".96" />
+          <stop offset=".1" stopColor="#e1fff4" stopOpacity=".68" />
+          <stop offset=".28" stopColor="#a9d8c7" stopOpacity=".16" />
+          <stop offset=".52" stopColor="#dffff3" stopOpacity=".035" />
+          <stop offset=".76" stopColor="#bce9d8" stopOpacity=".22" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity=".82" />
         </linearGradient>
         <linearGradient id={`${id}-face-glass`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#eaffff" stopOpacity=".16" />
-          <stop offset=".12" stopColor="#d9ffff" stopOpacity=".035" />
-          <stop offset=".48" stopColor="#000" stopOpacity=".035" />
-          <stop offset=".82" stopColor="#b7d2c9" stopOpacity=".035" />
-          <stop offset="1" stopColor="#d9fff2" stopOpacity=".14" />
+          <stop offset="0" stopColor="#f3fffb" stopOpacity=".105" />
+          <stop offset=".1" stopColor="#d9fff1" stopOpacity=".018" />
+          <stop offset=".48" stopColor="#dffff4" stopOpacity=".008" />
+          <stop offset=".86" stopColor="#c8f0df" stopOpacity=".018" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity=".09" />
+        </linearGradient>
+        <linearGradient id={`${id}-glass-edge`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".92" />
+          <stop offset=".16" stopColor="#d7fff0" stopOpacity=".36" />
+          <stop offset=".42" stopColor="#b5e6d4" stopOpacity=".06" />
+          <stop offset=".72" stopColor="#ffffff" stopOpacity=".18" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity=".78" />
         </linearGradient>
         <linearGradient id={`${id}-reflection`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#e9fff9" stopOpacity=".2" />
@@ -216,16 +224,19 @@ export function LetterDive({
           />
           <rect width="1600" height="900" fill={`url(#${id}-face-glass)`} />
           <rect width="1600" height="900" fill={`url(#${id}-reflection)`} />
+          {/* A faint edge wash gives the transparent face a glass thickness
+              without frosting or tinting the image underneath. */}
+          <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-glass-edge)`} strokeWidth="3.4" strokeLinejoin="round" transform={cameraTransform}>eth</text>
         </g>
       )}
 
       {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
           hairline highlight. This keeps the letters glossy, not outlined. */}
       <g transform={cameraTransform}>
-        <text {...TEXT_PROPS} fill="none" stroke="#010302" strokeWidth="15" strokeLinejoin="round">eth</text>
-        <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="5.2" strokeLinejoin="round">eth</text>
-        <text {...TEXT_PROPS} fill="none" stroke="#e8fff7" strokeOpacity=".24" strokeWidth="1.15" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
-        <text {...TEXT_PROPS} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2.2" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke="#07120e" strokeOpacity=".24" strokeWidth="8" strokeLinejoin="round">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke={`url(#${id}-bevel)`} strokeWidth="4.2" strokeLinejoin="round">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke="#ffffff" strokeOpacity=".62" strokeWidth="1.25" strokeLinejoin="round" transform="translate(-1 -1)">eth</text>
+        <text {...TEXT_PROPS} fill="none" stroke="#c9f4e1" strokeOpacity=".22" strokeWidth="1.1" strokeLinejoin="round" transform="translate(1.5 2)">eth</text>
       </g>
     </svg>
   )
