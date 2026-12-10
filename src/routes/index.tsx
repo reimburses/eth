@@ -31,32 +31,50 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   useLayoutEffect(() => {
     const section = introRef.current
     if (!section || experience.enabled !== true || experience.portalEnabled === false) {
+      setIntroProgress(0)
       return
     }
+
+    let frame: number | null = null
+    let previousProgress = -1
     const measure = () => {
-      const rect = section.getBoundingClientRect()
-      const sectionTop = rect.top + window.scrollY
       const travel = Math.max(1, section.offsetHeight - window.innerHeight)
-      const scrolled = window.scrollY - sectionTop
-      setIntroProgress(Math.max(0, Math.min(1, scrolled / travel)))
+      const nextProgress = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / travel))
+      if (Math.abs(nextProgress - previousProgress) > 0.0005) {
+        previousProgress = nextProgress
+        setIntroProgress(nextProgress)
+      }
     }
-    // Measure synchronously before the first paint. This prevents restored scroll
-    // positions from briefly rendering the closed portal over the completed page.
-    measure()
-    let frame = 0
     const update = () => {
-      if (frame) return
+      if (frame !== null) return
       frame = window.requestAnimationFrame(() => {
-        frame = 0
+        frame = null
         measure()
       })
     }
-    window.addEventListener('scroll', update, { passive: true, capture: true })
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') update()
+    }
+
+    // Recheck after scroll restoration, tab resumes, viewport changes, and layout changes.
+    measure()
+    window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
-     return () => {
-      window.removeEventListener('scroll', update, true)
+    window.addEventListener('pageshow', update)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    const viewport = window.visualViewport
+    viewport?.addEventListener('resize', update)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null
+    observer?.observe(section)
+
+    return () => {
+      window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
-       if (frame) window.cancelAnimationFrame(frame)
+      window.removeEventListener('pageshow', update)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      viewport?.removeEventListener('resize', update)
+      observer?.disconnect()
+      if (frame !== null) window.cancelAnimationFrame(frame)
     }
   }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
 
