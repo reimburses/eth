@@ -1,12 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { LetterDive } from '@/components/eth/letter-dive'
 import { LetterDiveChrome } from '@/components/eth/letter-dive-chrome'
-import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
-import { SITE, type Member } from '@/lib/fixtures'
 import { getExperienceSettings, getHomepageSettings, type ExperienceSettings, type HomepageSettings } from '@/lib/homepage.functions'
 import { cdn, srcSet } from '@/lib/img'
 import { cn } from '@/lib/utils'
@@ -25,21 +23,11 @@ function Home() {
   )
 }
 function Main({ visible, initialHomepage, initialExperience }: { visible: boolean; initialHomepage: HomepageSettings; initialExperience: ExperienceSettings }) {
-  const [members, setMembers] = useState<Member[]>([])
-  const roster = members.filter((member) => member.featured).slice(0, 5)
-  const rosterRef = useRef<HTMLElement>(null)
-  const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
   const [homepage] = useState<HomepageSettings>(initialHomepage)
   const [experience] = useState<ExperienceSettings>(initialExperience)
   const introRef = useRef<HTMLElement>(null)
   const [introProgress, setIntroProgress] = useState(0)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
-  useEffect(() => {
-    let active = true
-    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
-    return () => { active = false }
-  }, [])
-
   useLayoutEffect(() => {
     const section = introRef.current
     if (!section || experience.enabled !== true || experience.portalEnabled === false) {
@@ -142,7 +130,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                 </div>
               </>
             )}
-            {experience.mode === 'letter' ? <LetterDiveChrome serverPfpUrl={serverPfpUrl} discordInviteUrl={discordInviteUrl} /> : (
+            {experience.mode === 'letter' ? <LetterDiveChrome serverPfpUrl={serverPfpUrl} discordInviteUrl={discordInviteUrl} brandLabel={homepage.introBrandLabel} inviteLabel={homepage.introInviteLabel} footerLabel={homepage.introFooterLabel} /> : (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
                 {experience.showTopLabels && <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>}
                 <div className="max-w-xl text-center"><p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p><h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1><p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p></div>
