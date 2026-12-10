@@ -31,11 +31,17 @@ const sections: Record<string, SettingSection> = {
     { key: 'title', label: 'Sequence title', type: 'text' }, { key: 'subtitle', label: 'Sequence subtitle', type: 'text' },
     { key: 'skipLabel', label: 'Enter button label', type: 'text' },
   ], defaults: { enabled: true, duration: 1200, title: 'Establishing connection', subtitle: 'A private network.', skipLabel: 'Enter ETH' } },
-  appearance: { title: 'Appearance', description: 'Set the platform-wide visual defaults. Profile-level customizations remain independent.', fields: [
+  appearance: { title: 'Appearance', description: 'Set the platform-wide visual defaults and the background atmosphere shown throughout ETH.', fields: [
     { key: 'accent', label: 'Accent color', type: 'text', help: 'Hex color, for example #758DEB.' }, { key: 'surface', label: 'Surface style', type: 'select', options: ['near-black', 'soft-black', 'midnight'] },
     { key: 'density', label: 'Interface density', type: 'select', options: ['comfortable', 'compact'] }, { key: 'grain', label: 'Show subtle grain texture', type: 'toggle' },
     { key: 'vignette', label: 'Show vignette', type: 'toggle' },
-  ], defaults: { accent: '#758DEB', surface: 'near-black', density: 'comfortable', grain: true, vignette: true } },
+    { key: 'siteBackgroundMode', label: 'Site-wide background', type: 'select', options: ['black', 'image'] },
+    { key: 'siteBackgroundImage', label: 'Background image URL', type: 'url', help: 'Paste a public image URL. Use the ETH media library URL for uploaded assets. Leave blank for black.' },
+    { key: 'siteBackgroundBlur', label: 'Background blur (px)', type: 'number', min: 0, max: 48 },
+    { key: 'siteBackgroundOpacity', label: 'Background visibility (0-100)', type: 'number', min: 0, max: 100 },
+    { key: 'siteBackgroundShade', label: 'Dark overlay (0-100)', type: 'number', min: 0, max: 100 },
+    { key: 'footerNodeLabel', label: 'Footer connection node', type: 'text', help: 'Example: ch-zrh-eth-038' },
+  ], defaults: { accent: '#758DEB', surface: 'near-black', density: 'comfortable', grain: true, vignette: true, siteBackgroundMode: 'black', siteBackgroundImage: '', siteBackgroundBlur: 24, siteBackgroundOpacity: 32, siteBackgroundShade: 72, footerNodeLabel: 'ch-zrh-eth-038' } },
   templates: { title: 'Templates', description: 'Manage which profile layouts are available to members.', fields: [
     { key: 'defaultLayout', label: 'Default layout', type: 'select', options: ['default', 'portfolio', 'minimal'] },
     { key: 'enabledLayouts', label: 'Available layouts (comma-separated)', type: 'text', help: 'Use default, portfolio, minimal.' },
