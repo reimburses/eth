@@ -1516,3 +1516,31 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.055em; }
 body:has(.eth-letter-dive-intro) .christmas-snow { display: none !important; }
 
 
+
+
+/* Quiet, translucent public surfaces. Keep the letter intro itself untouched. */
+.eth-page-members main input,
+.eth-page-members main select {
+  border-radius: 12px;
+  border-color: rgba(255,255,255,.10);
+  background: rgba(255,255,255,.035);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.eth-page-members main a.group {
+  border-radius: 14px;
+  border-color: rgba(255,255,255,.085);
+  background: rgba(255,255,255,.025);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.eth-page-members main a.group:hover {
+  background: rgba(255,255,255,.055);
+  border-color: rgba(255,255,255,.16);
+}
+.eth-home-hero--minimal .eth-home-hero__inner { display: block; }
+.eth-home-hero--minimal .eth-home-hero__main { max-width: 34rem; }
+.eth-home-hero--minimal .eth-home-hero__side,
+.eth-home-hero--minimal .eth-home-hero__footer { display: none; }
+.eth-home-hero--minimal .eth-home-hero__description:empty { display: none; }

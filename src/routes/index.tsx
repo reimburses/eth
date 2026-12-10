@@ -1,12 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { LetterDive } from '@/components/eth/letter-dive'
 import { LetterDiveChrome } from '@/components/eth/letter-dive-chrome'
-import { MemberRow } from '@/components/eth/member-row'
 import { SiteFooter } from '@/components/eth/site-footer'
-import { SITE, type Member } from '@/lib/fixtures'
 import { getExperienceSettings, getHomepageSettings, type ExperienceSettings, type HomepageSettings } from '@/lib/homepage.functions'
 import { cdn, srcSet } from '@/lib/img'
 import { cn } from '@/lib/utils'
@@ -25,21 +23,11 @@ function Home() {
   )
 }
 function Main({ visible, initialHomepage, initialExperience }: { visible: boolean; initialHomepage: HomepageSettings; initialExperience: ExperienceSettings }) {
-  const [members, setMembers] = useState<Member[]>([])
-  const roster = members.filter((member) => member.featured).slice(0, 5)
-  const rosterRef = useRef<HTMLElement>(null)
-  const [arcadeNav, setArcadeNav] = useState({ enabled: true, label: 'Arcade' })
   const [homepage] = useState<HomepageSettings>(initialHomepage)
   const [experience] = useState<ExperienceSettings>(initialExperience)
   const introRef = useRef<HTMLElement>(null)
   const [introProgress, setIntroProgress] = useState(0)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
-  useEffect(() => {
-    let active = true
-    fetch('/api/members', { cache: 'no-store' }).then((response) => { if (!response.ok) throw new Error('Could not load the community'); return response.json() as Promise<{ members?: Member[]; settings?: { arcade?: { enabled?: boolean; tabLabel?: string } } }> }).then((data) => { if (active) { setMembers(data.members ?? []); if (data.settings?.arcade) setArcadeNav({ enabled: data.settings.arcade.enabled !== false, label: data.settings.arcade.tabLabel || 'Arcade' }) } }).catch(() => {})
-    return () => { active = false }
-  }, [])
-
   useLayoutEffect(() => {
     const section = introRef.current
     if (!section || experience.enabled !== true || experience.portalEnabled === false) {
@@ -142,7 +130,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
                 </div>
               </>
             )}
-            {experience.mode === 'letter' ? <LetterDiveChrome serverPfpUrl={serverPfpUrl} discordInviteUrl={discordInviteUrl} /> : (
+            {experience.mode === 'letter' ? <LetterDiveChrome serverPfpUrl={serverPfpUrl} discordInviteUrl={discordInviteUrl} brandLabel={homepage.introBrandLabel} inviteLabel={homepage.introInviteLabel} footerLabel={homepage.introFooterLabel} /> : (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-10 text-center">
                 {experience.showTopLabels && <div className="flex w-full items-center justify-between text-[10px] uppercase tracking-[.32em] text-white/45"><span>{(experience.previewTopLeft || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH / PRIVATE NETWORK' : experience.previewTopLeft}</span><span>{(experience.previewTopRight || '').trim().toUpperCase() === 'EXPERIENCE PREVIEW' ? 'ETH NETWORK' : experience.previewTopRight}</span></div>}
                 <div className="max-w-xl text-center"><p className="text-[10px] uppercase tracking-[.35em] text-white/55">{experience.previewEyebrow || 'A PRIVATE NETWORK'}</p><h1 className="mt-5 text-4xl font-semibold tracking-[-.06em] text-white sm:text-6xl">{experience.previewHeadline || 'Beyond the surface.'}</h1><p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">{experience.previewDescription || 'A cinematic space for identity, people, and the things they build.'}</p><p className="mt-5 text-[9px] uppercase tracking-[.24em] text-white/35">{experience.previewAction}</p></div>
@@ -156,74 +144,31 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
 
       <header className="eth-site-header sticky top-0 z-50 mx-auto flex w-full items-center justify-between px-4 py-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-white/80" aria-label="ETH home">
-          <EthMark className="size-4" /> ethereums.me
+          <EthMark className="size-4" /> {homepage.siteBrandLabel}
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
-          <Link to="/members" className="eth-nav-link">Members</Link>
-          <Link to="/discover" className="eth-nav-link">Discover</Link>
-          {arcadeNav.enabled && <Link to="/arcade" className="eth-nav-link">{arcadeNav.label}</Link>}
-          <Link to="/login" className="eth-button eth-button-secondary ml-1">Sign in</Link>
+          {homepage.navMembersLabel && <Link to="/members" className="eth-nav-link">{homepage.navMembersLabel}</Link>}
+          {homepage.navDiscordLabel && <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-nav-link">{homepage.navDiscordLabel}</a>}
+          {homepage.navSignInLabel && <Link to="/login" className="eth-button eth-button-secondary ml-1">{homepage.navSignInLabel}</Link>}
         </nav>
       </header>
-
-      <section className="eth-home-hero" aria-labelledby="eth-home-title">
+      <section className="eth-home-hero eth-home-hero--minimal" aria-labelledby="eth-home-title">
         <div className="eth-home-hero__inner">
           <div className="eth-home-hero__main">
-            <p className="eth-home-hero__eyebrow">A private corner of the internet <span className="text-white/30">/</span> est. by its members</p>
             <h1 id="eth-home-title" className={cn('eth-home-hero__title', visible && 'eth-rise')}>
               <EthMark />
-              <span className="mr-[-0.08em]">{homepage.eyebrow || 'ETH'}</span>
+              {homepage.eyebrow && <span className="mr-[-0.08em]">{homepage.eyebrow}</span>}
             </h1>
-            <p className="eth-home-hero__headline">{homepage.headline || SITE.tagline}</p>
-            <p className="eth-home-hero__description">{homepage.description || SITE.supporting}</p>
-            <div className="eth-home-hero__actions">
-              <a href={homepage.primaryUrl || '/discover'} className="eth-button eth-button-primary">
-                {homepage.primaryLabel || 'Discover'} <ArrowUpRight className="size-3.5" />
+            {homepage.headline && <p className="eth-home-hero__headline">{homepage.headline}</p>}
+            {homepage.description && <p className="eth-home-hero__description">{homepage.description}</p>}
+            {homepage.primaryLabel && <div className="eth-home-hero__actions">
+              <a href={homepage.primaryUrl || 'https://discord.gg/eths'} target={homepage.primaryUrl?.startsWith('https://') ? '_blank' : undefined} rel={homepage.primaryUrl?.startsWith('https://') ? 'noreferrer' : undefined} className="eth-button eth-button-primary">
+                {homepage.primaryLabel} <ArrowUpRight className="size-3.5" />
               </a>
-              {homepage.showFeaturedMembers && roster.length > 0 && <button
-                type="button"
-                onClick={() => rosterRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="eth-button eth-button-secondary"
-              >
-                Meet the members
-              </button>}
-              <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
-                Discord <ArrowUpRight className="size-3.5" />
-              </a>
-            </div>
+            </div>}
           </div>
-          <aside className="eth-home-hero__side" aria-label="Inside ETH">
-            <p className="eth-home-hero__side-label">A small index</p>
-            <div className="eth-home-hero__index">
-              <div className="eth-home-hero__index-item"><span>01</span><span>People, not metrics</span></div>
-              <div className="eth-home-hero__index-item"><span>02</span><span>Profiles with personality</span></div>
-              <div className="eth-home-hero__index-item"><span>03</span><span>Things made together</span></div>
-            </div>
-          </aside>
-        </div>
-        <div className="eth-home-hero__footer">
-          <span>Invite only · Member built</span>
-          {homepage.showCommunityStats && <span>{members.length.toString().padStart(2, '0')} people here</span>}
-          {!homepage.showCommunityStats && <span>ethereums.me</span>}
         </div>
       </section>
-
-      {homepage.showFeaturedMembers && roster.length > 0 && <section ref={rosterRef} className="min-h-[50vh] bg-black px-4 py-16 sm:px-6" aria-labelledby="roster-title">
-        <div className="mx-auto max-w-2xl">
-          <div className="mb-4 flex items-end justify-between px-1">
-            <div>
-              <h2 id="roster-title" className="text-sm font-medium text-white">Featured</h2>
-              <p className="mt-1 text-xs text-white/45">People, projects, and the things they're building.</p>
-            </div>
-            <Link to="/members" className="flex items-center gap-1 text-xs text-white/55 transition-colors hover:text-white">
-              All members <ArrowRight className="size-3" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="eth-roster divide-y divide-white/[0.07] rounded-xl border border-white/[0.09] bg-[#050505] p-1">
-            {roster.map((m) => <MemberRow key={m.id} m={m} />)}
-          </div>
-        </div>
-      </section>}
       <SiteFooter />
     </div>
   )

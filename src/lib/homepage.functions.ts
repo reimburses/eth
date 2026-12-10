@@ -11,16 +11,60 @@ export type HomepageSettings = {
   primaryUrl: string
   showCommunityStats: boolean
   showFeaturedMembers: boolean
+  introBrandLabel: string
+  introInviteLabel: string
+  introFooterLabel: string
+  navMembersLabel: string
+  navDiscordLabel: string
+  navSignInLabel: string
+  footerTermsLabel: string
+  footerPrivacyLabel: string
+  membersTitle: string
+  membersSearchPlaceholder: string
+  membersBadgeLabel: string
+  membersAllBadgesLabel: string
+  membersSortRecentLabel: string
+  membersSortViewsLabel: string
+  membersSortLikesLabel: string
+  membersSortAlphaLabel: string
+  membersResultsLabel: string
+  membersNoMatchLabel: string
+  membersEmptyLabel: string
+  membersEmptyHint: string
+  membersClearFiltersLabel: string
+  siteBrandLabel: string
 }
 
 const defaults: HomepageSettings = {
   eyebrow: 'ETH',
-  headline: 'A private network.',
-  description: 'Invite-only profiles and projects.',
-  primaryLabel: 'Discover',
-  primaryUrl: '/discover',
-  showCommunityStats: true,
-  showFeaturedMembers: true,
+  headline: 'private group on Discord',
+  description: '',
+  primaryLabel: 'discord.gg/eths',
+  primaryUrl: 'https://discord.gg/eths',
+  showCommunityStats: false,
+  showFeaturedMembers: false,
+  introBrandLabel: 'eth',
+  introInviteLabel: 'discord.gg/eths',
+  introFooterLabel: 'private group.',
+  navMembersLabel: 'Members',
+  navDiscordLabel: 'Discord',
+  navSignInLabel: 'Sign in',
+  footerTermsLabel: 'Terms',
+  footerPrivacyLabel: 'Privacy',
+  membersTitle: 'Members',
+  membersSearchPlaceholder: 'Search members',
+  membersBadgeLabel: 'Badge',
+  membersAllBadgesLabel: 'All badges',
+  membersSortRecentLabel: 'Recently joined',
+  membersSortViewsLabel: 'Most viewed',
+  membersSortLikesLabel: 'Most liked',
+  membersSortAlphaLabel: 'A to Z',
+  membersResultsLabel: 'listed',
+  membersNoMatchLabel: 'No members match those filters.',
+  membersEmptyLabel: 'No members yet.',
+  membersEmptyHint: 'Try another search or clear the selected filters.',
+  membersClearFiltersLabel: 'Clear filters',
+  siteBrandLabel: 'ethereums.me',
 }
 
 export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(async (): Promise<HomepageSettings> => {
@@ -30,14 +74,41 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       .where(eq(platformSettings.key, 'homepage'))
       .limit(1)
     const value = row?.value ?? {}
+    const savedHeadline = typeof value.headline === 'string' ? value.headline : defaults.headline
+    const savedDescription = typeof value.description === 'string' ? value.description : defaults.description
+    const savedPrimaryLabel = typeof value.primaryLabel === 'string' ? value.primaryLabel : defaults.primaryLabel
+    const useMinimalDefaults = savedHeadline === 'A private network.' || savedHeadline === 'A private corner of the internet'
     return {
       eyebrow: typeof value.eyebrow === 'string' ? value.eyebrow.slice(0, 40) : defaults.eyebrow,
-      headline: typeof value.headline === 'string' ? value.headline.slice(0, 100) : defaults.headline,
-      description: typeof value.description === 'string' ? value.description.slice(0, 240) : defaults.description,
-      primaryLabel: typeof value.primaryLabel === 'string' ? value.primaryLabel.slice(0, 32) : defaults.primaryLabel,
-      primaryUrl: typeof value.primaryUrl === 'string' && /^\/(?!\/)/.test(value.primaryUrl) ? value.primaryUrl.slice(0, 120) : defaults.primaryUrl,
-      showCommunityStats: value.showCommunityStats !== false,
-      showFeaturedMembers: value.showFeaturedMembers !== false,
+      headline: (useMinimalDefaults ? defaults.headline : savedHeadline).slice(0, 100),
+      description: (useMinimalDefaults || savedDescription === 'Invite-only profiles and projects.' ? defaults.description : savedDescription).slice(0, 240),
+      primaryLabel: (useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryLabel : savedPrimaryLabel).slice(0, 32),
+      primaryUrl: useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryUrl : typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
+      showCommunityStats: value.showCommunityStats === true,
+      showFeaturedMembers: value.showFeaturedMembers === true,
+      introBrandLabel: typeof value.introBrandLabel === 'string' ? value.introBrandLabel.slice(0, 32) : defaults.introBrandLabel,
+      introInviteLabel: typeof value.introInviteLabel === 'string' ? value.introInviteLabel.slice(0, 80) : defaults.introInviteLabel,
+      introFooterLabel: typeof value.introFooterLabel === 'string' ? value.introFooterLabel.slice(0, 80) : defaults.introFooterLabel,
+      navMembersLabel: typeof value.navMembersLabel === 'string' ? value.navMembersLabel.slice(0, 32) : defaults.navMembersLabel,
+      navDiscordLabel: typeof value.navDiscordLabel === 'string' ? value.navDiscordLabel.slice(0, 32) : defaults.navDiscordLabel,
+      navSignInLabel: typeof value.navSignInLabel === 'string' ? value.navSignInLabel.slice(0, 32) : defaults.navSignInLabel,
+      footerTermsLabel: typeof value.footerTermsLabel === 'string' ? value.footerTermsLabel.slice(0, 32) : defaults.footerTermsLabel,
+      footerPrivacyLabel: typeof value.footerPrivacyLabel === 'string' ? value.footerPrivacyLabel.slice(0, 32) : defaults.footerPrivacyLabel,
+      membersTitle: typeof value.membersTitle === 'string' ? value.membersTitle.slice(0, 40) : defaults.membersTitle,
+      membersSearchPlaceholder: typeof value.membersSearchPlaceholder === 'string' ? value.membersSearchPlaceholder.slice(0, 80) : defaults.membersSearchPlaceholder,
+      membersBadgeLabel: typeof value.membersBadgeLabel === 'string' ? value.membersBadgeLabel.slice(0, 32) : defaults.membersBadgeLabel,
+      membersAllBadgesLabel: typeof value.membersAllBadgesLabel === 'string' ? value.membersAllBadgesLabel.slice(0, 32) : defaults.membersAllBadgesLabel,
+      membersSortRecentLabel: typeof value.membersSortRecentLabel === 'string' ? value.membersSortRecentLabel.slice(0, 32) : defaults.membersSortRecentLabel,
+      membersSortViewsLabel: typeof value.membersSortViewsLabel === 'string' ? value.membersSortViewsLabel.slice(0, 32) : defaults.membersSortViewsLabel,
+      membersSortLikesLabel: typeof value.membersSortLikesLabel === 'string' ? value.membersSortLikesLabel.slice(0, 32) : defaults.membersSortLikesLabel,
+      membersSortAlphaLabel: typeof value.membersSortAlphaLabel === 'string' ? value.membersSortAlphaLabel.slice(0, 32) : defaults.membersSortAlphaLabel,
+      membersResultsLabel: typeof value.membersResultsLabel === 'string' ? value.membersResultsLabel.slice(0, 32) : defaults.membersResultsLabel,
+      membersNoMatchLabel: typeof value.membersNoMatchLabel === 'string' ? value.membersNoMatchLabel.slice(0, 100) : defaults.membersNoMatchLabel,
+      membersEmptyLabel: typeof value.membersEmptyLabel === 'string' ? value.membersEmptyLabel.slice(0, 100) : defaults.membersEmptyLabel,
+      membersEmptyHint: typeof value.membersEmptyHint === 'string' ? value.membersEmptyHint.slice(0, 120) : defaults.membersEmptyHint,
+      membersClearFiltersLabel: typeof value.membersClearFiltersLabel === 'string' ? value.membersClearFiltersLabel.slice(0, 32) : defaults.membersClearFiltersLabel,
+      siteBrandLabel: typeof value.siteBrandLabel === 'string' ? value.siteBrandLabel.slice(0, 40) : defaults.siteBrandLabel,
+
     }
   } catch {
     return defaults
