@@ -205,20 +205,26 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       }
       frames.push({ opacity: 0, offset: 1 })
       impactFlashRef.current?.animate(frames, { duration: 1750, easing: 'steps(1,end)' })
-      if (experience.paparazziAudioUrl) playCustom()
-      else {
+      if (experience.paparazziAudioUrl) {
+        playCustom()
+        // Keep a one-time gesture fallback in case autoplay is rejected asynchronously.
+        unlockHandler = unlock
+        window.addEventListener('pointerdown', unlockHandler, { once: true })
+        window.addEventListener('keydown', unlockHandler, { once: true })
+        window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
+      } else {
         try {
           if (window.AudioContext) {
             context = new AudioContext()
             if (context.state === 'running') { unlocked = true; playSynthetic(context) }
           }
         } catch { /* Browser audio may be unavailable. */ }
-      }
-      if (!unlocked) {
-        unlockHandler = unlock
-        window.addEventListener('pointerdown', unlockHandler, { once: true })
-        window.addEventListener('keydown', unlockHandler, { once: true })
-        window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
+        if (!unlocked) {
+          unlockHandler = unlock
+          window.addEventListener('pointerdown', unlockHandler, { once: true })
+          window.addEventListener('keydown', unlockHandler, { once: true })
+          window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
+        }
       }
     }) })
     return () => {
