@@ -175,7 +175,7 @@ function MembersPage() {
                       : 'text-text-3 hover:bg-white/[0.04] hover:text-text-2',
                   )}
                 >
-                  {item.label}
+                  {(copy?.[item.label as keyof HomepageSettings] as string | undefined) ?? item.label}
                 </button>
               ))}
             </div>
