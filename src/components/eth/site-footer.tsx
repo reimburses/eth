@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 
 const inviteUrl = 'https://discord.gg/eths'
 
 export function SiteFooter() {
-  const [copy, setCopy] = useState<HomepageSettings | null>(null)
   const [node, setNode] = useState('ch-zrh-eth-038')
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
@@ -12,7 +10,6 @@ export function SiteFooter() {
   const wordmarkRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
-    getHomepageSettings().then(setCopy).catch(() => undefined)
     const syncNode = () => {
       const root = document.documentElement.dataset
       setNode(root.ethFooterNode || 'ch-zrh-eth-038')
