@@ -144,7 +144,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
 
       <header className="eth-site-header sticky top-0 z-50 mx-auto flex w-full items-center justify-between px-4 py-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-white/80" aria-label="ETH home">
-          <EthMark className="size-4" /> ethereums.me
+          <EthMark className="size-4" /> {homepage.siteBrandLabel}
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
           {homepage.navMembersLabel && <Link to="/members" className="eth-nav-link">{homepage.navMembersLabel}</Link>}
