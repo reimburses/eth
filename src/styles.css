@@ -1795,7 +1795,6 @@ body { position: relative; isolation: isolate; }
 }
 
 /* Page-height shells stay transparent so the same owner-set backdrop works on every route. */
-body > div:not(#eth-site-atmosphere) { background-color: transparent; }
 .min-h-svh.bg-black,
 .min-h-screen.bg-black,
 .min-h-svh.bg-background,
