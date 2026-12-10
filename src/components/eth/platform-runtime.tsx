@@ -69,8 +69,9 @@ export function PlatformRuntime() {
         const darkness = Math.max(0, Math.min(100, Number(background.darkness ?? appearance.siteBackgroundShade ?? 58))) / 100
         const tint = /^#[0-9a-f]{6}$/i.test(String(background.tint)) ? String(background.tint) : '#000000'
         const tintStrength = Math.max(0, Math.min(100, Number(background.tintStrength ?? 0))) / 100
-        const tintLayer = tintStrength > 0 ? tint : '#000000'
-        const overlay = 'linear-gradient(rgba(0,0,0,' + darkness + '), rgba(0,0,0,' + darkness + ')), linear-gradient(' + tintLayer + ',' + tintLayer + ')'
+        const tintLayer = tint
+        const tintMix = 'color-mix(in srgb, ' + tintLayer + ' ' + (tintStrength * 100) + '%, transparent)'
+        const overlay = 'linear-gradient(rgba(0,0,0,' + darkness + '), rgba(0,0,0,' + darkness + ')), linear-gradient(' + tintMix + ',' + tintMix + ')'
         const imageLayers = [overlay, imageUrl ? 'url("' + imageUrl + '")' : 'none'].join(', ')
         atmosphere.style.backgroundImage = mode === 'image' && imageUrl ? imageLayers : 'none'
         atmosphere.style.backgroundPosition = typeof background.position === 'string' ? background.position : 'center center'
@@ -80,7 +81,23 @@ export function PlatformRuntime() {
         atmosphere.style.setProperty('--eth-site-background-scale', String(Math.max(100, Math.min(160, Number(background.scale ?? 110))) / 100))
         atmosphere.style.setProperty('--eth-site-background-tint-strength', String(tintStrength))
         atmosphere.style.setProperty('--eth-site-background-mobile', mobileImageUrl ? 'url("' + mobileImageUrl + '")' : 'none')
+        atmosphere.style.setProperty('--eth-site-background-overlay', overlay)
+        atmosphere.style.setProperty('--eth-site-background-parallax', String(Math.max(0, Math.min(100, Number(background.parallax ?? 0))) / 100))
+        atmosphere.style.setProperty('--eth-site-background-zoom', String(Math.max(0, Math.min(100, Number(background.scrollZoom ?? 0))) / 100))
         atmosphere.style.backgroundAttachment = background.fixed === false ? 'scroll' : 'fixed'
+        let bgFrame = 0
+        const updateBackgroundScroll = () => {
+          if (bgFrame) return
+          bgFrame = window.requestAnimationFrame(() => {
+            bgFrame = 0
+            const progress = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight))
+            atmosphere.style.setProperty('--eth-site-background-scroll-y', `${-window.scrollY * Math.max(0, Math.min(100, Number(background.parallax ?? 0))) / 100 * 0.08}px`)
+            atmosphere.style.setProperty('--eth-site-background-scroll-scale', String(1 + progress * Math.max(0, Math.min(100, Number(background.scrollZoom ?? 0))) / 100 * 0.08))
+          })
+        }
+        window.addEventListener('scroll', updateBackgroundScroll, { passive: true })
+        updateBackgroundScroll()
+        window.addEventListener('pagehide', () => { window.removeEventListener('scroll', updateBackgroundScroll); if (bgFrame) cancelAnimationFrame(bgFrame) }, { once: true })
         let backgroundVideo = atmosphere.querySelector('video')
         if (mode === 'video' && videoUrl) {
           if (!backgroundVideo) {
