@@ -1901,22 +1901,5 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 @media(max-width:560px) { .eth-home-members { padding:82px 18px 100px; } .eth-home-members__grid { grid-template-columns:1fr; } .eth-home-members__heading { align-items:flex-start; } }
 
 
-/* First-visit intro impact: state-triggered so fast scroll input cannot skip it. */
-.eth-first-visit-impact { animation:eth-first-visit-camera-impact 820ms cubic-bezier(.18,.72,.22,1) both; }
-.eth-first-visit-impact-flash { background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.92),rgba(196,218,255,.34) 28%,rgba(120,155,220,.10) 48%,transparent 72%); mix-blend-mode:screen; animation:eth-first-visit-flash 820ms ease-out both; }
-@keyframes eth-first-visit-camera-impact {
-  0% { transform:translate3d(0,0,0) scale(1); }
-  34% { transform:translate3d(0,22px,0) scale(1.065); }
-  58% { transform:translate3d(0,-5px,0) scale(.995); }
-  76% { transform:translate3d(0,2px,0) scale(1.008); }
-  100% { transform:translate3d(0,0,0) scale(1); }
-}
-@keyframes eth-first-visit-flash {
-  0%,100% { opacity:0; }
-  30% { opacity:.82; }
-  52% { opacity:.24; }
-  68% { opacity:.08; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .eth-first-visit-impact,.eth-first-visit-impact-flash { animation:none; }
-}
+/* First-visit intro impact flash layer. */
+.eth-first-visit-impact-flash { opacity:0; background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.92),rgba(196,218,255,.34) 28%,rgba(120,155,220,.10) 48%,transparent 72%); mix-blend-mode:screen; }
