@@ -1809,3 +1809,36 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 @media (prefers-reduced-motion: reduce) {
   .eth-intro-exit-blur { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
+
+
+/* Member directory: data arrives immediately; cards settle in with a short,
+   capped stagger so the directory feels intentional without holding content back. */
+@keyframes eth-member-card-arrive {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.eth-page-members .eth-member-card--arrive {
+  animation: eth-member-card-arrive 420ms cubic-bezier(.2,.7,.2,1) both;
+}
+.eth-page-members .eth-member-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255,255,255,.025);
+}
+.eth-page-members .eth-member-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.055) 48%, transparent 76%);
+  animation: eth-member-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes eth-member-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eth-page-members .eth-member-card--arrive,
+  .eth-page-members .eth-member-skeleton::after {
+    animation: none !important;
+  }
+}
