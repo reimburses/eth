@@ -104,7 +104,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const serverPfpUrl = experience.serverPfpUrl
 
   return (
-    <div className={cn('min-h-svh bg-black text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
+    <div className={cn('eth-home-main min-h-svh text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className={cn("relative isolate bg-black", experience.mode === 'letter' && "eth-letter-dive-intro")} style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
           <div className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
