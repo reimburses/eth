@@ -34,7 +34,18 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [memberCount, setMemberCount] = useState(6)
   const [introProgress, setIntroProgress] = useState(0)
+  const firstVisitImpactRef = useRef(false)
+  const impactSoundPlayedRef = useRef(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  useEffect(() => {
+    if (!experience.firstVisitImpact) return
+    try {
+      firstVisitImpactRef.current = window.localStorage.getItem('eth-intro-seen') !== '1'
+    } catch {
+      firstVisitImpactRef.current = false
+    }
+  }, [experience.firstVisitImpact])
+
   useLayoutEffect(() => {
     const section = introRef.current
     if (!section || experience.enabled !== true || experience.portalEnabled === false) {
@@ -122,7 +133,49 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   // Smoothstep keeps the reveal gentle at the beginning and eases it into
   // its final shape instead of rushing through the last few percent.
   const rawProgress = Math.max(0, Math.min(1, introProgress))
-  const revealProgress = rawProgress * rawProgress * (3 - 2 * rawProgress)
+  const easedProgress = rawProgress * rawProgress * (3 - 2 * rawProgress)
+  // On a visitor's first pass, front-load the camera travel so the intro
+  // feels like one deliberate impact instead of a slow, linear zoom.
+  const revealProgress = firstVisitImpactRef.current
+    ? 1 - Math.pow(1 - easedProgress, 1.7)
+    : easedProgress
+
+  useEffect(() => {
+    if (!firstVisitImpactRef.current || !experience.firstVisitImpact || prefersReducedMotion) return
+    if (rawProgress >= 0.16 && !impactSoundPlayedRef.current) {
+      impactSoundPlayedRef.current = true
+      try {
+        const AudioContextClass = window.AudioContext
+        if (AudioContextClass) {
+          const context = new AudioContextClass()
+          const oscillator = context.createOscillator()
+          const gain = context.createGain()
+          const filter = context.createBiquadFilter()
+          oscillator.type = 'sine'
+          oscillator.frequency.setValueAtTime(78, context.currentTime)
+          oscillator.frequency.exponentialRampToValueAtTime(34, context.currentTime + 0.22)
+          filter.type = 'lowpass'
+          filter.frequency.value = 150
+          gain.gain.setValueAtTime(0.0001, context.currentTime)
+          gain.gain.exponentialRampToValueAtTime(0.22, context.currentTime + 0.012)
+          gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.34)
+          oscillator.connect(filter)
+          filter.connect(gain)
+          gain.connect(context.destination)
+          oscillator.start()
+          oscillator.stop(context.currentTime + 0.36)
+          oscillator.onended = () => { void context.close() }
+          if (context.state === 'suspended') void context.resume()
+        }
+      } catch {
+        // Audio is optional; the visual impact still works when playback is blocked.
+      }
+    }
+    if (rawProgress >= 0.995) {
+      try { window.localStorage.setItem('eth-intro-seen', '1') } catch { /* storage may be unavailable */ }
+      firstVisitImpactRef.current = false
+    }
+  }, [rawProgress, experience.firstVisitImpact, prefersReducedMotion])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
