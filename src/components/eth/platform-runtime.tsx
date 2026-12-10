@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 type RuntimeSettings = {
-  appearance?: { accent?: string; surface?: string; density?: string; grain?: boolean; vignette?: boolean; siteBackgroundMode?: string; siteBackgroundImage?: string; siteBackgroundBlur?: number; siteBackgroundOpacity?: number; siteBackgroundShade?: number; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }
+  appearance?: { accent?: string; surface?: string; density?: string; grain?: boolean; vignette?: boolean; siteBackgroundMode?: string; siteBackgroundImage?: string; siteBackgroundBlur?: number; siteBackgroundOpacity?: number; siteBackgroundShade?: number; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }; globalBackground?: { mode?: string; imageUrl?: string; mobileImageUrl?: string; videoUrl?: string; position?: string; size?: string; blur?: number; visibility?: number; darkness?: number; brightness?: number; saturation?: number; scale?: number; tint?: string; tintStrength?: number; vignette?: boolean; grain?: boolean; fixed?: boolean; parallax?: number; scrollZoom?: number; showOnIntro?: boolean; showOnOwner?: boolean; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }
   effects?: { defaultEffect?: string; allowProfileEffects?: boolean; transitions?: boolean }
   cursor?: { defaultCursor?: string; allowCustomCursor?: boolean; allowTrails?: boolean }
   sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number }
@@ -50,22 +50,77 @@ export function PlatformRuntime() {
         root.classList.toggle('eth-no-grain', appearance.grain === false)
         root.classList.toggle('eth-no-vignette', appearance.vignette === false)
 
-        const siteBackgroundMode = appearance.siteBackgroundMode === 'image' ? 'image' : 'black'
-        const rawSiteBackground = typeof appearance.siteBackgroundImage === 'string' ? appearance.siteBackgroundImage.trim() : ''
-        const siteBackgroundImage = /^(https:\/\/|\/)/i.test(rawSiteBackground) ? rawSiteBackground : ''
-        const siteAtmosphere = document.getElementById('eth-site-atmosphere') ?? document.createElement('div')
-        siteAtmosphere.id = 'eth-site-atmosphere'
-        siteAtmosphere.setAttribute('aria-hidden', 'true')
-        if (!siteAtmosphere.isConnected) document.body.prepend(siteAtmosphere)
-        siteAtmosphere.dataset.mode = siteBackgroundMode
-        siteAtmosphere.style.backgroundImage = siteBackgroundMode === 'image' && siteBackgroundImage
-          ? 'linear-gradient(rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 58))) / 100) + '), rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 72))) / 100) + ')), url("' + siteBackgroundImage.replace(/["\\\\]/g, '') + '")'
-          : 'none'
-        siteAtmosphere.style.opacity = String(Math.max(0, Math.min(100, Number(appearance.siteBackgroundOpacity ?? 78))) / 100)
-        siteAtmosphere.style.setProperty('--eth-site-background-blur', Math.max(0, Math.min(48, Number(appearance.siteBackgroundBlur ?? 32))) + 'px')
-        root.dataset.ethFooterNode = typeof appearance.footerNodeLabel === 'string' ? appearance.footerNodeLabel.slice(0, 48) : 'ch-zrh-eth-038'
-        root.dataset.ethFooterMusicTitle = typeof appearance.footerMusicTitle === 'string' ? appearance.footerMusicTitle.slice(0, 100) : ''
-        root.dataset.ethFooterMusicArtist = typeof appearance.footerMusicArtist === 'string' ? appearance.footerMusicArtist.slice(0, 100) : ''
+        const background = settings.globalBackground ?? {}
+        const legacyMode = appearance.siteBackgroundMode === 'image' ? 'image' : 'black'
+        const mode = ['black', 'image', 'video'].includes(String(background.mode)) ? String(background.mode) : legacyMode
+        const safeUrl = (value: unknown) => typeof value === 'string' && /^(https:\/\/|\/)/i.test(value.trim()) ? value.trim().replace(/["\\\\]/g, '') : ''
+        const imageUrl = safeUrl(background.imageUrl) || safeUrl(appearance.siteBackgroundImage)
+        const mobileImageUrl = safeUrl(background.mobileImageUrl) || imageUrl
+        const videoUrl = safeUrl(background.videoUrl)
+        const atmosphere = document.getElementById('eth-site-atmosphere') ?? document.createElement('div')
+        atmosphere.id = 'eth-site-atmosphere'
+        atmosphere.setAttribute('aria-hidden', 'true')
+        if (!atmosphere.isConnected) document.body.prepend(atmosphere)
+        atmosphere.dataset.mode = mode
+        atmosphere.dataset.vignette = background.vignette === false ? 'false' : 'true'
+        atmosphere.dataset.grain = background.grain === true ? 'true' : 'false'
+        atmosphere.dataset.showOnIntro = background.showOnIntro === true ? 'true' : 'false'
+        atmosphere.dataset.showOnOwner = background.showOnOwner === false ? 'false' : 'true'
+        const darkness = Math.max(0, Math.min(100, Number(background.darkness ?? appearance.siteBackgroundShade ?? 58))) / 100
+        const tint = /^#[0-9a-f]{6}$/i.test(String(background.tint)) ? String(background.tint) : '#000000'
+        const tintStrength = Math.max(0, Math.min(100, Number(background.tintStrength ?? 0))) / 100
+        const tintLayer = tint
+        const tintMix = 'color-mix(in srgb, ' + tintLayer + ' ' + (tintStrength * 100) + '%, transparent)'
+        const overlay = 'linear-gradient(rgba(0,0,0,' + darkness + '), rgba(0,0,0,' + darkness + ')), linear-gradient(' + tintMix + ',' + tintMix + ')'
+        const imageLayers = [overlay, imageUrl ? 'url("' + imageUrl + '")' : 'none'].join(', ')
+        atmosphere.style.backgroundImage = mode === 'image' && imageUrl ? imageLayers : 'none'
+        atmosphere.style.backgroundPosition = typeof background.position === 'string' ? background.position : 'center center'
+        atmosphere.style.backgroundSize = typeof background.size === 'string' ? background.size : 'cover'
+        atmosphere.style.opacity = String(Math.max(0, Math.min(100, Number(background.visibility ?? appearance.siteBackgroundOpacity ?? 78))) / 100)
+        atmosphere.style.filter = 'blur(' + Math.max(0, Math.min(64, Number(background.blur ?? appearance.siteBackgroundBlur ?? 32))) + 'px) saturate(' + (Math.max(0, Math.min(200, Number(background.saturation ?? 90))) / 100) + ') brightness(' + (Math.max(0, Math.min(200, Number(background.brightness ?? 100))) / 100) + ')'
+        atmosphere.style.setProperty('--eth-site-background-scale', String(Math.max(100, Math.min(160, Number(background.scale ?? 110))) / 100))
+        atmosphere.style.setProperty('--eth-site-background-tint-strength', String(tintStrength))
+        atmosphere.style.setProperty('--eth-site-background-mobile', mobileImageUrl ? 'url("' + mobileImageUrl + '")' : 'none')
+        atmosphere.style.setProperty('--eth-site-background-overlay', overlay)
+        atmosphere.style.setProperty('--eth-site-background-parallax', String(Math.max(0, Math.min(100, Number(background.parallax ?? 0))) / 100))
+        atmosphere.style.setProperty('--eth-site-background-zoom', String(Math.max(0, Math.min(100, Number(background.scrollZoom ?? 0))) / 100))
+        atmosphere.style.backgroundAttachment = background.fixed === false ? 'scroll' : 'fixed'
+        let bgFrame = 0
+        const updateBackgroundScroll = () => {
+          if (bgFrame) return
+          bgFrame = window.requestAnimationFrame(() => {
+            bgFrame = 0
+            const progress = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight))
+            atmosphere.style.setProperty('--eth-site-background-scroll-y', `${-window.scrollY * Math.max(0, Math.min(100, Number(background.parallax ?? 0))) / 100 * 0.08}px`)
+            atmosphere.style.setProperty('--eth-site-background-scroll-scale', String(1 + progress * Math.max(0, Math.min(100, Number(background.scrollZoom ?? 0))) / 100 * 0.08))
+          })
+        }
+        window.addEventListener('scroll', updateBackgroundScroll, { passive: true })
+        updateBackgroundScroll()
+        window.addEventListener('pagehide', () => { window.removeEventListener('scroll', updateBackgroundScroll); if (bgFrame) cancelAnimationFrame(bgFrame) }, { once: true })
+        let backgroundVideo = atmosphere.querySelector('video')
+        if (mode === 'video' && videoUrl) {
+          if (!backgroundVideo) {
+            backgroundVideo = document.createElement('video')
+            backgroundVideo.muted = true
+            backgroundVideo.loop = true
+            backgroundVideo.autoplay = true
+            backgroundVideo.playsInline = true
+            backgroundVideo.setAttribute('aria-hidden', 'true')
+            atmosphere.prepend(backgroundVideo)
+          }
+          if (backgroundVideo.src !== new URL(videoUrl, window.location.href).href) backgroundVideo.src = videoUrl
+          void backgroundVideo.play().catch(() => undefined)
+        } else {
+          backgroundVideo?.remove()
+        }
+        const footerNode = background.footerNodeLabel ?? appearance.footerNodeLabel
+        const footerTitle = background.footerMusicTitle ?? appearance.footerMusicTitle
+        const footerArtist = background.footerMusicArtist ?? appearance.footerMusicArtist
+        root.dataset.ethFooterNode = typeof footerNode === 'string' ? footerNode.slice(0, 48) : 'ch-zrh-eth-038'
+        root.dataset.ethFooterMusicTitle = typeof footerTitle === 'string' ? footerTitle.slice(0, 100) : ''
+        root.dataset.ethFooterMusicArtist = typeof footerArtist === 'string' ? footerArtist.slice(0, 100) : ''
+
 
         const effects = settings.effects ?? {}
         root.dataset.ethDefaultEffect = ['none', 'glow', 'scanlines', 'grain'].includes(String(effects.defaultEffect)) ? String(effects.defaultEffect) : 'none'

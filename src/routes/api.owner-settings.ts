@@ -39,6 +39,7 @@ const allowedKeys = new Set([
   "homepage",
   "entrance",
   "appearance",
+  "globalBackground",
   "templates",
   "effects",
   "cursor",
