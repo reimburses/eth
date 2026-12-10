@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 
 const inviteUrl = 'https://discord.gg/eths'
@@ -68,10 +67,6 @@ export function SiteFooter() {
               {copied ? 'Copied' : 'Copy invite link'}
             </button>
           </div>
-          <nav className="eth-invite-footer__legal" aria-label="Legal">
-            {copy?.footerTermsLabel && <Link to="/terms">{copy.footerTermsLabel}</Link>}
-            {copy?.footerPrivacyLabel && <Link to="/privacy">{copy.footerPrivacyLabel}</Link>}
-          </nav>
         </div>
       </div>
     </footer>
