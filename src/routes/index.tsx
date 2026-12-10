@@ -166,64 +166,23 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         </nav>
       </header>
 
-      <section className="eth-home-hero" aria-labelledby="eth-home-title">
+      <section className="eth-home-hero eth-home-hero--minimal" aria-labelledby="eth-home-title">
         <div className="eth-home-hero__inner">
           <div className="eth-home-hero__main">
-            <p className="eth-home-hero__eyebrow">A private corner of the internet <span className="text-white/30">/</span> est. by its members</p>
             <h1 id="eth-home-title" className={cn('eth-home-hero__title', visible && 'eth-rise')}>
               <EthMark />
               <span className="mr-[-0.08em]">{homepage.eyebrow || 'ETH'}</span>
             </h1>
-            <p className="eth-home-hero__headline">{homepage.headline || SITE.tagline}</p>
-            <p className="eth-home-hero__description">{homepage.description || SITE.supporting}</p>
-            <div className="eth-home-hero__actions">
-              <a href={homepage.primaryUrl || '/discover'} className="eth-button eth-button-primary">
-                {homepage.primaryLabel || 'Discover'} <ArrowUpRight className="size-3.5" />
+            {homepage.headline && <p className="eth-home-hero__headline">{homepage.headline}</p>}
+            {homepage.description && <p className="eth-home-hero__description">{homepage.description}</p>}
+            {homepage.primaryLabel && <div className="eth-home-hero__actions">
+              <a href={homepage.primaryUrl || 'https://discord.gg/eths'} target={homepage.primaryUrl?.startsWith('https://') ? '_blank' : undefined} rel={homepage.primaryUrl?.startsWith('https://') ? 'noreferrer' : undefined} className="eth-button eth-button-primary">
+                {homepage.primaryLabel} <ArrowUpRight className="size-3.5" />
               </a>
-              {homepage.showFeaturedMembers && roster.length > 0 && <button
-                type="button"
-                onClick={() => rosterRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="eth-button eth-button-secondary"
-              >
-                Meet the members
-              </button>}
-              <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-button eth-button-secondary">
-                Discord <ArrowUpRight className="size-3.5" />
-              </a>
-            </div>
+            </div>}
           </div>
-          <aside className="eth-home-hero__side" aria-label="Inside ETH">
-            <p className="eth-home-hero__side-label">A small index</p>
-            <div className="eth-home-hero__index">
-              <div className="eth-home-hero__index-item"><span>01</span><span>People, not metrics</span></div>
-              <div className="eth-home-hero__index-item"><span>02</span><span>Profiles with personality</span></div>
-              <div className="eth-home-hero__index-item"><span>03</span><span>Things made together</span></div>
-            </div>
-          </aside>
-        </div>
-        <div className="eth-home-hero__footer">
-          <span>Invite only · Member built</span>
-          {homepage.showCommunityStats && <span>{members.length.toString().padStart(2, '0')} people here</span>}
-          {!homepage.showCommunityStats && <span>ethereums.me</span>}
         </div>
       </section>
-
-      {homepage.showFeaturedMembers && roster.length > 0 && <section ref={rosterRef} className="min-h-[50vh] bg-black px-4 py-16 sm:px-6" aria-labelledby="roster-title">
-        <div className="mx-auto max-w-2xl">
-          <div className="mb-4 flex items-end justify-between px-1">
-            <div>
-              <h2 id="roster-title" className="text-sm font-medium text-white">Featured</h2>
-              <p className="mt-1 text-xs text-white/45">People, projects, and the things they're building.</p>
-            </div>
-            <Link to="/members" className="flex items-center gap-1 text-xs text-white/55 transition-colors hover:text-white">
-              All members <ArrowRight className="size-3" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="eth-roster divide-y divide-white/[0.07] rounded-xl border border-white/[0.09] bg-[#050505] p-1">
-            {roster.map((m) => <MemberRow key={m.id} m={m} />)}
-          </div>
-        </div>
-      </section>}
       <SiteFooter />
     </div>
   )
