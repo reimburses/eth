@@ -17,7 +17,7 @@ export const Route = createFileRoute('/')({
 function Home() {
   const { homepage, experience } = Route.useLoaderData()
   return (
-    <div className="relative min-h-svh bg-black text-white">
+    <div className="relative min-h-svh bg-transparent text-white">
       <Main visible initialHomepage={homepage} initialExperience={experience} />
     </div>
   )
