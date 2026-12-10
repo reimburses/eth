@@ -1793,18 +1793,8 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
   backdrop-filter: blur(22px);
 }
 
-/* Only the homepage shell is transparent. Other route shells retain their own backgrounds. */
+/* The homepage shell is transparent; the intro's own markup controls its black stage. */
 .eth-home-main { background: transparent !important; }
-.eth-letter-dive-intro {
-  position: relative;
-  z-index: 0;
-  isolation: isolate;
-  background: #000 !important;
-}
-.eth-letter-dive-intro .sticky,
-.eth-letter-dive-intro .sticky > div {
-  background: #000 !important;
-}
 
 .eth-invite-footer__music { display: flex; flex-wrap: wrap; gap: 8px; color: rgba(255,255,255,.5); }
 .eth-invite-footer__music span:first-child { color: rgba(255,255,255,.3); }
