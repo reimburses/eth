@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Bell, Menu, Command, Search, X, ArrowRight, ChevronDown, Compass, Bookmark, Users } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { Wordmark } from './logo'
+import { EthMark } from './logo'
 import { cn } from '@/lib/utils'
 import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 
@@ -90,7 +90,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
     >
       <div className="eth-site-header__inner mx-auto flex max-w-content items-center justify-between px-4 sm:px-6">
         <Link to="/" className="rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="ETH home">
-          <Wordmark />
+          <span className="flex items-center gap-2"><EthMark className="size-4" />{copy?.siteBrandLabel ?? 'ethereums.me'}</span>
         </Link>
         <nav className="hidden items-center gap-1 text-sm sm:flex" aria-label="Main">
           <Link to="/members" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>{copy?.navMembersLabel || 'Members'}</Link>
