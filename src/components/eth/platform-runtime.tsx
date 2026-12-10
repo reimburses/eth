@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 type RuntimeSettings = {
-  appearance?: { accent?: string; surface?: string; density?: string; grain?: boolean; vignette?: boolean }
+  appearance?: { accent?: string; surface?: string; density?: string; grain?: boolean; vignette?: boolean; siteBackgroundMode?: string; siteBackgroundImage?: string; siteBackgroundBlur?: number; siteBackgroundOpacity?: number; siteBackgroundShade?: number }
   effects?: { defaultEffect?: string; allowProfileEffects?: boolean; transitions?: boolean }
   cursor?: { defaultCursor?: string; allowCustomCursor?: boolean; allowTrails?: boolean }
   sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number }
@@ -49,6 +49,21 @@ export function PlatformRuntime() {
         root.dataset.ethDensity = appearance.density === 'compact' ? 'compact' : 'comfortable'
         root.classList.toggle('eth-no-grain', appearance.grain === false)
         root.classList.toggle('eth-no-vignette', appearance.vignette === false)
+
+        const siteBackgroundMode = appearance.siteBackgroundMode === 'image' ? 'image' : 'black'
+        const rawSiteBackground = typeof appearance.siteBackgroundImage === 'string' ? appearance.siteBackgroundImage.trim() : ''
+        const siteBackgroundImage = /^(https:\/\/|\/)/i.test(rawSiteBackground) ? rawSiteBackground : ''
+        const siteAtmosphere = document.getElementById('eth-site-atmosphere') ?? document.createElement('div')
+        siteAtmosphere.id = 'eth-site-atmosphere'
+        siteAtmosphere.setAttribute('aria-hidden', 'true')
+        if (!siteAtmosphere.isConnected) document.body.prepend(siteAtmosphere)
+        siteAtmosphere.dataset.mode = siteBackgroundMode
+        siteAtmosphere.style.backgroundImage = siteBackgroundMode === 'image' && siteBackgroundImage
+          ? 'linear-gradient(rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 72))) / 100) + '), rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 72))) / 100) + ')), url("' + siteBackgroundImage.replace(/["\\\\]/g, '') + '")'
+          : 'none'
+        siteAtmosphere.style.opacity = String(Math.max(0, Math.min(100, Number(appearance.siteBackgroundOpacity ?? 32))) / 100)
+        siteAtmosphere.style.setProperty('--eth-site-background-blur', Math.max(0, Math.min(48, Number(appearance.siteBackgroundBlur ?? 24))) + 'px')
+        root.dataset.ethFooterNode = typeof appearance.footerNodeLabel === 'string' ? appearance.footerNodeLabel.slice(0, 48) : 'ch-zrh-eth-038'
 
         const effects = settings.effects ?? {}
         root.dataset.ethDefaultEffect = ['none', 'glow', 'scanlines', 'grain'].includes(String(effects.defaultEffect)) ? String(effects.defaultEffect) : 'none'
