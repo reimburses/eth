@@ -37,7 +37,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const impactLayerRef = useRef<HTMLDivElement>(null)
   const impactFlashRef = useRef<HTMLDivElement>(null)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
-  const impactEnabled = experience.firstVisitImpact
+  const impactEnabled = experience.enabled === true
+    && experience.portalEnabled !== false
+    && experience.firstVisitImpact
     && (!experience.respectReducedMotion || !prefersReducedMotion)
 
   useLayoutEffect(() => {
@@ -134,33 +136,120 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     ? 1 - Math.pow(1 - easedProgress, 2.35)
     : easedProgress
 
-  // Play one automatic impact on every homepage load, including refreshes.
-  // It is deliberately independent of scroll progress and audio autoplay.
+  // A short paparazzi-style arrival: one heavy camera punch followed by
+  // an irregular burst of real camera-like flashes and shutter clicks.
   useEffect(() => {
     if (!impactEnabled) return
+
     let firstFrame = 0
     let secondFrame = 0
+    let audioContext: AudioContext | null = null
+    let audioUnlocked = false
+    let unlockHandler: (() => void) | null = null
+
+    const playShutterBurst = (context: AudioContext) => {
+      const startAt = context.currentTime + 0.015
+      ;[0, 0.19, 0.53, 0.91, 1.27].forEach((delay, index) => {
+        const at = startAt + delay
+        const click = context.createOscillator()
+        const clickGain = context.createGain()
+        const body = context.createOscillator()
+        const bodyGain = context.createGain()
+        click.type = 'square'
+        click.frequency.setValueAtTime(1850 - index * 95, at)
+        click.frequency.exponentialRampToValueAtTime(720, at + 0.055)
+        clickGain.gain.setValueAtTime(0.0001, at)
+        clickGain.gain.exponentialRampToValueAtTime(0.045, at + 0.003)
+        clickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.075)
+        body.type = 'triangle'
+        body.frequency.setValueAtTime(118, at)
+        body.frequency.exponentialRampToValueAtTime(58, at + 0.085)
+        bodyGain.gain.setValueAtTime(0.0001, at)
+        bodyGain.gain.exponentialRampToValueAtTime(0.085, at + 0.006)
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.11)
+        click.connect(clickGain)
+        clickGain.connect(context.destination)
+        body.connect(bodyGain)
+        bodyGain.connect(context.destination)
+        click.start(at)
+        click.stop(at + 0.08)
+        body.start(at)
+        body.stop(at + 0.12)
+      })
+    }
+
+    const unlockAudio = () => {
+      if (audioUnlocked || !audioContext) return
+      audioUnlocked = true
+      void audioContext.resume().then(() => playShutterBurst(audioContext!)).catch(() => {})
+      if (unlockHandler) {
+        window.removeEventListener('pointerdown', unlockHandler)
+        window.removeEventListener('keydown', unlockHandler)
+        window.removeEventListener('touchstart', unlockHandler)
+      }
+    }
+
     firstFrame = window.requestAnimationFrame(() => {
       secondFrame = window.requestAnimationFrame(() => {
         impactLayerRef.current?.animate([
           { transform: 'translate3d(0,0,0) scale(1)' },
-          { transform: 'translate3d(0,28px,0) scale(1.085)', offset: 0.26 },
-          { transform: 'translate3d(0,-7px,0) scale(.985)', offset: 0.52 },
-          { transform: 'translate3d(0,3px,0) scale(1.012)', offset: 0.72 },
+          { transform: 'translate3d(0,34px,0) scale(1.09)', offset: 0.19 },
+          { transform: 'translate3d(0,-8px,0) scale(.985)', offset: 0.36 },
+          { transform: 'translate3d(0,2px,0) scale(1.012)', offset: 0.49 },
+          { transform: 'translate3d(-2px,0,0) scale(1.006)', offset: 0.62 },
+          { transform: 'translate3d(2px,-1px,0) scale(1.009)', offset: 0.76 },
           { transform: 'translate3d(0,0,0) scale(1)' },
-        ], { duration: 1050, easing: 'cubic-bezier(.16,.78,.22,1)' })
+        ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
+
         impactFlashRef.current?.animate([
-          { opacity: 0 },
-          { opacity: 0.9, offset: 0.24 },
-          { opacity: 0.3, offset: 0.48 },
-          { opacity: 0.06, offset: 0.72 },
-          { opacity: 0 },
-        ], { duration: 1050, easing: 'ease-out' })
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: 0.07 },
+          { opacity: 0.96, offset: 0.09 },
+          { opacity: 0.02, offset: 0.12 },
+          { opacity: 0, offset: 0.18 },
+          { opacity: 0.76, offset: 0.22 },
+          { opacity: 0.015, offset: 0.25 },
+          { opacity: 0, offset: 0.31 },
+          { opacity: 0.92, offset: 0.39 },
+          { opacity: 0.035, offset: 0.42 },
+          { opacity: 0, offset: 0.49 },
+          { opacity: 0.7, offset: 0.57 },
+          { opacity: 0.015, offset: 0.6 },
+          { opacity: 0, offset: 0.68 },
+          { opacity: 0.88, offset: 0.79 },
+          { opacity: 0, offset: 0.84 },
+          { opacity: 0, offset: 1 },
+        ], { duration: 1750, easing: 'steps(1, end)' })
+
+        try {
+          const AudioContextClass = window.AudioContext
+          if (AudioContextClass) {
+            audioContext = new AudioContextClass()
+            if (audioContext.state === 'running') {
+              audioUnlocked = true
+              playShutterBurst(audioContext)
+            } else {
+              unlockHandler = unlockAudio
+              window.addEventListener('pointerdown', unlockHandler, { once: true })
+              window.addEventListener('keydown', unlockHandler, { once: true })
+              window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
+            }
+          }
+        } catch {
+          // Browser audio policies can block sound until the visitor interacts.
+        }
       })
     })
+
     return () => {
       window.cancelAnimationFrame(firstFrame)
       window.cancelAnimationFrame(secondFrame)
+      if (unlockHandler) {
+        window.removeEventListener('pointerdown', unlockHandler)
+        window.removeEventListener('keydown', unlockHandler)
+        window.removeEventListener('touchstart', unlockHandler)
+      }
+      if (audioContext) void audioContext.close()
     }
   }, [impactEnabled])
   const patternBackground = experience.backgroundPattern === 'clouds'
