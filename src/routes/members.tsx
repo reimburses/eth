@@ -187,68 +187,41 @@ function MembersPage() {
 
         {/* Member cards */}
         {loading ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="h-28 animate-pulse rounded-2xl border border-border bg-white/[0.02]" />
+              <div key={index} className="aspect-[1.42/1] animate-pulse rounded-[24px] border border-white/[0.08] bg-white/[0.02]" />
             ))}
           </div>
         ) : results.length ? (
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {results.map((m) => (
-              <Link
-                key={m.id}
-                to="/$username"
-                params={{ username: m.username }}
-                className="group relative flex min-h-[112px] flex-col rounded-2xl border border-white/[0.085] bg-white/[0.025] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,.035)] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.045] focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="relative shrink-0">
-                    <Avatar
-                      name={m.discord?.globalName ?? m.displayName}
-                      accent={m.accent}
-                      url={m.avatarUrl || m.discord?.avatarUrl}
-                      size="lg"
-                    />
-                    {m.discord?.presenceStatus && m.discord.presenceStatus !== 'unknown' && <span className={cn('absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-background', presenceColor(m.discord.presenceStatus))} title={m.discord.presenceStatus} /> }
+              <Link key={m.id} to="/$username" params={{ username: m.username }} className="eth-member-card group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-[24px] border border-white/[0.09] p-6 transition duration-300 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-[280px]">
+                <div className="relative z-10 mb-5 flex items-end justify-between">
+                  <div className="relative">
+                    <Avatar name={m.discord?.globalName ?? m.displayName} accent={m.accent} url={m.avatarUrl || m.discord?.avatarUrl} size="xl" className="eth-member-card__avatar" />
+                    <span className={cn("absolute -bottom-1 -right-1 size-[18px] rounded-full border-[5px] border-[#090909]", presenceColor(m.discord?.presenceStatus))} title={m.discord?.presenceStatus && m.discord.presenceStatus !== "unknown" ? m.discord.presenceStatus : "Presence unavailable"} />
                   </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-semibold tracking-tight group-hover:text-white">
-                        {m.displayName}
-                      </p>
-                      <ArrowUpRight className="size-3.5 shrink-0 text-text-3 opacity-0 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-                    </div>
-                    <p className="mt-1 truncate font-mono text-[11px] text-text-3">@{m.username}</p>
-                    {m.bio && <p className="mt-2 truncate text-[11px] text-text-2">{m.bio}</p>}
-                  </div>
+                  <ArrowUpRight className="mb-1 size-4 text-white/35 opacity-0 transition duration-200 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:opacity-100" />
                 </div>
-
-                <div className="mt-auto flex min-h-6 items-end justify-between gap-2 pt-2">
-                  <BadgeRow ids={m.badges} definitions={m.badgeDetails} max={4} compact />
+                <div className="relative z-10 min-w-0">
+                  <p className="truncate text-[23px] font-semibold leading-tight tracking-[-0.035em] text-white/95 transition-colors group-hover:text-white">{m.displayName}</p>
+                  <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    <span className="max-w-full truncate text-[14px] tracking-tight text-white/65">{m.username}</span>
+                    <BadgeRow ids={m.badges} definitions={m.badgeDetails} max={6} compact className="gap-1" />
+                  </div>
+                  {m.bio && <p className="mt-2 max-w-[34ch] truncate text-xs text-white/40">{m.bio}</p>}
                 </div>
               </Link>
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-white/[0.02] px-6 py-12 text-center">
+          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-12 text-center backdrop-blur-xl">
             <Users className="mx-auto size-6 text-text-3" />
-            <p className="mt-4 text-sm">
-              {q || badge ? (copy?.membersNoMatchLabel ?? 'No members match those filters.') : (copy?.membersEmptyLabel ?? 'No members yet.')}
-            </p>
-            <p className="mt-1 text-xs text-text-3">{copy?.membersEmptyHint ?? 'Try another search or clear the selected filters.'}</p>
-            {(q || badge) && (
-              <button
-                type="button"
-                onClick={() => { setQ(''); setBadge(null) }}
-                className="mt-4 text-xs text-text-2 underline underline-offset-4 hover:text-foreground"
-              >
-                Clear filters
-              </button>
-            )}
+            <p className="mt-4 text-sm">{q || badge ? (copy?.membersNoMatchLabel ?? "No members match those filters.") : (copy?.membersEmptyLabel ?? "No members yet.")}</p>
+            <p className="mt-1 text-xs text-text-3">{copy?.membersEmptyHint ?? "Try another search or clear the selected filters."}</p>
+            {(q || badge) && <button type="button" onClick={() => { setQ(""); setBadge(null) }} className="mt-4 text-xs text-text-2 underline underline-offset-4 hover:text-foreground">Clear filters</button>}
           </div>
         )}
-
 
       </main>
 
