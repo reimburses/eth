@@ -34,11 +34,11 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [memberCount, setMemberCount] = useState(6)
   const [introProgress, setIntroProgress] = useState(0)
-  const impactEnabled = experience.firstVisitImpact
-    && (!experience.respectReducedMotion || !prefersReducedMotion)
   const impactLayerRef = useRef<HTMLDivElement>(null)
   const impactFlashRef = useRef<HTMLDivElement>(null)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const impactEnabled = experience.firstVisitImpact
+    && (!experience.respectReducedMotion || !prefersReducedMotion)
 
   useLayoutEffect(() => {
     const section = introRef.current
