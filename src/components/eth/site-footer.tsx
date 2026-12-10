@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
-import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 
 const inviteUrl = 'https://discord.gg/eths'
 
 export function SiteFooter() {
-  const [copy, setCopy] = useState<HomepageSettings | null>(null)
   const [node, setNode] = useState('ch-zrh-eth-038')
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
@@ -13,7 +10,6 @@ export function SiteFooter() {
   const wordmarkRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
-    getHomepageSettings().then(setCopy).catch(() => undefined)
     const syncNode = () => {
       const root = document.documentElement.dataset
       setNode(root.ethFooterNode || 'ch-zrh-eth-038')
@@ -68,10 +64,6 @@ export function SiteFooter() {
               {copied ? 'Copied' : 'Copy invite link'}
             </button>
           </div>
-          <nav className="eth-invite-footer__legal" aria-label="Legal">
-            {copy?.footerTermsLabel && <Link to="/terms">{copy.footerTermsLabel}</Link>}
-            {copy?.footerPrivacyLabel && <Link to="/privacy">{copy.footerPrivacyLabel}</Link>}
-          </nav>
         </div>
       </div>
     </footer>
