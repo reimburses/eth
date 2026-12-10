@@ -107,6 +107,22 @@ export function LetterDive({
           <stop offset=".72" stopColor="#020504" stopOpacity=".72" />
           <stop offset="1" stopColor="#d8e6df" stopOpacity=".58" />
         </linearGradient>
+        <linearGradient id={`${id}-face-metal`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#18221f" />
+          <stop offset=".16" stopColor="#07100e" />
+          <stop offset=".34" stopColor="#12302b" />
+          <stop offset=".52" stopColor="#030807" />
+          <stop offset=".72" stopColor="#0b1714" />
+          <stop offset=".88" stopColor="#020504" />
+          <stop offset="1" stopColor="#26332e" />
+        </linearGradient>
+        <linearGradient id={`${id}-face-sheen`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e7fff7" stopOpacity=".34" />
+          <stop offset=".18" stopColor="#a9cfc2" stopOpacity=".06" />
+          <stop offset=".42" stopColor="#07100e" stopOpacity=".02" />
+          <stop offset=".7" stopColor="#9bd3c4" stopOpacity=".13" />
+          <stop offset="1" stopColor="#eafff8" stopOpacity=".2" />
+        </linearGradient>
         <linearGradient id={`${id}-face-glass`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#eaffff" stopOpacity=".16" />
           <stop offset=".12" stopColor="#d9ffff" stopOpacity=".035" />
@@ -170,6 +186,12 @@ export function LetterDive({
           transform={`translate(${wallX} ${wallY})`}
         >eth</text>
       </g>
+
+      {!background && <>
+        <rect width="1600" height="900" fill={`url(#${id}-face-metal)`} mask={`url(#${id}-face)`} />
+        <rect width="1600" height="900" fill={`url(#${id}-face-sheen)`} mask={`url(#${id}-face)`} />
+        <rect width="1600" height="900" fill={`url(#${id}-face-glass)`} mask={`url(#${id}-face)`} />
+      </>}
 
       {/* Use the uploaded source directly inside the face mask. No forced
           downscaling, blur, or rasterized text texture is applied here. */}
