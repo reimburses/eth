@@ -15,7 +15,7 @@ export const Route = createFileRoute('/api/members')({
         try {
           rows = await db.select({ key: platformSettings.key, value: platformSettings.value })
             .from(platformSettings)
-            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'entrance', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
+            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'globalBackground', 'entrance', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
           badgeDefinitions = await db.select({ id: badges.id, name: badges.name, description: badges.description, color: badges.color, variant: badges.variant }).from(badges).where(eq(badges.visible, true)).orderBy(asc(badges.name))
         } catch {
           // Keep the public directory available while a deployment is awaiting its settings migration.
@@ -24,6 +24,7 @@ export const Route = createFileRoute('/api/members')({
         const homepage = saved.homepage ?? {}
         const discovery = saved.discovery ?? {}
         const appearance = saved.appearance ?? {}
+        const globalBackground = saved.globalBackground ?? {}
         const entrance = saved.entrance ?? {}
         const templates = saved.templates ?? {}
         const effects = saved.effects ?? {}
@@ -39,11 +40,42 @@ export const Route = createFileRoute('/api/members')({
         }
         const safeHex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
         const safeString = (value: unknown, fallback: string, max: number) => typeof value === 'string' ? value.slice(0, max) : fallback
+        const safeAssetUrl = (value: unknown) => {
+          const candidate = safeString(value, '', 1000).trim()
+          return /^https:\/\//i.test(candidate) || /^\/(?!\/)/.test(candidate) ? candidate : ''
+        }
+        const boundedNumber = (value: unknown, fallback: number, min: number, max: number) =>
+          typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
         return json({
           members,
           badgeDefinitions,
           settings: {
-
+            globalBackground: {
+              mode: ['black', 'image', 'video'].includes(String(globalBackground.mode)) ? globalBackground.mode : 'black',
+              imageUrl: safeAssetUrl(globalBackground.imageUrl),
+              mobileImageUrl: safeAssetUrl(globalBackground.mobileImageUrl),
+              videoUrl: safeAssetUrl(globalBackground.videoUrl),
+              position: ['center center', 'center top', 'center bottom', 'left center', 'right center'].includes(String(globalBackground.position)) ? globalBackground.position : 'center center',
+              size: ['cover', 'contain', '100% 100%'].includes(String(globalBackground.size)) ? globalBackground.size : 'cover',
+              blur: boundedNumber(globalBackground.blur, 32, 0, 64),
+              visibility: boundedNumber(globalBackground.visibility, 78, 0, 100),
+              darkness: boundedNumber(globalBackground.darkness, 58, 0, 100),
+              brightness: boundedNumber(globalBackground.brightness, 100, 0, 200),
+              saturation: boundedNumber(globalBackground.saturation, 90, 0, 200),
+              scale: boundedNumber(globalBackground.scale, 110, 100, 160),
+              tint: safeHex(globalBackground.tint, '#000000'),
+              tintStrength: boundedNumber(globalBackground.tintStrength, 0, 0, 100),
+              vignette: globalBackground.vignette !== false,
+              grain: globalBackground.grain === true,
+              fixed: globalBackground.fixed !== false,
+              parallax: boundedNumber(globalBackground.parallax, 0, 0, 100),
+              scrollZoom: boundedNumber(globalBackground.scrollZoom, 0, 0, 100),
+              showOnIntro: globalBackground.showOnIntro === true,
+              showOnOwner: globalBackground.showOnOwner !== false,
+              footerNodeLabel: safeString(globalBackground.footerNodeLabel, '', 48),
+              footerMusicTitle: safeString(globalBackground.footerMusicTitle, '', 100),
+              footerMusicArtist: safeString(globalBackground.footerMusicArtist, '', 100),
+            },
             experience: {
               enabled: saved.experience?.enabled === true,
               backgroundColor: safeHex(saved.experience?.backgroundColor, '#050505'),
