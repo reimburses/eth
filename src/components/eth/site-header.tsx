@@ -12,7 +12,7 @@ const navGroups = [
   { label: 'Social', icon: Users, items: [{ to: '/social', label: 'Social' }, { to: '/feed', label: 'Feed' }] },
 ] as const
 
-const discordInvite = 'https://discord.gg/Zgfnu3j4h'
+const discordInvite = 'https://discord.gg/eths'
 
 function NotificationsLink({ mobile = false }: { mobile?: boolean }) {
   const [unread, setUnread] = useState(0)
@@ -60,12 +60,6 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
     { label: 'Owner dashboard', detail: 'Platform administration', to: '/owner' },
   ]
   const filteredCommands = commands.filter(command => (command.label + ' ' + command.detail).toLowerCase().includes(paletteQuery.trim().toLowerCase()))
-  useEffect(() => {
-    let active = true
-    getHomepageSettings().then(value => { if (active) setCopy(value) }).catch(() => undefined)
-    fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then(response => { if (active) setAuthenticated(response.ok) }).catch(() => { if (active) setAuthenticated(false) })
-    return () => { active = false }
-  }, [])
   useEffect(() => {
     let active = true
     getHomepageSettings().then(value => { if (active) setCopy(value) }).catch(() => undefined)
