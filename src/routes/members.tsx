@@ -146,8 +146,6 @@ function MembersPage() {
           <Link to="/" className="eth-members-brand" aria-label="ETH home"><EthMark className="size-4" /><span>{copy?.siteBrandLabel ?? 'ethereums.me'}</span></Link>
           <nav aria-label="Public navigation">
             <a href="#directory">{copy?.navMembersLabel ?? 'Members'}</a>
-            <Link to="/terms">{copy?.footerTermsLabel ?? 'Terms'}</Link>
-            <Link to="/privacy">{copy?.footerPrivacyLabel ?? 'Privacy'}</Link>
             <a href="https://discord.gg/eths" target="_blank" rel="noreferrer">{copy?.navDiscordLabel ?? 'Discord'}</a>
             <Link to="/login" className="eth-members-signin">{copy?.navSignInLabel ?? 'Sign in'}</Link>
           </nav>
