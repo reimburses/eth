@@ -31,7 +31,7 @@ const sections: Record<string, SettingSection> = {
     { key: 'title', label: 'Sequence title', type: 'text' }, { key: 'subtitle', label: 'Sequence subtitle', type: 'text' },
     { key: 'skipLabel', label: 'Enter button label', type: 'text' },
   ], defaults: { enabled: true, duration: 1200, title: 'Establishing connection', subtitle: 'A private network.', skipLabel: 'Enter ETH' } },
-  appearance: { title: 'Appearance', description: 'Set the platform-wide visual defaults and the background atmosphere shown throughout ETH.', fields: [
+  appearance: { title: 'Appearance', description: 'Set the platform-wide visual defaults. Manage the site-wide background separately in Global Background.', fields: [
     { key: 'accent', label: 'Accent color', type: 'text', help: 'Hex color, for example #758DEB.' }, { key: 'surface', label: 'Surface style', type: 'select', options: ['near-black', 'soft-black', 'midnight'] },
     { key: 'density', label: 'Interface density', type: 'select', options: ['comfortable', 'compact'] }, { key: 'grain', label: 'Show subtle grain texture', type: 'toggle' },
     { key: 'vignette', label: 'Show vignette', type: 'toggle' },
