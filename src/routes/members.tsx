@@ -114,9 +114,9 @@ function MembersPage() {
     <div className="eth-page-members flex min-h-svh flex-col bg-background">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-10">
-        <div className="mb-7 flex items-center justify-between border-b border-border/70 pb-4">
-          <h1 className="text-2xl font-medium tracking-tight">{copy?.membersTitle ?? "Members"}</h1>
+      <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between pb-2">
+          <h1 className="text-xl font-medium tracking-tight">{copy?.membersTitle ?? "Members"}</h1>
           <span className="text-xs tabular-nums text-text-3">{members.length}</span>
         </div>
         {/* Search and filters */}
@@ -129,7 +129,7 @@ function MembersPage() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={copy?.membersSearchPlaceholder ?? "Search members"}
-                className="h-12 w-full rounded-xl border border-border bg-white/[0.025] pl-11 pr-11 text-sm outline-none transition placeholder:text-text-3 focus:border-white/25 focus:bg-white/[0.045]"
+                className="h-10 w-full rounded-full border border-white/10 bg-white/[0.035] pl-11 pr-11 text-sm outline-none transition placeholder:text-text-3 focus:border-white/25 focus:bg-white/[0.045]"
               />
               {q && (
                 <button
@@ -143,7 +143,7 @@ function MembersPage() {
               )}
             </label>
 
-            <label className="flex h-12 items-center gap-3 rounded-xl border border-border bg-white/[0.025] px-4 text-xs text-text-3 lg:w-[240px]">
+            <label className="flex h-10 items-center gap-3 rounded-full border border-white/10 bg-white/[0.035] px-4 text-xs text-text-3 lg:w-[210px]">
               <span className="shrink-0">{copy?.membersBadgeLabel ?? "Badge"}</span>
               <span className="h-4 w-px bg-border" />
               <select
@@ -161,7 +161,7 @@ function MembersPage() {
             </label>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               {sorts.map((item) => (
                 <button
@@ -169,9 +169,9 @@ function MembersPage() {
                   type="button"
                   onClick={() => setSort(item.id)}
                   className={cn(
-                    'rounded-md px-2.5 py-1.5 text-[11px] transition',
+                    'rounded-full px-3 py-1.5 text-[11px] transition',
                     sort === item.id
-                      ? 'bg-white/[0.09] text-foreground'
+                      ? 'bg-white/[0.11] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
                       : 'text-text-3 hover:bg-white/[0.04] hover:text-text-2',
                   )}
                 >
@@ -187,9 +187,9 @@ function MembersPage() {
 
         {/* Member cards */}
         {loading ? (
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="h-36 animate-pulse rounded-xl border border-border bg-white/[0.02]" />
+              <div key={index} className="h-28 animate-pulse rounded-2xl border border-border bg-white/[0.02]" />
             ))}
           </div>
         ) : results.length ? (
@@ -199,7 +199,7 @@ function MembersPage() {
                 key={m.id}
                 to="/$username"
                 params={{ username: m.username }}
-                className="group relative flex min-h-[148px] flex-col rounded-xl border border-border bg-white/[0.018] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.045] focus-visible:outline-2 focus-visible:outline-ring"
+                className="group relative flex min-h-[112px] flex-col rounded-2xl border border-white/[0.085] bg-white/[0.025] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,.035)] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.045] focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <div className="flex items-start gap-3">
                   <div className="relative shrink-0">
@@ -224,14 +224,14 @@ function MembersPage() {
                   </div>
                 </div>
 
-                <div className="mt-auto flex min-h-7 items-end justify-between gap-2 pt-3">
+                <div className="mt-auto flex min-h-6 items-end justify-between gap-2 pt-2">
                   <BadgeRow ids={m.badges} definitions={m.badgeDetails} max={4} compact />
                 </div>
               </Link>
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-white/[0.02] px-6 py-20 text-center">
+          <div className="rounded-xl border border-border bg-white/[0.02] px-6 py-12 text-center">
             <Users className="mx-auto size-6 text-text-3" />
             <p className="mt-4 text-sm">
               {q || badge ? (copy?.membersNoMatchLabel ?? 'No members match those filters.') : (copy?.membersEmptyLabel ?? 'No members yet.')}
