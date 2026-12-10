@@ -25,6 +25,7 @@ function ExperienceStudio() {
   const [error, setError] = useState('')
   const [uploadingAudio, setUploadingAudio] = useState(false)
   const previewFlashRef = useRef<HTMLDivElement>(null)
+  const previewStageRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     fetch('/api/owner-settings?section=experience', { cache: 'no-store' }).then(async r => {
       const data = await r.json() as { settings?: { experience?: Partial<Config> }; error?: string }
@@ -65,6 +66,8 @@ function ExperienceStudio() {
     finally { setUploadingAudio(false) }
   }
   function previewPaparazzi() {
+    const stage = previewStageRef.current
+    stage?.animate([{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: 'translate3d(0,30px,0) scale(1.08)', offset: .2 }, { transform: 'translate3d(0,-6px,0) scale(.99)', offset: .42 }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
     const node = previewFlashRef.current
     if (node) {
       const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
@@ -109,7 +112,8 @@ function ExperienceStudio() {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]">
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#080808]">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3"><span className="flex items-center gap-2 text-xs font-medium"><Eye className="size-3.5 text-white/50" /> Live preview</span><span className="text-[10px] uppercase tracking-widest text-white/35">ETH / experience</span></div>
-        <div className={`relative isolate ${config.mode === "letter" ? "aspect-square min-h-[520px] p-0" : "aspect-video min-h-[390px] p-5 sm:p-8"} overflow-hidden`} style={previewStyle}>
+        <div ref={previewStageRef} className={`relative isolate ${config.mode === "letter" ? "aspect-square min-h-[520px] p-0" : "aspect-video min-h-[390px] p-5 sm:p-8"} overflow-hidden`} style={previewStyle}>
+          <div className="pointer-events-none absolute inset-0 z-20 bg-black" style={{ opacity: config.paparazziBlackness / 100 }} aria-hidden="true" />
           <div ref={previewFlashRef} className="pointer-events-none absolute inset-0 z-30 opacity-0 mix-blend-screen" style={{ background: config.paparazziFlashColor }} aria-hidden="true" />
           <div className="pointer-events-none absolute inset-0" style={{ opacity: config.backgroundOpacity / 100, filter: 'brightness(' + config.backgroundBrightness / 100 + ')', background: 'radial-gradient(ellipse at 50% 10%, #a6b2ce55, transparent 60%),linear-gradient(120deg,#08090d,#11131a,#020203)', transform: 'scale(' + config.backgroundScale / 100 + ')' }} />
           {config.mode !== 'letter' && config.fog && <div className="pointer-events-none absolute -inset-20 opacity-30 blur-3xl" style={{ background: 'radial-gradient(ellipse at 25% 55%,#aab4c522,transparent 45%),radial-gradient(ellipse at 70% 35%,#7e899f22,transparent 40%)' }} />}
@@ -154,7 +158,7 @@ function ExperienceStudio() {
             <div className="rounded-lg border border-white/10 bg-black/40 p-3">
               <p className="truncate text-xs text-white/65">{config.paparazziAudioName || 'No custom audio uploaded'}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <label className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">{uploadingAudio ? 'Uploading…' : 'Upload MP3 / audio'}<input type="file" accept="audio/mpeg,audio/mp3,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/flac,audio/webm" disabled={uploadingAudio} onChange={e => { void uploadPaparazziAudio(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} className="sr-only" /></label>
+                <label className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">{uploadingAudio ? 'Uploading…' : 'Upload MP3 / audio'}<input type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4" disabled={uploadingAudio} onChange={e => { void uploadPaparazziAudio(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} className="sr-only" /></label>
                 {config.paparazziAudioUrl && <button type="button" onClick={() => { update('paparazziAudioUrl',''); update('paparazziAudioName','') }} className="h-9 rounded-lg border border-white/10 px-3 text-xs text-white/55 hover:text-white">Remove audio</button>}
               </div>
             </div>
