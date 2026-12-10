@@ -7,6 +7,7 @@ import { Avatar } from '@/components/eth/avatar'
 import { BadgeRow } from '@/components/eth/badges'
 import { type BadgeDef, type Member } from '@/lib/fixtures'
 import { cn } from '@/lib/utils'
+import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 
 export const Route = createFileRoute('/members')({
   head: () => ({ meta: [{ title: 'Members · ETH' }] }),
@@ -112,7 +113,7 @@ function MembersPage() {
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-10">
         <div className="mb-7 flex items-center justify-between border-b border-border/70 pb-4">
-          <h1 className="text-2xl font-medium tracking-tight">Members</h1>
+          <h1 className="text-2xl font-medium tracking-tight">{copy?.membersTitle ?? "Members"}</h1>
           <span className="text-xs tabular-nums text-text-3">{members.length}</span>
         </div>
         {/* Search and filters */}
@@ -124,7 +125,7 @@ function MembersPage() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search members"
+                placeholder={copy?.membersSearchPlaceholder ?? "Search members"}
                 className="h-12 w-full rounded-xl border border-border bg-white/[0.025] pl-11 pr-11 text-sm outline-none transition placeholder:text-text-3 focus:border-white/25 focus:bg-white/[0.045]"
               />
               {q && (
