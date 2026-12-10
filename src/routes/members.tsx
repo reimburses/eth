@@ -130,10 +130,6 @@ function MembersPage() {
   }, [members, badgeDefinitions, debounced, badge, sort])
 
   useEffect(() => {
-    setVisibleCount(9)
-  }, [debounced, badge, sort])
-
-  useEffect(() => {
     const target = loadMoreRef.current
     if (!shouldLoad || !target || visibleCount >= results.length) return
     const observer = new IntersectionObserver(([entry]) => {
@@ -150,8 +146,6 @@ function MembersPage() {
           <Link to="/" className="eth-members-brand" aria-label="ETH home"><EthMark className="size-4" /><span>{copy?.siteBrandLabel ?? 'ethereums.me'}</span></Link>
           <nav aria-label="Public navigation">
             <a href="#directory">{copy?.navMembersLabel ?? 'Members'}</a>
-            <Link to="/terms">{copy?.footerTermsLabel ?? 'Terms'}</Link>
-            <Link to="/privacy">{copy?.footerPrivacyLabel ?? 'Privacy'}</Link>
             <a href="https://discord.gg/eths" target="_blank" rel="noreferrer">{copy?.navDiscordLabel ?? 'Discord'}</a>
             <Link to="/login" className="eth-members-signin">{copy?.navSignInLabel ?? 'Sign in'}</Link>
           </nav>
@@ -185,7 +179,7 @@ function MembersPage() {
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text-3" />
               <input
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={(e) => { setVisibleCount(9); setQ(e.target.value) }}
                 placeholder={copy?.membersSearchPlaceholder ?? "Search members"}
                 className="h-10 w-full rounded-full border border-white/10 bg-white/[0.035] pl-11 pr-11 text-sm outline-none transition placeholder:text-text-3 focus:border-white/25 focus:bg-white/[0.045]"
               />
@@ -206,7 +200,7 @@ function MembersPage() {
               <span className="h-4 w-px bg-border" />
               <select
                 value={badge ?? ''}
-                onChange={(e) => setBadge(e.target.value || null)}
+                onChange={(e) => { setVisibleCount(9); setBadge(e.target.value || null) }}
                 className="min-w-0 flex-1 appearance-none bg-transparent text-right text-xs text-foreground outline-none"
                 aria-label="Filter by badge"
               >
@@ -225,7 +219,7 @@ function MembersPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSort(item.id)}
+                  onClick={() => { setVisibleCount(9); setSort(item.id) }}
                   className={cn(
                     'rounded-full px-3 py-1.5 text-[11px] transition',
                     sort === item.id
