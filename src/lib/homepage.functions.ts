@@ -21,6 +21,18 @@ export type HomepageSettings = {
   footerPrivacyLabel: string
   membersTitle: string
   membersSearchPlaceholder: string
+  membersBadgeLabel: string
+  membersAllBadgesLabel: string
+  membersSortRecentLabel: string
+  membersSortViewsLabel: string
+  membersSortLikesLabel: string
+  membersSortAlphaLabel: string
+  membersResultsLabel: string
+  membersNoMatchLabel: string
+  membersEmptyLabel: string
+  membersEmptyHint: string
+  membersClearFiltersLabel: string
+  siteBrandLabel: string
 }
 
 const defaults: HomepageSettings = {
@@ -41,6 +53,18 @@ const defaults: HomepageSettings = {
   footerPrivacyLabel: 'Privacy',
   membersTitle: 'Members',
   membersSearchPlaceholder: 'Search members',
+  membersBadgeLabel: 'Badge',
+  membersAllBadgesLabel: 'All badges',
+  membersSortRecentLabel: 'Recently joined',
+  membersSortViewsLabel: 'Most viewed',
+  membersSortLikesLabel: 'Most liked',
+  membersSortAlphaLabel: 'A to Z',
+  membersResultsLabel: 'listed',
+  membersNoMatchLabel: 'No members match those filters.',
+  membersEmptyLabel: 'No members yet.',
+  membersEmptyHint: 'Try another search or clear the selected filters.',
+  membersClearFiltersLabel: 'Clear filters',
+  siteBrandLabel: 'ethereums.me',
 }
 
 export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(async (): Promise<HomepageSettings> => {
@@ -72,6 +96,19 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       footerPrivacyLabel: typeof value.footerPrivacyLabel === 'string' ? value.footerPrivacyLabel.slice(0, 32) : defaults.footerPrivacyLabel,
       membersTitle: typeof value.membersTitle === 'string' ? value.membersTitle.slice(0, 40) : defaults.membersTitle,
       membersSearchPlaceholder: typeof value.membersSearchPlaceholder === 'string' ? value.membersSearchPlaceholder.slice(0, 80) : defaults.membersSearchPlaceholder,
+      membersBadgeLabel: typeof value.membersBadgeLabel === 'string' ? value.membersBadgeLabel.slice(0, 32) : defaults.membersBadgeLabel,
+      membersAllBadgesLabel: typeof value.membersAllBadgesLabel === 'string' ? value.membersAllBadgesLabel.slice(0, 32) : defaults.membersAllBadgesLabel,
+      membersSortRecentLabel: typeof value.membersSortRecentLabel === 'string' ? value.membersSortRecentLabel.slice(0, 32) : defaults.membersSortRecentLabel,
+      membersSortViewsLabel: typeof value.membersSortViewsLabel === 'string' ? value.membersSortViewsLabel.slice(0, 32) : defaults.membersSortViewsLabel,
+      membersSortLikesLabel: typeof value.membersSortLikesLabel === 'string' ? value.membersSortLikesLabel.slice(0, 32) : defaults.membersSortLikesLabel,
+      membersSortAlphaLabel: typeof value.membersSortAlphaLabel === 'string' ? value.membersSortAlphaLabel.slice(0, 32) : defaults.membersSortAlphaLabel,
+      membersResultsLabel: typeof value.membersResultsLabel === 'string' ? value.membersResultsLabel.slice(0, 32) : defaults.membersResultsLabel,
+      membersNoMatchLabel: typeof value.membersNoMatchLabel === 'string' ? value.membersNoMatchLabel.slice(0, 100) : defaults.membersNoMatchLabel,
+      membersEmptyLabel: typeof value.membersEmptyLabel === 'string' ? value.membersEmptyLabel.slice(0, 100) : defaults.membersEmptyLabel,
+      membersEmptyHint: typeof value.membersEmptyHint === 'string' ? value.membersEmptyHint.slice(0, 120) : defaults.membersEmptyHint,
+      membersClearFiltersLabel: typeof value.membersClearFiltersLabel === 'string' ? value.membersClearFiltersLabel.slice(0, 32) : defaults.membersClearFiltersLabel,
+      siteBrandLabel: typeof value.siteBrandLabel === 'string' ? value.siteBrandLabel.slice(0, 40) : defaults.siteBrandLabel,
+
     }
   } catch {
     return defaults
