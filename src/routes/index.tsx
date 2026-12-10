@@ -147,19 +147,17 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <EthMark className="size-4" /> ethereums.me
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
-          <Link to="/members" className="eth-nav-link">Members</Link>
-          <Link to="/discover" className="eth-nav-link">Discover</Link>
-          {arcadeNav.enabled && <Link to="/arcade" className="eth-nav-link">{arcadeNav.label}</Link>}
-          <Link to="/login" className="eth-button eth-button-secondary ml-1">Sign in</Link>
+          {homepage.navMembersLabel && <Link to="/members" className="eth-nav-link">{homepage.navMembersLabel}</Link>}
+          {homepage.navDiscordLabel && <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-nav-link">{homepage.navDiscordLabel}</a>}
+          {homepage.navSignInLabel && <Link to="/login" className="eth-button eth-button-secondary ml-1">{homepage.navSignInLabel}</Link>}
         </nav>
       </header>
-
       <section className="eth-home-hero eth-home-hero--minimal" aria-labelledby="eth-home-title">
         <div className="eth-home-hero__inner">
           <div className="eth-home-hero__main">
             <h1 id="eth-home-title" className={cn('eth-home-hero__title', visible && 'eth-rise')}>
               <EthMark />
-              <span className="mr-[-0.08em]">{homepage.eyebrow || 'ETH'}</span>
+              {homepage.eyebrow && <span className="mr-[-0.08em]">{homepage.eyebrow}</span>}
             </h1>
             {homepage.headline && <p className="eth-home-hero__headline">{homepage.headline}</p>}
             {homepage.description && <p className="eth-home-hero__description">{homepage.description}</p>}
