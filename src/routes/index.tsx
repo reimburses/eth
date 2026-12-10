@@ -95,6 +95,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   // Keeping the pattern and letter SVG out of the final frame prevents the mesh-like double image.
   const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.82) / 0.18))
   const letterHandoff = letterHandoffRaw * letterHandoffRaw * (3 - 2 * letterHandoffRaw)
+  // Blur only during the middle of the handoff, then clear completely.
+  const exitBlur = Math.sin(letterHandoff * Math.PI)
   const letterBackground = experience.backgroundImage
   const configuredInvite = experience.discordInviteUrl.trim()
   const isLegacyInvite = /^https:\/\/discord\.gg\/Zgfnu3j4h\/?$/i.test(configuredInvite)
@@ -138,17 +140,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </div>
             )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
-            {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: letterHandoff, backdropFilter: 'blur(24px) saturate(108%)', WebkitBackdropFilter: 'blur(24px) saturate(108%)' }} />}
+            {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: exitBlur, backdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)`, WebkitBackdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)` }} />}
           </div>
         </section>
       )}
 
-      {experience.enabled === true && experience.portalEnabled !== false && (
-        <section className="eth-glass-handoff" aria-hidden="true">
-          <div className="eth-glass-handoff__image" style={{ backgroundImage: experience.backgroundImage ? `url("${experience.backgroundImage}")` : 'radial-gradient(ellipse at 50% 45%, rgba(190,210,220,.18), transparent 52%), radial-gradient(ellipse at 18% 80%, rgba(120,145,155,.12), transparent 35%)', backgroundPosition: experience.backgroundPosition || 'center center' }} />
-          <div className="eth-glass-handoff__shade" />
-        </section>
-      )}
+
 
       <header className="eth-site-header sticky top-0 z-50 mx-auto flex w-full items-center justify-between px-4 py-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-white/80" aria-label="ETH home">
