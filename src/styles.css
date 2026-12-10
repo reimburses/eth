@@ -1774,14 +1774,7 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
   -webkit-backdrop-filter: blur(24px) saturate(125%);
   backdrop-filter: blur(24px) saturate(125%);
 }
-.eth-page-members,
-.eth-page-discover,
-.eth-page-feed,
-.eth-page-social,
-.eth-page-editor,
-.eth-page-owner {
-  background: transparent !important;
-}
+[class*='eth-page-'] { background: transparent !important; }
 .glass,
 [data-slot='card'] {
   border-color: rgba(255,255,255,.105);
