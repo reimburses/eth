@@ -204,8 +204,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
           {homepage.navMembersLabel && <a href="#homepage-members" className="eth-nav-link">{homepage.navMembersLabel}</a>}
-          <Link to="/terms" className="eth-nav-link">Terms</Link>
-          <Link to="/privacy" className="eth-nav-link">Privacy</Link>
           {homepage.navDiscordLabel && <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-nav-link">{homepage.navDiscordLabel}</a>}
           {homepage.navSignInLabel && <Link to="/login" className="eth-button eth-button-secondary ml-1">{homepage.navSignInLabel}</Link>}
         </nav>
