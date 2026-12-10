@@ -1875,3 +1875,27 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
   .eth-members-intro h1 { font-size:clamp(4.5rem,19vw,7rem); }
 }
 @media (prefers-reduced-motion:reduce) { .eth-members-load-more span { animation:none; } }
+
+
+/* Homepage member directory: positioned between the existing intro/hero and ETH invite footer. */
+.eth-home-members { position:relative; padding:clamp(90px,12vw,170px) clamp(18px,5vw,72px) clamp(100px,13vw,180px); border-top:1px solid rgba(255,255,255,.07); background:linear-gradient(180deg,rgba(255,255,255,.012),transparent 42%); }
+.eth-home-members__inner { width:min(1320px,100%); margin:0 auto; }
+.eth-home-members__heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:34px; }
+.eth-home-members__eyebrow { color:rgba(255,255,255,.36); font:9px var(--font-mono-eth); letter-spacing:.2em; }
+.eth-home-members__heading h2 { margin-top:15px; font-size:clamp(42px,7vw,78px); line-height:.95; letter-spacing:-.075em; }
+.eth-home-members__description { margin-top:13px; color:rgba(255,255,255,.46); font-size:14px; }
+.eth-home-members__count { padding-bottom:5px; color:rgba(255,255,255,.35); font:9px var(--font-mono-eth); letter-spacing:.13em; }
+.eth-home-members__placeholder { display:flex; min-height:190px; align-items:center; gap:12px; color:rgba(255,255,255,.34); font:10px var(--font-mono-eth); letter-spacing:.08em; text-transform:uppercase; }
+.eth-home-members__placeholder span { width:28px; height:1px; background:rgba(255,255,255,.35); }
+.eth-home-members__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.eth-home-member-card { display:flex; min-width:0; align-items:center; gap:14px; padding:17px; border:1px solid rgba(255,255,255,.085); border-radius:15px; background:rgba(255,255,255,.018); transition:background .2s,border-color .2s,transform .2s; }
+.eth-home-member-card:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.045); }
+.eth-home-member-card__info { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; }
+.eth-home-member-card__info strong { overflow:hidden; color:rgba(255,255,255,.9); font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.eth-home-member-card__info > span { overflow:hidden; color:rgba(255,255,255,.42); font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.eth-home-member-card__arrow { flex:none; color:rgba(255,255,255,.3); }
+.eth-home-members__more { height:44px; }
+.eth-home-members__all { display:inline-flex; align-items:center; gap:9px; margin-top:28px; color:rgba(255,255,255,.58); font:9px var(--font-mono-eth); letter-spacing:.14em; transition:color .18s; }
+.eth-home-members__all:hover { color:#fff; }
+@media(max-width:800px) { .eth-home-members__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { .eth-home-members { padding:82px 18px 100px; } .eth-home-members__grid { grid-template-columns:1fr; } .eth-home-members__heading { align-items:flex-start; } }
