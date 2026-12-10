@@ -282,6 +282,7 @@ export const Route = createFileRoute('/api/member/profile')({
             showProjects: rawCustomization.showProjects !== false,
             showSkills: rawCustomization.showSkills !== false,
             showMeta: rawCustomization.showMeta !== false,
+            showComments: rawCustomization.showComments !== false,
             showStatus: rawCustomization.showStatus !== false,
             showReactions: rawCustomization.showReactions !== false,
             showDiscordWidget: rawCustomization.showDiscordWidget !== false,

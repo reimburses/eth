@@ -632,7 +632,7 @@ export function ProfileView({ m }: { m: Member }) {
       {(customization.customFonts ?? []).map((font, index) => <style key={font.id}>{`@font-face{font-family:"eth-custom-${index}";src:url("${font.url}") format("${font.format ?? 'truetype'}");font-display:swap}`}</style>)}
       <ProfileBanner m={m} />
       {layout}
-      <CommentsPanel m={m} />
+      {customization.showComments !== false && <CommentsPanel m={m} />}
       {customization.clickEnterEnabled && <ClickEnterOverlay m={m} />}
       {(customization.cursorTrail || customization.cursor === 'glow') && pointer.visible && (
         <div className="profile-cursor-trail" aria-hidden="true" style={{ left: pointer.x, top: pointer.y }}>
