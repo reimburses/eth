@@ -59,10 +59,10 @@ export function PlatformRuntime() {
         if (!siteAtmosphere.isConnected) document.body.prepend(siteAtmosphere)
         siteAtmosphere.dataset.mode = siteBackgroundMode
         siteAtmosphere.style.backgroundImage = siteBackgroundMode === 'image' && siteBackgroundImage
-          ? 'linear-gradient(rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 72))) / 100) + '), rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 72))) / 100) + ')), url("' + siteBackgroundImage.replace(/["\\\\]/g, '') + '")'
+          ? 'linear-gradient(rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 58))) / 100) + '), rgba(0,0,0,' + (Math.max(0, Math.min(100, Number(appearance.siteBackgroundShade ?? 72))) / 100) + ')), url("' + siteBackgroundImage.replace(/["\\\\]/g, '') + '")'
           : 'none'
-        siteAtmosphere.style.opacity = String(Math.max(0, Math.min(100, Number(appearance.siteBackgroundOpacity ?? 32))) / 100)
-        siteAtmosphere.style.setProperty('--eth-site-background-blur', Math.max(0, Math.min(48, Number(appearance.siteBackgroundBlur ?? 24))) + 'px')
+        siteAtmosphere.style.opacity = String(Math.max(0, Math.min(100, Number(appearance.siteBackgroundOpacity ?? 78))) / 100)
+        siteAtmosphere.style.setProperty('--eth-site-background-blur', Math.max(0, Math.min(48, Number(appearance.siteBackgroundBlur ?? 32))) + 'px')
         root.dataset.ethFooterNode = typeof appearance.footerNodeLabel === 'string' ? appearance.footerNodeLabel.slice(0, 48) : 'ch-zrh-eth-038'
         root.dataset.ethFooterMusicTitle = typeof appearance.footerMusicTitle === 'string' ? appearance.footerMusicTitle.slice(0, 100) : ''
         root.dataset.ethFooterMusicArtist = typeof appearance.footerMusicArtist === 'string' ? appearance.footerMusicArtist.slice(0, 100) : ''
