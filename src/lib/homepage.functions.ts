@@ -120,6 +120,7 @@ export type ExperienceSettings = {
   serverPfpUrl: string
   discordInviteUrl: string
   enabled: boolean
+  firstVisitImpact: boolean
   mode: string
   letterZoom: number
   letterDepth: number
@@ -167,7 +168,7 @@ export type ExperienceSettings = {
 
 const experienceDefaults: ExperienceSettings = {
   serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths',
-  enabled: false, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, firstVisitImpact: true, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -194,6 +195,7 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
     return {
       ...experienceDefaults,
       enabled: value.enabled === true,
+      firstVisitImpact: value.firstVisitImpact !== false,
       mode: value.mode === 'letter' ? 'letter' : 'classic',
       letterZoom: number('letterZoom', 12, 32),
       letterDepth: number('letterDepth', 24, 180),
