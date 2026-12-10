@@ -62,6 +62,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
   const filteredCommands = commands.filter(command => (command.label + ' ' + command.detail).toLowerCase().includes(paletteQuery.trim().toLowerCase()))
   useEffect(() => {
     let active = true
+    getHomepageSettings().then(value => { if (active) setCopy(value) }).catch(() => undefined)
     fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then(response => { if (active) setAuthenticated(response.ok) }).catch(() => { if (active) setAuthenticated(false) })
     return () => { active = false }
   }, [])
