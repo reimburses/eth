@@ -36,6 +36,7 @@ function MembersPage() {
   const [loading, setLoading] = useState(false)
   const [shouldLoad, setShouldLoad] = useState(false)
   const [visibleCount, setVisibleCount] = useState(9)
+  const hasLoadedRef = useRef(false)
   const directoryRef = useRef<HTMLElement>(null)
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const [q, setQ] = useState('')
@@ -79,13 +80,14 @@ function MembersPage() {
     if (!shouldLoad) return
     let active = true
     const load = async () => {
-      if (active && members.length === 0) setLoading(true)
+      if (active && !hasLoadedRef.current) setLoading(true)
       try {
         const response = await fetch('/api/members', { cache: 'no-store' })
         if (!response.ok) throw new Error('Could not load members')
         const data = await response.json() as { members: Member[]; badgeDefinitions?: { id: string; name: string; description: string; color: string }[] }
         if (active) {
           setMembers(data.members)
+          hasLoadedRef.current = true
           setBadgeDefinitions((data.badgeDefinitions ?? []).map((item) => ({ id: item.id, name: item.name, tooltip: item.description, color: item.color, category: item.name })))
         }
       } catch {
