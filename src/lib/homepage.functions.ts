@@ -15,12 +15,12 @@ export type HomepageSettings = {
 
 const defaults: HomepageSettings = {
   eyebrow: 'ETH',
-  headline: 'A private network.',
-  description: 'Invite-only profiles and projects.',
-  primaryLabel: 'Discover',
-  primaryUrl: '/discover',
-  showCommunityStats: true,
-  showFeaturedMembers: true,
+  headline: 'private group on Discord',
+  description: '',
+  primaryLabel: 'discord.gg/eths',
+  primaryUrl: 'https://discord.gg/eths',
+  showCommunityStats: false,
+  showFeaturedMembers: false,
 }
 
 export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(async (): Promise<HomepageSettings> => {
@@ -35,7 +35,7 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       headline: typeof value.headline === 'string' ? value.headline.slice(0, 100) : defaults.headline,
       description: typeof value.description === 'string' ? value.description.slice(0, 240) : defaults.description,
       primaryLabel: typeof value.primaryLabel === 'string' ? value.primaryLabel.slice(0, 32) : defaults.primaryLabel,
-      primaryUrl: typeof value.primaryUrl === 'string' && /^\/(?!\/)/.test(value.primaryUrl) ? value.primaryUrl.slice(0, 120) : defaults.primaryUrl,
+      primaryUrl: typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
       showCommunityStats: value.showCommunityStats !== false,
       showFeaturedMembers: value.showFeaturedMembers !== false,
     }
