@@ -43,7 +43,7 @@ const sections: Record<string, SettingSection> = {
     { key: 'footerNodeLabel', label: 'Footer connection node', type: 'text', help: 'Example: ch-zrh-eth-038' },
     { key: 'footerMusicTitle', label: 'Footer music title', type: 'text', help: 'Optional track title shown in the closing footer.' },
     { key: 'footerMusicArtist', label: 'Footer music artist', type: 'text', help: 'Optional artist credit shown beside the track title.' },
-  ], defaults: { accent: '#758DEB', surface: 'near-black', density: 'comfortable', grain: true, vignette: true, siteBackgroundMode: 'black', siteBackgroundImage: '', siteBackgroundBlur: 24, siteBackgroundOpacity: 32, siteBackgroundShade: 72, footerNodeLabel: 'ch-zrh-eth-038', footerMusicTitle: '', footerMusicArtist: '' } },
+  ], defaults: { accent: '#758DEB', surface: 'near-black', density: 'comfortable', grain: true, vignette: true, siteBackgroundMode: 'black', siteBackgroundImage: '', siteBackgroundBlur: 32, siteBackgroundOpacity: 78, siteBackgroundShade: 58, footerNodeLabel: 'ch-zrh-eth-038', footerMusicTitle: '', footerMusicArtist: '' } },
   templates: { title: 'Templates', description: 'Manage which profile layouts are available to members.', fields: [
     { key: 'defaultLayout', label: 'Default layout', type: 'select', options: ['default', 'portfolio', 'minimal'] },
     { key: 'enabledLayouts', label: 'Available layouts (comma-separated)', type: 'text', help: 'Use default, portfolio, minimal.' },
