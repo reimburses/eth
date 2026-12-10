@@ -66,6 +66,12 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
     return () => { active = false }
   }, [])
   useEffect(() => {
+    let active = true
+    getHomepageSettings().then(value => { if (active) setCopy(value) }).catch(() => undefined)
+    fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then(response => { if (active) setAuthenticated(response.ok) }).catch(() => { if (active) setAuthenticated(false) })
+    return () => { active = false }
+  }, [])
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen(true) }
       if (event.key === 'Escape') setPaletteOpen(false)
