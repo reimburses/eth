@@ -1798,3 +1798,30 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 
 .eth-invite-footer__music { display: flex; flex-wrap: wrap; gap: 8px; color: rgba(255,255,255,.5); }
 .eth-invite-footer__music span:first-child { color: rgba(255,255,255,.3); }
+
+
+/* The post-intro glass handoff eases into view as the visitor scrolls. */
+.eth-glass-handoff__backdrop,
+.eth-glass-handoff__panel {
+  transform-origin: 50% 50%;
+}
+@keyframes eth-glass-handoff-reveal {
+  from { opacity: 0; filter: blur(34px); transform: translate3d(0, 34px, 0) scale(.985); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); }
+}
+@supports (animation-timeline: view()) {
+  .eth-glass-handoff__backdrop {
+    animation: eth-glass-handoff-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 72%;
+  }
+  .eth-glass-handoff__panel {
+    animation: eth-glass-handoff-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 8% entry 76%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eth-glass-handoff__backdrop,
+  .eth-glass-handoff__panel { animation: none !important; }
+}
