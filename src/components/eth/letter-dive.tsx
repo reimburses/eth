@@ -60,12 +60,14 @@ export function LetterDive({
   const passThrough = smoothstep((p - 0.68) / 0.29)
   const wallTravel = preview ? 1 : 1 - passThrough * 0.985
   const wallOpacity = preview ? 1 : 1 - passThrough * 0.92
-  const wallDepth = clamp(depth, 24, 180) * (preview ? 1 : wallTravel)
+  // Slightly exaggerate the configured extrusion so the glass reads as a
+  // thick object at normal viewport size, not a thin outlined letter.
+  const wallDepth = clamp(depth, 24, 180) * 1.45 * (preview ? 1 : wallTravel)
   const wallX = wallDepth * 0.58
   const wallY = wallDepth * 0.74
 
   const handoff = smoothstep((p - 0.88) / 0.12)
-  const wallLayers = 12
+  const wallLayers = 18
 
   return (
     <svg
@@ -101,15 +103,23 @@ export function LetterDive({
           <stop offset="1" stopColor="#07100f" stopOpacity=".02" />
         </linearGradient>
         <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f5fffb" stopOpacity=".72" />
-          <stop offset=".018" stopColor="#c9e4da" stopOpacity=".42" />
-          <stop offset=".07" stopColor="#91b7aa" stopOpacity=".2" />
-          <stop offset=".2" stopColor="#d8f5e9" stopOpacity=".075" />
-          <stop offset=".43" stopColor="#d8fff1" stopOpacity=".025" />
-          <stop offset=".68" stopColor="#b6d7ca" stopOpacity=".045" />
-          <stop offset=".86" stopColor="#eafff7" stopOpacity=".12" />
-          <stop offset=".97" stopColor="#f5fffb" stopOpacity=".62" />
-          <stop offset="1" stopColor="#c4e6d8" stopOpacity=".3" />
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".9" />
+          <stop offset=".012" stopColor="#dffff2" stopOpacity=".68" />
+          <stop offset=".045" stopColor="#9dc8b6" stopOpacity=".32" />
+          <stop offset=".12" stopColor="#e8fff5" stopOpacity=".16" />
+          <stop offset=".24" stopColor="#15231e" stopOpacity=".58" />
+          <stop offset=".43" stopColor="#07100d" stopOpacity=".78" />
+          <stop offset=".62" stopColor="#c7ead9" stopOpacity=".12" />
+          <stop offset=".78" stopColor="#effff7" stopOpacity=".2" />
+          <stop offset=".94" stopColor="#ffffff" stopOpacity=".82" />
+          <stop offset="1" stopColor="#bce5d1" stopOpacity=".48" />
+        </linearGradient>
+        <linearGradient id={`${id}-wall-reflection`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".88" />
+          <stop offset=".16" stopColor="#e2fff1" stopOpacity=".22" />
+          <stop offset=".48" stopColor="#07100d" stopOpacity=".08" />
+          <stop offset=".72" stopColor="#dffff0" stopOpacity=".16" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity=".72" />
         </linearGradient>
         <linearGradient id={`${id}-bevel`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity=".96" />
@@ -171,20 +181,32 @@ export function LetterDive({
 
         {/* The back edge catches a narrow rim light; the front edge gets a
             darker chamfer and a separate polished highlight. */}
+        {/* A dark glass core gives the side wall its thickness; narrow
+            reflected bands sit on top like the highlights in polished crystal. */}
         <text
           {...TEXT_PROPS}
           fill="none"
-          stroke="#020504"
-          strokeWidth="9"
+          stroke="#020806"
+          strokeOpacity=".72"
+          strokeWidth="12"
           strokeLinejoin="round"
           transform={`translate(${wallX} ${wallY})`}
         >eth</text>
         <text
           {...TEXT_PROPS}
           fill="none"
-          stroke="#b9c9c1"
-          strokeOpacity=".42"
-          strokeWidth="2.2"
+          stroke={`url(#${id}-wall-reflection)`}
+          strokeOpacity=".82"
+          strokeWidth="5.5"
+          strokeLinejoin="round"
+          transform={`translate(${wallX * .88} ${wallY * .88})`}
+        >eth</text>
+        <text
+          {...TEXT_PROPS}
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity=".72"
+          strokeWidth="1.8"
           strokeLinejoin="round"
           transform={`translate(${wallX} ${wallY})`}
         >eth</text>
