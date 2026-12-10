@@ -37,7 +37,7 @@ export function LetterDiveChrome({ serverPfpUrl = '', discordInviteUrl = 'https:
           aria-label={`Join the ETH Discord: ${inviteText}`}
         >
           {inviteText}
-        </a>}}
+        </a>}
       </div>
       {footerLabel && <div className="w-full text-left text-[clamp(13px,1.55vw,20px)] font-medium tracking-tight text-white/45">{footerLabel}</div>}
     </div>
