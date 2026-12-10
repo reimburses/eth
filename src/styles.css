@@ -1899,3 +1899,7 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 .eth-home-members__all:hover { color:#fff; }
 @media(max-width:800px) { .eth-home-members__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:560px) { .eth-home-members { padding:82px 18px 100px; } .eth-home-members__grid { grid-template-columns:1fr; } .eth-home-members__heading { align-items:flex-start; } }
+
+
+/* First-visit intro impact flash layer. */
+.eth-first-visit-impact-flash { opacity:0; background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.92),rgba(196,218,255,.34) 28%,rgba(120,155,220,.10) 48%,transparent 72%); mix-blend-mode:screen; }

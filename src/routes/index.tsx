@@ -43,6 +43,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
   })
   const impactSoundPlayedRef = useRef(false)
+  const impactTriggeredRef = useRef(false)
+  const impactLayerRef = useRef<HTMLDivElement>(null)
+  const impactFlashRef = useRef<HTMLDivElement>(null)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
   useLayoutEffect(() => {
@@ -140,12 +143,26 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const revealProgress = isFirstVisitImpact && experience.firstVisitImpact
     ? 1 - Math.pow(1 - easedProgress, 2.35)
     : easedProgress
-  // A short scroll-positioned camera punch makes the first entry visibly land.
-  const impactPhase = Math.max(0, Math.min(1, (rawProgress - 0.145) / 0.105))
-  const impactPulse = impactEnabled ? Math.sin(impactPhase * Math.PI) : 0
-  const impactTransform = impactPulse > 0
-    ? `translate3d(0, ${impactPulse * 13}px, 0) scale(${1 + impactPulse * 0.026})`
-    : undefined
+  // Trigger once when the visitor starts entering. Web Animations starts the
+  // punch directly on the compositor, even if a fast scroll skips progress values.
+  useEffect(() => {
+    if (!impactEnabled || rawProgress < 0.035 || impactTriggeredRef.current) return
+    impactTriggeredRef.current = true
+    impactLayerRef.current?.animate([
+      { transform: 'translate3d(0,0,0) scale(1)' },
+      { transform: 'translate3d(0,22px,0) scale(1.065)', offset: 0.34 },
+      { transform: 'translate3d(0,-5px,0) scale(.995)', offset: 0.58 },
+      { transform: 'translate3d(0,2px,0) scale(1.008)', offset: 0.76 },
+      { transform: 'translate3d(0,0,0) scale(1)' },
+    ], { duration: 820, easing: 'cubic-bezier(.18,.72,.22,1)' })
+    impactFlashRef.current?.animate([
+      { opacity: 0 },
+      { opacity: 0.82, offset: 0.3 },
+      { opacity: 0.24, offset: 0.52 },
+      { opacity: 0.08, offset: 0.68 },
+      { opacity: 0 },
+    ], { duration: 820, easing: 'ease-out' })
+  }, [impactEnabled, rawProgress])
 
   useEffect(() => {
     if (!isFirstVisitImpact || !experience.firstVisitImpact || prefersReducedMotion) return
@@ -219,7 +236,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     <div className={cn('eth-home-main min-h-svh text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className={cn("relative isolate bg-black", experience.mode === 'letter' && "eth-letter-dive-intro")} style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
-          <div className="sticky top-0 z-10 h-svh overflow-hidden bg-black" style={{ transform: impactTransform, transformOrigin: "50% 50%", willChange: impactPulse > 0 ? "transform" : undefined }}>
+          <div ref={impactLayerRef} className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
                 {letterBackground && <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${letterHandoff * 0.35}px) brightness(${experience.backgroundBrightness / 100}) saturate(.96)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} /> }
@@ -250,7 +267,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </div>
             )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
-            {impactPulse > 0 && <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true" style={{ opacity: impactPulse * 0.2, background: "radial-gradient(ellipse at center, rgba(255,255,255,.72), rgba(210,225,255,.18) 38%, transparent 72%)", mixBlendMode: "screen" }} />}
+            <div ref={impactFlashRef} className="eth-first-visit-impact-flash pointer-events-none absolute inset-0 z-40" aria-hidden="true" />
             {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: exitBlur, backdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)`, WebkitBackdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)` }} />}
           </div>
         </section>
