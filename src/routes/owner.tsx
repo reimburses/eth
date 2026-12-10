@@ -34,6 +34,7 @@ const groups: { title: string; items: Item[] }[] = [
       { label: 'Homepage', icon: Home, href: '/owner/tools/homepage' },
       { label: 'Entrance', icon: Film, href: '/owner/tools/entrance' },
       { label: 'Appearance', icon: Palette, href: '/owner/tools/appearance' },
+      { label: 'Global Background', icon: Image, href: '/owner/tools/globalBackground' },
       { label: 'Templates', icon: LayoutTemplate, href: '/owner/tools/templates' },
       { label: 'Effects', icon: Sparkles, href: '/owner/tools/effects' },
       { label: 'Cursor', icon: MousePointer2, href: '/owner/tools/cursor' },
@@ -77,7 +78,7 @@ function Nav({ primaryOwner, permissions }: { primaryOwner: boolean; permissions
             {g.items.filter((item) => {
             const permissionByLabel: Record<string, string> = {
               Dashboard: 'dashboard', Members: 'members', 'Discord identities': 'discord', Profiles: 'profiles',
-              Invitations: 'invitations', Badges: 'badges', 'Experience Studio': 'experience', Homepage: 'homepage', Entrance: 'entrance', Appearance: 'appearance',
+              Invitations: 'invitations', Badges: 'badges', 'Experience Studio': 'experience', Homepage: 'homepage', Entrance: 'entrance', Appearance: 'appearance', 'Global Background': 'globalBackground',
               Templates: 'templates', Effects: 'effects', Cursor: 'cursor', Sounds: 'sounds', 'Global music': 'music',
               Discovery: 'discovery', Comments: 'comments', Reactions: 'reactions', Arcade: 'arcade',
               'Reports & moderation': 'moderation', 'Member appeals': 'appeals', Announcements: 'announcements',
