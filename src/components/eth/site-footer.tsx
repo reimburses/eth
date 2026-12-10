@@ -7,12 +7,19 @@ const inviteUrl = 'https://discord.gg/eths'
 export function SiteFooter() {
   const [copy, setCopy] = useState<HomepageSettings | null>(null)
   const [node, setNode] = useState('ch-zrh-eth-038')
+  const [musicTitle, setMusicTitle] = useState('')
+  const [musicArtist, setMusicArtist] = useState('')
   const [copied, setCopied] = useState(false)
   const wordmarkRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
     getHomepageSettings().then(setCopy).catch(() => undefined)
-    const syncNode = () => setNode(document.documentElement.dataset.ethFooterNode || 'ch-zrh-eth-038')
+    const syncNode = () => {
+      const root = document.documentElement.dataset
+      setNode(root.ethFooterNode || 'ch-zrh-eth-038')
+      setMusicTitle(root.ethFooterMusicTitle || '')
+      setMusicArtist(root.ethFooterMusicArtist || '')
+    }
     syncNode()
     window.addEventListener('eth:platform-settings', syncNode)
     const observer = new IntersectionObserver(([entry]) => {
@@ -55,6 +62,7 @@ export function SiteFooter() {
             <span>Secure connection</span>
             <span>{node}</span>
           </div>
+          {musicTitle && <div className="eth-invite-footer__music"><span>Music</span><span>{musicTitle}{musicArtist ? ` by ${musicArtist}` : ''}</span></div>}
           <div className="eth-invite-footer__status">
             <button type="button" className="eth-invite-footer__copy" onClick={() => void copyInvite()}>
               {copied ? 'Copied' : 'Copy invite link'}
