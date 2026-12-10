@@ -209,29 +209,25 @@ export function LetterDive({
 
       {/* Use the uploaded source directly inside the face mask. No forced
           downscaling, blur, or rasterized text texture is applied here. */}
-      {background && <image
-        href={background}
-        x="0"
-        y="0"
-        width="1600"
-        height="900"
-        preserveAspectRatio="xMidYMid slice"
-        imageRendering="auto"
-        mask={`url(#${id}-face)`}
-        style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
-      />}
-      {background && <rect
-        width="1600"
-        height="900"
-        fill={`url(#${id}-face-glass)`}
-        mask={`url(#${id}-face)`}
-      />}
-      {background && <rect
-        width="1600"
-        height="900"
-        fill={`url(#${id}-reflection)`}
-        mask={`url(#${id}-face)`}
-      />}
+      {background && (
+        <g mask={`url(#${id}-face)`}>
+          {/* Keep the uploaded GIF/image at viewport scale while the vector
+              letter mask expands. This avoids magnifying the source pixels. */}
+          <image
+            href={background}
+            x="0"
+            y="0"
+            width="1600"
+            height="900"
+            preserveAspectRatio="xMidYMid slice"
+            imageRendering="auto"
+            transform={`translate(${(focusX / 100) * 1600} ${(focusY / 100) * 900}) scale(${1 / Math.max(1, cameraScale)}) translate(${-(focusX / 100) * 1600} ${-(focusY / 100) * 900})`}
+            style={{ filter: `brightness(${brightness / 100}) saturate(.96)` }}
+          />
+          <rect width="1600" height="900" fill={`url(#${id}-face-glass)`} />
+          <rect width="1600" height="900" fill={`url(#${id}-reflection)`} />
+        </g>
+      )}
 
       {/* Machined front bevel: broad dark chamfer, fine steel rim, then a
           hairline highlight. This keeps the letters glossy, not outlined. */}
