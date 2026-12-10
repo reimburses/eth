@@ -34,17 +34,16 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [memberCount, setMemberCount] = useState(6)
   const [introProgress, setIntroProgress] = useState(0)
-  const firstVisitImpactRef = useRef(false)
+  const [isFirstVisitImpact] = useState(() => {
+    if (typeof window === 'undefined') return false
+    try {
+      return experience.firstVisitImpact && window.localStorage.getItem('eth-intro-seen') !== '1'
+    } catch {
+      return false
+    }
+  })
   const impactSoundPlayedRef = useRef(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
-  useEffect(() => {
-    if (!experience.firstVisitImpact) return
-    try {
-      firstVisitImpactRef.current = window.localStorage.getItem('eth-intro-seen') !== '1'
-    } catch {
-      firstVisitImpactRef.current = false
-    }
-  }, [experience.firstVisitImpact])
 
   useLayoutEffect(() => {
     const section = introRef.current
@@ -136,12 +135,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const easedProgress = rawProgress * rawProgress * (3 - 2 * rawProgress)
   // On a visitor's first pass, front-load the camera travel so the intro
   // feels like one deliberate impact instead of a slow, linear zoom.
-  const revealProgress = firstVisitImpactRef.current
+  const revealProgress = isFirstVisitImpact && experience.firstVisitImpact
     ? 1 - Math.pow(1 - easedProgress, 1.7)
     : easedProgress
 
   useEffect(() => {
-    if (!firstVisitImpactRef.current || !experience.firstVisitImpact || prefersReducedMotion) return
+    if (!isFirstVisitImpact || !experience.firstVisitImpact || prefersReducedMotion) return
     if (rawProgress >= 0.16 && !impactSoundPlayedRef.current) {
       impactSoundPlayedRef.current = true
       try {
@@ -173,7 +172,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
     if (rawProgress >= 0.995) {
       try { window.localStorage.setItem('eth-intro-seen', '1') } catch { /* storage may be unavailable */ }
-      firstVisitImpactRef.current = false
     }
   }, [rawProgress, experience.firstVisitImpact, prefersReducedMotion])
   const patternBackground = experience.backgroundPattern === 'clouds'
