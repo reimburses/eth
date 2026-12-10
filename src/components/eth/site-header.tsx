@@ -4,6 +4,7 @@ import { Bell, Menu, Command, Search, X, ArrowRight, ChevronDown, Compass, Bookm
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Wordmark } from './logo'
 import { cn } from '@/lib/utils'
+import { getHomepageSettings, type HomepageSettings } from '@/lib/homepage.functions'
 
 const navGroups = [
   { label: 'Explore', icon: Compass, items: [{ to: '/discover', label: 'Discover' }, { to: '/toolkit', label: 'Toolkit' }, { to: '/communities', label: 'Communities' }, { to: '/arcade', label: 'Arcade', arcadeOnly: true }] },
@@ -39,6 +40,7 @@ function NotificationsLink({ mobile = false }: { mobile?: boolean }) {
 export function SiteHeader({ transparent }: { transparent?: boolean }) {
   const navigate = useNavigate()
   const [authenticated, setAuthenticated] = useState(false)
+  const [copy, setCopy] = useState<HomepageSettings | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [paletteQuery, setPaletteQuery] = useState('')
   const commands = [
@@ -90,7 +92,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           <Wordmark />
         </Link>
         <nav className="hidden items-center gap-1 text-sm sm:flex" aria-label="Main">
-          <Link to="/members" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Members</Link>
+          <Link to="/members" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>{copy?.navMembersLabel || 'Members'}</Link>
           {authenticated && navGroups.map(group => {
             const Icon = group.icon
             return <details key={group.label} className="group relative">
@@ -106,9 +108,9 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
           })}
           {authenticated && <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground" activeProps={{ className: 'text-foreground' }}>Settings</Link>}
           {authenticated && <button type="button" onClick={() => setPaletteOpen(true)} className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-2 text-[11px] text-text-3 transition hover:text-foreground" aria-label="Open command palette"><Command className="size-3.5"/><span>⌘K</span></button>}
-          <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground">Discord</a>
+          <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 transition-colors hover:text-foreground">{copy?.navDiscordLabel || 'Discord'}</a>
           <span className="mx-1 h-4 w-px bg-border" />
-          <Link to="/login" className="eth-site-header__sign-in rounded-md border border-border bg-white/[0.04] px-3 py-2 text-foreground transition-colors hover:bg-white/[0.08]">Sign in</Link>
+          <Link to="/login" className="eth-site-header__sign-in rounded-md border border-border bg-white/[0.04] px-3 py-2 text-foreground transition-colors hover:bg-white/[0.08]">{copy?.navSignInLabel || 'Sign in'}</Link>
         </nav>
         <Sheet>
           <SheetTrigger className="rounded-md p-2 text-text-2 hover:text-foreground sm:hidden" aria-label="Open menu">
@@ -120,7 +122,7 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
             </SheetTitle>
             <SheetDescription className="sr-only">Site navigation</SheetDescription>
             <nav className="flex flex-col gap-1 p-4 text-sm" aria-label="Mobile">
-              <Link to="/members" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Members</Link>
+              <Link to="/members" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">{copy?.navMembersLabel || 'Members'}</Link>
               {authenticated && navGroups.map(group => {
                 const Icon = group.icon
                 return <div key={group.label} className="pt-3">
@@ -131,8 +133,8 @@ export function SiteHeader({ transparent }: { transparent?: boolean }) {
               })}
               <div className="my-2 border-t border-border" />
               {authenticated && <Link to="/settings" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Settings</Link>}
-              <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Discord</a>
-              <Link to="/login" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">Sign in</Link>
+              <a href={discordInvite} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">{copy?.navDiscordLabel || 'Discord'}</a>
+              <Link to="/login" className="rounded-md px-3 py-2 text-text-2 hover:bg-white/5 hover:text-foreground">{copy?.navSignInLabel || 'Sign in'}</Link>
             </nav>
           </SheetContent>
         </Sheet>
