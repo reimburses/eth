@@ -59,12 +59,11 @@ const sections: Record<string, SettingSection> = {
     { key: 'fixed', label: 'Keep background fixed while scrolling', type: 'toggle' },
     { key: 'parallax', label: 'Scroll parallax (0-100)', type: 'number', min: 0, max: 100 },
     { key: 'scrollZoom', label: 'Scroll zoom (0-100)', type: 'number', min: 0, max: 100 },
-    { key: 'showOnIntro', label: 'Show behind the letter intro', type: 'toggle' },
     { key: 'showOnOwner', label: 'Show in owner panel', type: 'toggle' },
     { key: 'footerNodeLabel', label: 'Footer connection node', type: 'text' },
     { key: 'footerMusicTitle', label: 'Footer music title', type: 'text' },
     { key: 'footerMusicArtist', label: 'Footer music artist', type: 'text' },
-  ], defaults: { mode: 'black', imageUrl: '', mobileImageUrl: '', videoUrl: '', position: 'center center', size: 'cover', blur: 32, visibility: 78, darkness: 58, brightness: 100, saturation: 90, scale: 110, tint: '#000000', tintStrength: 0, vignette: true, grain: false, fixed: true, parallax: 0, scrollZoom: 0, showOnIntro: false, showOnOwner: true, footerNodeLabel: 'ch-zrh-eth-038', footerMusicTitle: '', footerMusicArtist: '' } },
+  ], defaults: { mode: 'black', imageUrl: '', mobileImageUrl: '', videoUrl: '', position: 'center center', size: 'cover', blur: 32, visibility: 78, darkness: 58, brightness: 100, saturation: 90, scale: 110, tint: '#000000', tintStrength: 0, vignette: true, grain: false, fixed: true, parallax: 0, scrollZoom: 0, showOnOwner: true, footerNodeLabel: 'ch-zrh-eth-038', footerMusicTitle: '', footerMusicArtist: '' } },
   templates: { title: 'Templates', description: 'Manage which profile layouts are available to members.', fields: [
     { key: 'defaultLayout', label: 'Default layout', type: 'select', options: ['default', 'portfolio', 'minimal'] },
     { key: 'enabledLayouts', label: 'Available layouts (comma-separated)', type: 'text', help: 'Use default, portfolio, minimal.' },
