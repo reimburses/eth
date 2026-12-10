@@ -50,12 +50,16 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       .where(eq(platformSettings.key, 'homepage'))
       .limit(1)
     const value = row?.value ?? {}
+    const savedHeadline = typeof value.headline === 'string' ? value.headline : defaults.headline
+    const savedDescription = typeof value.description === 'string' ? value.description : defaults.description
+    const savedPrimaryLabel = typeof value.primaryLabel === 'string' ? value.primaryLabel : defaults.primaryLabel
+    const useMinimalDefaults = savedHeadline === 'A private network.' || savedHeadline === 'A private corner of the internet'
     return {
       eyebrow: typeof value.eyebrow === 'string' ? value.eyebrow.slice(0, 40) : defaults.eyebrow,
-      headline: typeof value.headline === 'string' ? value.headline.slice(0, 100) : defaults.headline,
-      description: typeof value.description === 'string' ? value.description.slice(0, 240) : defaults.description,
-      primaryLabel: typeof value.primaryLabel === 'string' ? value.primaryLabel.slice(0, 32) : defaults.primaryLabel,
-      primaryUrl: typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
+      headline: (useMinimalDefaults ? defaults.headline : savedHeadline).slice(0, 100),
+      description: (useMinimalDefaults || savedDescription === 'Invite-only profiles and projects.' ? defaults.description : savedDescription).slice(0, 240),
+      primaryLabel: (useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryLabel : savedPrimaryLabel).slice(0, 32),
+      primaryUrl: useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryUrl : typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
       showCommunityStats: value.showCommunityStats === true,
       showFeaturedMembers: value.showFeaturedMembers === true,
       introBrandLabel: typeof value.introBrandLabel === 'string' ? value.introBrandLabel.slice(0, 32) : defaults.introBrandLabel,
