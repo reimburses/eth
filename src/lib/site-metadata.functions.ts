@@ -15,7 +15,9 @@ export const getSiteMetadata = createServerFn({ method: 'GET' }).handler(async (
     const value = seoRow[0]?.value ?? {}
     const siteSettings = settingsRow[0]?.value ?? {}
     const title = typeof value.title === 'string' && value.title.trim() ? value.title.trim().slice(0, 100) : typeof siteSettings.siteName === 'string' ? siteSettings.siteName.trim().slice(0, 100) : ''
-    const description = typeof value.description === 'string' && value.description.trim() ? value.description.trim().slice(0, 300) : typeof siteSettings.siteDescription === 'string' ? siteSettings.siteDescription.trim().slice(0, 300) : ''
+    const legacyDescription = 'A place for your identity. An invite-only home for people, projects and the things they build.'
+    const savedDescription = typeof siteSettings.siteDescription === 'string' ? siteSettings.siteDescription.trim() : ''
+    const description = typeof value.description === 'string' && value.description.trim() ? value.description.trim().slice(0, 300) : savedDescription && savedDescription !== legacyDescription ? savedDescription.slice(0, 300) : ''
     const rawImage = typeof value.image === 'string' ? value.image.trim() : ''
     let image = ''
     if (rawImage) {
