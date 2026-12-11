@@ -243,7 +243,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       }
     }
     const unlock = () => {
-      if (unlocked) return
+      if (unlocked) { if (context && context.state !== 'running') void context.resume().catch(() => {}); return }
       if (experience.paparazziAudioUrl) playCustom()
       else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleSyntheticImpacts() }).catch(() => {}) }
       if (unlockHandler) {
