@@ -197,14 +197,26 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         { transform: 'translate3d(2px,-1px,0) scale(1.009)', offset: .76 },
         { transform: 'translate3d(0,0,0) scale(1)' },
       ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
-      const frames: Keyframe[] = [{ opacity: 0, offset: 0 }]
-      for (let index = 0; index < count; index++) {
-        const at = .08 + (index / count) * .78
-        frames.push({ opacity: intensity * (index % 3 === 1 ? .82 : 1), offset: at })
-        frames.push({ opacity: .01, offset: Math.min(.995, at + .035) })
+      const flashLayer = impactFlashRef.current
+      if (flashLayer && intensity > 0) {
+        // Run each flash as its own short, explicit opacity pulse. A single
+        // stepped timeline was inconsistent across browsers and could render
+        // as a barely visible flicker instead of a full-frame camera flash.
+        const spacing = count > 1 ? 1480 / (count - 1) : 0
+        for (let index = 0; index < count; index++) {
+          const peak = intensity * (index % 3 === 1 ? .82 : 1)
+          flashLayer.animate([
+            { opacity: 0, offset: 0 },
+            { opacity: peak, offset: .12 },
+            { opacity: 0, offset: 1 },
+          ], {
+            duration: 150,
+            delay: 110 + index * spacing,
+            easing: 'linear',
+            fill: 'none',
+          })
+        }
       }
-      frames.push({ opacity: 0, offset: 1 })
-      impactFlashRef.current?.animate(frames, { duration: 1750, easing: 'steps(1,end)' })
       if (experience.paparazziAudioUrl) {
         playCustom()
         // Keep a one-time gesture fallback in case autoplay is rejected asynchronously.
@@ -302,7 +314,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </div>
             )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
-            <div className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: (experience.paparazziBlackness ?? 48) / 100 }} aria-hidden="true" /><div ref={impactFlashRef} className="eth-first-visit-impact-flash pointer-events-none absolute inset-0 z-40" style={{ background: experience.paparazziFlashColor || "#F4F7FF" }} aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: (experience.paparazziBlackness ?? 48) / 100 }} aria-hidden="true" /><div ref={impactFlashRef} className="pointer-events-none absolute inset-0 z-50" style={{ backgroundColor: experience.paparazziFlashColor || "#F4F7FF", opacity: 0, willChange: 'opacity' }} aria-hidden="true" />
             {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: exitBlur, backdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)`, WebkitBackdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)` }} />}
           </div>
         </section>
