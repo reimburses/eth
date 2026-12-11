@@ -13,6 +13,7 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
   const audioContext = useRef<AudioContext | null>(null)
   const bassFilter = useRef<BiquadFilterNode | null>(null)
   const bassBodyFilter = useRef<BiquadFilterNode | null>(null)
+  const subBassFilter = useRef<BiquadFilterNode | null>(null)
   const resolved = resolveMusicSource(config, profileMusic)
 
   // Route every music source through one low-shelf EQ. This changes the actual
@@ -26,14 +27,19 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
       const source = context.createMediaElementSource(element)
       const filter = context.createBiquadFilter()
       const body = context.createBiquadFilter()
+      const sub = context.createBiquadFilter()
       const compressor = context.createDynamicsCompressor()
       filter.type = 'lowshelf'
-      filter.frequency.value = 105
+      filter.frequency.value = 90
       filter.gain.value = 0
       body.type = 'peaking'
-      body.frequency.value = 62
+      body.frequency.value = 55
       body.Q.value = 0.85
       body.gain.value = 0
+      sub.type = 'peaking'
+      sub.frequency.value = 34
+      sub.Q.value = 0.9
+      sub.gain.value = 0
       // Keep the extra low end controlled without flattening the whole track.
       compressor.threshold.value = -3
       compressor.knee.value = 6
@@ -42,11 +48,13 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
       compressor.release.value = 0.22
       source.connect(filter)
       filter.connect(body)
-      body.connect(compressor)
+      body.connect(sub)
+      sub.connect(compressor)
       compressor.connect(context.destination)
       audioContext.current = context
       bassFilter.current = filter
       bassBodyFilter.current = body
+      subBassFilter.current = sub
     } catch {
       // Keep native playback available if Web Audio is unsupported.
       audioContext.current = null
@@ -56,6 +64,7 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     return () => {
       bassFilter.current = null
       bassBodyFilter.current = null
+      subBassFilter.current = null
       const context = audioContext.current
       audioContext.current = null
       if (context && context.state !== 'closed') void context.close().catch(() => {})
@@ -65,14 +74,16 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
   useEffect(() => {
     const filter = bassFilter.current
     const body = bassBodyFilter.current
+    const sub = subBassFilter.current
     const context = audioContext.current
-    if (!filter || !body || !context || context.state === 'closed') return
-    // A clearly audible two-band lift: fuller sub-bass plus extra kick weight.
-    // 100% = +8 dB low shelf / +5.3 dB at 62 Hz; 150% = +12 / +8 dB.
+    if (!filter || !body || !sub || !context || context.state === 'closed') return
+    // Three-band low end: warmth, kick weight, and deep 34 Hz sub-bass.
+    // At 200%, the maximum lift is +14 dB / +9 dB / +7 dB respectively.
     const bassAmount = Number.isFinite(config.bassBoost) ? (config.bassBoost ?? 110) : 110
-    const level = Math.max(0, Math.min(1.5, bassAmount / 100))
-    filter.gain.setTargetAtTime(level * 8, context.currentTime, 0.12)
-    body.gain.setTargetAtTime(level * (8 / 1.5), context.currentTime, 0.12)
+    const level = Math.max(0, Math.min(2, bassAmount / 100))
+    filter.gain.setTargetAtTime(level * 7, context.currentTime, 0.12)
+    body.gain.setTargetAtTime(level * 4.5, context.currentTime, 0.12)
+    sub.gain.setTargetAtTime(level * 3.5, context.currentTime, 0.12)
   }, [config.bassBoost])
 
   useEffect(() => {
