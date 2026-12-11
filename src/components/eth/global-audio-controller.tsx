@@ -24,11 +24,18 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
       const context = new AudioContext()
       const source = context.createMediaElementSource(element)
       const filter = context.createBiquadFilter()
+      const compressor = context.createDynamicsCompressor()
       filter.type = 'lowshelf'
       filter.frequency.value = 115
       filter.gain.value = 0
+      compressor.threshold.value = -8
+      compressor.knee.value = 12
+      compressor.ratio.value = 4
+      compressor.attack.value = 0.003
+      compressor.release.value = 0.18
       source.connect(filter)
-      filter.connect(context.destination)
+      filter.connect(compressor)
+      compressor.connect(context.destination)
       audioContext.current = context
       bassFilter.current = filter
     } catch {
@@ -50,7 +57,8 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     const context = audioContext.current
     if (!filter || !context || context.state === 'closed') return
     // 100% adds a noticeable +6 dB below 115 Hz; 150% caps at +9 dB.
-    const boost = Math.max(0, Math.min(9, (config.bassBoost / 100) * 6))
+    const bassAmount = Number.isFinite(config.bassBoost) ? config.bassBoost : 110
+    const boost = Math.max(0, Math.min(9, (bassAmount / 100) * 6))
     filter.gain.setTargetAtTime(boost, context.currentTime, 0.12)
   }, [config.bassBoost])
 
