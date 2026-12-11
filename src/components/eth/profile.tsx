@@ -149,22 +149,50 @@ function FollowButton({ m }: { m: Member }) {
   )
 }
 
+async function copyProfileUrl(url: string) {
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    await navigator.clipboard.writeText(url)
+    return
+  }
+
+  // Clipboard API is unavailable in some embedded and older browsers.
+  const field = document.createElement('textarea')
+  field.value = url
+  field.setAttribute('readonly', '')
+  field.style.position = 'fixed'
+  field.style.opacity = '0'
+  field.style.pointerEvents = 'none'
+  document.body.appendChild(field)
+  field.select()
+  const copied = document.execCommand('copy')
+  field.remove()
+  if (!copied) throw new Error('This browser blocked copying the profile link.')
+}
+
 function ShareButton({ m }: { m: Member }) {
   const [copied, setCopied] = useState(false)
   const url = profileUrl(m.username)
   const share = async () => {
-    if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
+    if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: `${m.displayName} on ETH`, url })
         return
-      } catch {
-        /* fall through to copy */
+      } catch (error) {
+        // Closing the native share sheet is intentional, not a failed copy.
+        if (error instanceof Error && error.name === 'AbortError') return
       }
     }
-    await navigator.clipboard.writeText(url)
-    setCopied(true)
-    toast('Profile link copied', { description: url.replace('https://', '') })
-    window.setTimeout(() => setCopied(false), 1600)
+
+    try {
+      await copyProfileUrl(url)
+      setCopied(true)
+      toast('Profile link copied', { description: url.replace('https://', '') })
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch (error) {
+      toast('Could not copy profile link', {
+        description: error instanceof Error ? error.message : 'Your browser blocked clipboard access.',
+      })
+    }
   }
   return (
     <Tooltip>
