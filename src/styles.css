@@ -1904,3 +1904,66 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 /* Fast, full-frame strobe pops for the intro's paparazzi camera burst. */
 .eth-first-visit-impact-flash { opacity:0; background:linear-gradient(112deg,rgba(255,255,255,.98),rgba(226,235,255,.9)); mix-blend-mode:screen; }
 @media(prefers-reduced-motion:reduce) { .eth-first-visit-impact-flash { display:none; } }
+
+/* Minimal homepage hero refinement: quieter wordmark, balanced mark, restrained action. */
+.eth-home-hero--minimal::before { display: none; }
+.eth-home-hero--minimal {
+  min-height: min(740px, calc(100svh - 66px));
+  border-bottom-color: rgba(255,255,255,.07);
+}
+.eth-home-hero--minimal .eth-home-hero__inner {
+  width: min(1120px, 100%);
+  padding: 96px 48px 88px;
+}
+.eth-home-hero--minimal .eth-home-hero__main { max-width: 38rem; }
+.eth-home-hero--minimal .eth-home-hero__title {
+  gap: .14em;
+  margin: 18px 0 0 -.035em;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(5rem, 12vw, 10.5rem);
+  font-weight: 500;
+  line-height: .9;
+  letter-spacing: -.085em;
+}
+.eth-home-hero--minimal .eth-home-hero__title svg {
+  width: .21em;
+  height: .21em;
+}
+.eth-home-hero--minimal .eth-home-hero__headline {
+  max-width: 32rem;
+  margin-top: 34px;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-weight: 450;
+  line-height: 1.35;
+  letter-spacing: -.04em;
+}
+.eth-home-hero--minimal .eth-home-hero__description {
+  max-width: 30rem;
+  margin-top: 12px;
+  color: rgba(255,255,255,.54);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.eth-home-hero--minimal .eth-home-hero__actions { margin-top: 26px; }
+.eth-home-hero--minimal .eth-button-primary {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 6px;
+  background: rgba(255,255,255,.035);
+  color: rgba(255,255,255,.9);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.eth-home-hero--minimal .eth-button-primary:hover {
+  border-color: rgba(255,255,255,.42);
+  background: rgba(255,255,255,.085);
+  color: #fff;
+}
+@media (max-width: 640px) {
+  .eth-home-hero--minimal .eth-home-hero__inner { padding: 88px 28px 72px; }
+  .eth-home-hero--minimal .eth-home-hero__title { font-size: clamp(4.8rem, 19vw, 7.5rem); }
+  .eth-home-hero--minimal .eth-home-hero__headline { margin-top: 28px; }
+}
