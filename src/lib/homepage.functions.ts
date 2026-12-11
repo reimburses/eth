@@ -9,8 +9,6 @@ export type HomepageSettings = {
   description: string
   primaryLabel: string
   primaryUrl: string
-  showCommunityStats: boolean
-  showFeaturedMembers: boolean
   showHeroEyebrow: boolean
   showHeroHeadline: boolean
   showHeroDescription: boolean
@@ -24,8 +22,6 @@ export type HomepageSettings = {
   navMembersLabel: string
   navDiscordLabel: string
   navSignInLabel: string
-  footerTermsLabel: string
-  footerPrivacyLabel: string
   membersTitle: string
   membersSearchPlaceholder: string
   membersBadgeLabel: string
@@ -53,8 +49,6 @@ const defaults: HomepageSettings = {
   description: '',
   primaryLabel: 'discord.gg/eths',
   primaryUrl: 'https://discord.gg/eths',
-  showCommunityStats: false,
-  showFeaturedMembers: false,
   showHeroEyebrow: true,
   showHeroHeadline: true,
   showHeroDescription: true,
@@ -68,8 +62,6 @@ const defaults: HomepageSettings = {
   navMembersLabel: 'Members',
   navDiscordLabel: 'Discord',
   navSignInLabel: 'Sign in',
-  footerTermsLabel: 'Terms',
-  footerPrivacyLabel: 'Privacy',
   membersTitle: 'Members',
   membersSearchPlaceholder: 'Search members',
   membersBadgeLabel: 'Badge',
@@ -108,8 +100,6 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       description: (useMinimalDefaults || savedDescription === 'Invite-only profiles and projects.' ? defaults.description : savedDescription).slice(0, 240),
       primaryLabel: (useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryLabel : savedPrimaryLabel).slice(0, 32),
       primaryUrl: useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryUrl : typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
-      showCommunityStats: value.showCommunityStats === true,
-      showFeaturedMembers: value.showFeaturedMembers === true,
       showHeroEyebrow: value.showHeroEyebrow !== false,
       showHeroHeadline: value.showHeroHeadline !== false,
       showHeroDescription: value.showHeroDescription !== false,
@@ -123,8 +113,6 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       navMembersLabel: typeof value.navMembersLabel === 'string' ? value.navMembersLabel.slice(0, 32) : defaults.navMembersLabel,
       navDiscordLabel: typeof value.navDiscordLabel === 'string' ? value.navDiscordLabel.slice(0, 32) : defaults.navDiscordLabel,
       navSignInLabel: typeof value.navSignInLabel === 'string' ? value.navSignInLabel.slice(0, 32) : defaults.navSignInLabel,
-      footerTermsLabel: typeof value.footerTermsLabel === 'string' ? value.footerTermsLabel.slice(0, 32) : defaults.footerTermsLabel,
-      footerPrivacyLabel: typeof value.footerPrivacyLabel === 'string' ? value.footerPrivacyLabel.slice(0, 32) : defaults.footerPrivacyLabel,
       membersTitle: typeof value.membersTitle === 'string' ? value.membersTitle.slice(0, 40) : defaults.membersTitle,
       membersSearchPlaceholder: typeof value.membersSearchPlaceholder === 'string' ? value.membersSearchPlaceholder.slice(0, 80) : defaults.membersSearchPlaceholder,
       membersBadgeLabel: typeof value.membersBadgeLabel === 'string' ? value.membersBadgeLabel.slice(0, 32) : defaults.membersBadgeLabel,
