@@ -49,24 +49,20 @@ export function LetterDive({
   const id = useId().replace(/:/g, '')
   const p = clamp(progress, 0, 1)
 
-  // The camera keeps accelerating into the letter instead of simply scaling
-  // the word until its extrusion becomes an endless wall.
-  const cameraProgress = smoothstep(p)
+  // Complete the zoom before the handoff. The camera never travels through
+  // the extrusion: the entire letter scene fades away as the flat background
+  // takes over, avoiding dark rear faces and geometry clipping.
+  const cameraProgress = smoothstep(Math.min(1, p / 0.66))
   const cameraScale = preview ? 1 : 1 + cameraProgress * (clamp(zoom, 12, 32) - 1)
   const cameraTransform = `translate(${focusX * 16} ${focusY * 9}) scale(${cameraScale}) translate(${-focusX * 16} ${-focusY * 9})`
 
-  // During the final part of the dive, the camera clears the extrusion. The
-  // side walls move out of the camera frustum before the background handoff.
-  const passThrough = smoothstep((p - 0.68) / 0.29)
-  const wallTravel = preview ? 1 : 1 - passThrough * 0.985
-  const wallOpacity = preview ? 1 : 1 - passThrough * 0.92
-  // Slightly exaggerate the configured extrusion so the glass reads as a
-  // thick object at normal viewport size, not a thin outlined letter.
-  const wallDepth = clamp(depth, 24, 180) * 1.45 * (preview ? 1 : wallTravel)
+  // Keep the extrusion intact while it is visible; it leaves with the face.
+  const wallOpacity = 1
+  const wallDepth = clamp(depth, 24, 180) * 1.45
   const wallX = wallDepth * 0.58
   const wallY = wallDepth * 0.74
 
-  const handoff = smoothstep((p - 0.88) / 0.12)
+  const handoff = smoothstep((p - 0.66) / 0.18)
   const wallLayers = 18
 
   return (
