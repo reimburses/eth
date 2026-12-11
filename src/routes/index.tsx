@@ -154,62 +154,68 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const volume = Math.max(0, Math.min(1, (experience.paparazziVolume ?? 75) / 100))
     const punch = Math.max(0, Math.min(1, (experience.paparazziShake ?? experience.paparazziPunch ?? 82) / 100))
     const shakeCount = Math.max(1, Math.min(12, Math.round(experience.paparazziShakeCount ?? 3)))
-    const scheduleFlashes = (durationMs: number) => {
-      const flashLayer = impactFlashRef.current
-      if (!flashLayer || intensity <= 0) return
-      const syncPoints = Array.isArray(experience.paparazziSyncPoints) ? experience.paparazziSyncPoints.slice(0, count) : []
-      const points = syncPoints.length ? syncPoints : Array.from({ length: count }, (_, index) => count > 1 ? index / (count - 1) : .5)
-      const cycleDuration = durationMs / totalPlays
-      for (let cycle = 0; cycle < totalPlays; cycle++) {
-        for (let index = 0; index < points.length; index++) {
-          const peak = intensity * (index % 3 === 1 ? .82 : 1)
-          flashLayer.animate([
-            { opacity: 0, offset: 0 },
-            { opacity: peak, offset: .12 },
-            { opacity: 0, offset: 1 },
-          ], { duration: 150, delay: 35 + cycle * cycleDuration + points[index] * Math.max(0, cycleDuration - 150), easing: 'linear', fill: 'none' })
-        }
-      }
+    const bassAmount = Math.max(0, Math.min(1.5, (experience.paparazziBass ?? 110) / 100))
+    const bassDecay = Math.max(100, Math.min(800, experience.paparazziBassDecay ?? 280)) / 1000
+    const shutterAmount = Math.max(0, Math.min(1, (experience.paparazziShutter ?? 72) / 100))
+    const flashDuration = Math.max(100, Math.min(700, experience.paparazziFlashDuration ?? 280))
+    const flashGap = Math.max(80, Math.min(1000, experience.paparazziFlashSpacing ?? 220)) / 1000
+    const syncOffset = Math.max(-250, Math.min(250, experience.paparazziSyncOffset ?? -25)) / 1000
+    const rawFlashPoints = Array.isArray(experience.paparazziSyncPoints) && experience.paparazziSyncPoints.length ? experience.paparazziSyncPoints.slice(0, count) : Array.from({ length: count }, (_, n) => count > 1 ? n / (count - 1) : .5)
+    const flashPoints = rawFlashPoints.filter((point, n) => n === 0 || (point - rawFlashPoints[n - 1]) * 10 > flashGap)
+    const shakePoints = Array.from({ length: shakeCount }, (_, n) => experience.paparazziSyncPoints?.[n] ?? (n + 1) / (shakeCount + 1))
+    const triggerFlash = () => impactFlashRef.current?.animate([{ opacity: 0 }, { opacity: intensity, offset: .16 }, { opacity: intensity * .42, offset: .42 }, { opacity: 0 }], { duration: flashDuration, easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+    const triggerShake = () => {
+      if (experience.mode !== 'letter' || punch <= 0) return
+      impactLettersRef.current?.animate([
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+        { transform: `translate3d(0,${-Math.round(8 + punch * 28)}px,0) rotate(-.7deg) scale(${1 + punch * .06})`, offset: .2 },
+        { transform: `translate3d(${Math.round(8 + punch * 24)}px,${Math.round(3 + punch * 9)}px,0) rotate(.85deg) scale(${1 + punch * .08})`, offset: .42 },
+        { transform: `translate3d(-${Math.round(7 + punch * 22)}px,-${Math.round(3 + punch * 8)}px,0) rotate(-.65deg) scale(${1 + punch * .04})`, offset: .68 },
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+      ], { duration: Math.max(220, flashDuration), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
     }
-    const scheduleShakes = (durationMs: number) => {
-      const letters = impactLettersRef.current
-      if (!letters || experience.mode !== 'letter' || punch <= 0) return
-      const syncPoints = Array.isArray(experience.paparazziSyncPoints) ? experience.paparazziSyncPoints.slice(0, shakeCount) : []
-      const points = Array.from({ length: shakeCount }, (_, index) => syncPoints[index] ?? (index + 1) / (shakeCount + 1))
-      const cycleDuration = durationMs / totalPlays
-      for (let cycle = 0; cycle < totalPlays; cycle++) for (const point of points) {
-        letters.animate([
-          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-          { transform: `translate3d(0,${-Math.round(8 + punch * 28)}px,0) rotate(-.7deg) scale(${1 + punch * .06})`, offset: .2 },
-          { transform: `translate3d(${Math.round(8 + punch * 24)}px,${Math.round(3 + punch * 9)}px,0) rotate(.85deg) scale(${1 + punch * .08})`, offset: .42 },
-          { transform: `translate3d(-${Math.round(7 + punch * 22)}px,-${Math.round(3 + punch * 8)}px,0) rotate(-.65deg) scale(${1 + punch * .04})`, offset: .68 },
-          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-        ], { duration: 300, delay: 35 + cycle * cycleDuration + point * Math.max(0, cycleDuration - 300), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+    const triggerBass = () => {
+      if (!context || context.state !== 'running' || bassAmount <= 0) return
+      const now = context.currentTime, osc = context.createOscillator(), gain = context.createGain()
+      osc.type = 'sine'; osc.frequency.setValueAtTime(68, now); osc.frequency.exponentialRampToValueAtTime(34, now + bassDecay)
+      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.28 * bassAmount, now + .012); gain.gain.exponentialRampToValueAtTime(.0001, now + bassDecay)
+      osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + bassDecay + .03)
+    }
+    const triggerShutter = () => {
+      if (!context || context.state !== 'running' || shutterAmount <= 0) return
+      const now = context.currentTime, osc = context.createOscillator(), gain = context.createGain()
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(1900, now); osc.frequency.exponentialRampToValueAtTime(720, now + .035)
+      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.055 * shutterAmount, now + .002); gain.gain.exponentialRampToValueAtTime(.0001, now + .045)
+      osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + .05)
+    }
+    const triggerImpact = (doFlash: boolean, doShake: boolean) => { if (doFlash) triggerFlash(); if (doShake) triggerShake(); triggerBass(); triggerShutter() }
+    const startAudioSync = (element: HTMLAudioElement) => {
+      let fi = 0, si = 0
+      const tick = () => {
+        if (element !== audio || element.paused || !Number.isFinite(element.duration) || element.duration <= 0) return
+        const time = element.currentTime
+        while (fi < flashPoints.length && time >= flashPoints[fi] * element.duration + syncOffset) {
+          const point = flashPoints[fi++]; triggerImpact(true, shakePoints.some(p => Math.abs(p - point) < .012))
+        }
+        while (si < shakePoints.length && time >= shakePoints[si] * element.duration + syncOffset) {
+          const point = shakePoints[si++]; if (!flashPoints.some(p => Math.abs(p - point) < .012)) triggerImpact(false, true)
+        }
+        firstFrame = requestAnimationFrame(tick)
       }
+      return { tick, reset: () => { fi = 0; si = 0 } }
     }
     const playCustom = () => {
       if (!experience.paparazziAudioUrl || unlocked) return
       unlocked = true
-      audio = new Audio(experience.paparazziAudioUrl)
-      audio.preload = 'auto'
-      audio.volume = volume
+      audio = new Audio(experience.paparazziAudioUrl); audio.preload = 'auto'; audio.volume = volume
       let played = 0
-      let flashesScheduled = false
-      const syncFlashesToAudio = () => {
-        if (!audio || flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
-        flashesScheduled = true
-        // Spread the configured flash count across every requested play of the uploaded clip.
-        scheduleFlashes(audio.duration * totalPlays * 1000)
-        scheduleShakes(audio.duration * totalPlays * 1000)
-      }
-      audio.addEventListener('loadedmetadata', syncFlashesToAudio, { once: true })
+      const sync = startAudioSync(audio)
       audio.addEventListener('ended', () => {
-        played += 1
-        if (played < totalPlays && audio) { audio.currentTime = 0; void audio.play().catch(() => {}) }
+        played++
+        if (played < totalPlays && audio) { sync.reset(); audio.currentTime = 0; void audio.play().then(() => { firstFrame = requestAnimationFrame(sync.tick) }).catch(() => { unlocked = false }) }
       })
-      void audio.play().then(() => {
-        syncFlashesToAudio()
-      }).catch(() => { unlocked = false })
+      try { context = new AudioContext(); void context.resume().catch(() => {}) } catch { context = null }
+      void audio.play().then(() => { firstFrame = requestAnimationFrame(sync.tick) }).catch(() => { unlocked = false })
     }
     const playSynthetic = (ctx: AudioContext) => {
       const start = ctx.currentTime + 0.015
@@ -219,19 +225,34 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         const at = start + cycle * 1.27 + index * spacing
         const osc = ctx.createOscillator(), gain = ctx.createGain()
         const low = ctx.createOscillator(), lowGain = ctx.createGain()
-        osc.type = 'square'; osc.frequency.setValueAtTime(1850 - (index % 5) * 95, at); osc.frequency.exponentialRampToValueAtTime(720, at + .055)
-        gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
-        low.type = 'triangle'; low.frequency.setValueAtTime(118, at); low.frequency.exponentialRampToValueAtTime(58, at + .085)
-        lowGain.gain.setValueAtTime(.0001, at); lowGain.gain.exponentialRampToValueAtTime(.085 * volume, at + .006); lowGain.gain.exponentialRampToValueAtTime(.0001, at + .11)
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(1450 - (index % 5) * 70, at); osc.frequency.exponentialRampToValueAtTime(620, at + .045)
+        gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume * shutterAmount, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
+        low.type = 'sine'; low.frequency.setValueAtTime(72, at); low.frequency.exponentialRampToValueAtTime(34, at + bassDecay)
+        lowGain.gain.setValueAtTime(.0001, at); lowGain.gain.exponentialRampToValueAtTime(.085 * volume * bassAmount, at + .006); lowGain.gain.exponentialRampToValueAtTime(.0001, at + bassDecay)
         osc.connect(gain); gain.connect(ctx.destination); low.connect(lowGain); lowGain.connect(ctx.destination)
-        osc.start(at); osc.stop(at + .08); low.start(at); low.stop(at + .12)
+        osc.start(at); osc.stop(at + .06); low.start(at); low.stop(at + bassDecay + .03)
       }
       }
     }
+    const syntheticTimers: number[] = []
+    const scheduleSyntheticImpacts = () => {
+      const flashSpacing = count > 1 ? 1.27 / (count - 1) : .635
+      const shakeSpacing = shakeCount > 1 ? 1.27 / (shakeCount - 1) : .635
+      for (let cycle = 0; cycle < totalPlays; cycle++) {
+        for (let index = 0; index < count; index++) {
+          const at = (cycle * 1.27 + index * flashSpacing) * 1000
+          syntheticTimers.push(window.setTimeout(triggerFlash, at))
+        }
+        for (let index = 0; index < shakeCount; index++) {
+          const at = (cycle * 1.27 + index * shakeSpacing) * 1000
+          syntheticTimers.push(window.setTimeout(triggerShake, at))
+        }
+      }
+    }
     const unlock = () => {
-      if (unlocked) return
+      if (unlocked) { if (context && context.state !== 'running') void context.resume().catch(() => {}); return }
       if (experience.paparazziAudioUrl) playCustom()
-      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleFlashes(1270 * totalPlays) }).catch(() => {}) }
+      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleSyntheticImpacts() }).catch(() => {}) }
       if (unlockHandler) {
         window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler)
       }
@@ -249,7 +270,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         try {
           if (window.AudioContext) {
             context = new AudioContext()
-            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270 * totalPlays); scheduleShakes(1270 * totalPlays) }
+            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleSyntheticImpacts() }
           }
         } catch { /* Browser audio may be unavailable. */ }
         if (!unlocked) {
@@ -264,9 +285,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame)
       if (unlockHandler) { window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler) }
       if (audio) { audio.pause(); audio.src = '' }
+      for (const timer of syntheticTimers) window.clearTimeout(timer)
       if (context) void context.close()
     }
-  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount])
+  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziBassDecay, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset, experience.mode])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
