@@ -1165,7 +1165,6 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.045em; }
   color: rgba(255,255,255,.92) !important;
 }
 .eth-site-header__sign-in:hover { background: rgba(255,255,255,.11) !important; border-color: rgba(255,255,255,.3) !important; }
-.eth-site-header__sign-in:hover { background: var(--eth-accent) !important; border-color: var(--eth-accent) !important; }
 
 /* Homepage: a typographic cover with a clear point of view. */
 .eth-home-hero {
