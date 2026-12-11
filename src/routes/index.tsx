@@ -226,9 +226,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         const osc = ctx.createOscillator(), gain = ctx.createGain()
         const low = ctx.createOscillator(), lowGain = ctx.createGain()
         osc.type = 'triangle'; osc.frequency.setValueAtTime(1450 - (index % 5) * 70, at); osc.frequency.exponentialRampToValueAtTime(620, at + .045)
-        gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
+        gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume * shutterAmount, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
         low.type = 'sine'; low.frequency.setValueAtTime(72, at); low.frequency.exponentialRampToValueAtTime(34, at + bassDecay)
-        lowGain.gain.setValueAtTime(.0001, at); lowGain.gain.exponentialRampToValueAtTime(.085 * volume, at + .006); lowGain.gain.exponentialRampToValueAtTime(.0001, at + bassDecay)
+        lowGain.gain.setValueAtTime(.0001, at); lowGain.gain.exponentialRampToValueAtTime(.085 * volume * bassAmount, at + .006); lowGain.gain.exponentialRampToValueAtTime(.0001, at + bassDecay)
         osc.connect(gain); gain.connect(ctx.destination); low.connect(lowGain); lowGain.connect(ctx.destination)
         osc.start(at); osc.stop(at + .06); low.start(at); low.stop(at + bassDecay + .03)
       }
@@ -236,10 +236,17 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
     const syntheticTimers: number[] = []
     const scheduleSyntheticImpacts = () => {
-      const spacing = count > 1 ? 1.27 / (count - 1) : .635
-      for (let cycle = 0; cycle < totalPlays; cycle++) for (let index = 0; index < count; index++) {
-        const at = (cycle * 1.27 + index * spacing) * 1000
-        syntheticTimers.push(window.setTimeout(() => triggerImpact(true, index < shakeCount), at))
+      const flashSpacing = count > 1 ? 1.27 / (count - 1) : .635
+      const shakeSpacing = shakeCount > 1 ? 1.27 / (shakeCount - 1) : .635
+      for (let cycle = 0; cycle < totalPlays; cycle++) {
+        for (let index = 0; index < count; index++) {
+          const at = (cycle * 1.27 + index * flashSpacing) * 1000
+          syntheticTimers.push(window.setTimeout(triggerFlash, at))
+        }
+        for (let index = 0; index < shakeCount; index++) {
+          const at = (cycle * 1.27 + index * shakeSpacing) * 1000
+          syntheticTimers.push(window.setTimeout(triggerShake, at))
+        }
       }
     }
     const unlock = () => {
