@@ -8,13 +8,14 @@ const defaultDescription = 'A place for your identity. An invite-only home for p
 
 export const getSiteMetadata = createServerFn({ method: 'GET' }).handler(async () => {
   try {
-    const [row] = await db.select({ value: platformSettings.value })
-      .from(platformSettings)
-      .where(eq(platformSettings.key, 'seo'))
-      .limit(1)
-    const value = row?.value ?? {}
-    const title = typeof value.title === 'string' ? value.title.trim().slice(0, 100) : ''
-    const description = typeof value.description === 'string' ? value.description.trim().slice(0, 300) : ''
+    const [seoRow, settingsRow] = await Promise.all([
+      db.select({ value: platformSettings.value }).from(platformSettings).where(eq(platformSettings.key, 'seo')).limit(1),
+      db.select({ value: platformSettings.value }).from(platformSettings).where(eq(platformSettings.key, 'settings')).limit(1),
+    ])
+    const value = seoRow[0]?.value ?? {}
+    const siteSettings = settingsRow[0]?.value ?? {}
+    const title = typeof value.title === 'string' && value.title.trim() ? value.title.trim().slice(0, 100) : typeof siteSettings.siteName === 'string' ? siteSettings.siteName.trim().slice(0, 100) : ''
+    const description = typeof value.description === 'string' && value.description.trim() ? value.description.trim().slice(0, 300) : typeof siteSettings.siteDescription === 'string' ? siteSettings.siteDescription.trim().slice(0, 300) : ''
     const rawImage = typeof value.image === 'string' ? value.image.trim() : ''
     let image = ''
     if (rawImage) {
