@@ -15,7 +15,7 @@ export const Route = createFileRoute('/api/members')({
         try {
           rows = await db.select({ key: platformSettings.key, value: platformSettings.value })
             .from(platformSettings)
-            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'globalBackground', 'entrance', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
+            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'globalBackground', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
           badgeDefinitions = await db.select({ id: badges.id, name: badges.name, description: badges.description, color: badges.color, variant: badges.variant }).from(badges).where(eq(badges.visible, true)).orderBy(asc(badges.name))
         } catch {
           // Keep the public directory available while a deployment is awaiting its settings migration.
@@ -25,7 +25,6 @@ export const Route = createFileRoute('/api/members')({
         const discovery = saved.discovery ?? {}
         const appearance = saved.appearance ?? {}
         const globalBackground = saved.globalBackground ?? {}
-        const entrance = saved.entrance ?? {}
         const templates = saved.templates ?? {}
         const effects = saved.effects ?? {}
         const cursor = saved.cursor ?? {}
@@ -127,13 +126,6 @@ export const Route = createFileRoute('/api/members')({
               density: appearance.density === 'compact' ? 'compact' : 'comfortable',
               grain: appearance.grain !== false,
               vignette: appearance.vignette !== false,
-            },
-            entrance: {
-              enabled: entrance.enabled !== false,
-              duration: typeof entrance.duration === 'number' ? Math.max(250, Math.min(10000, Math.floor(entrance.duration))) : 1200,
-              title: safeString(entrance.title, 'Establishing connection', 80),
-              subtitle: safeString(entrance.subtitle, 'A private network.', 120),
-              skipLabel: safeString(entrance.skipLabel, 'Enter ETH', 24),
             },
             templates: {
               defaultLayout: ['default', 'portfolio', 'minimal'].includes(String(templates.defaultLayout)) ? templates.defaultLayout : 'default',
