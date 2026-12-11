@@ -32,6 +32,11 @@ export type HomepageSettings = {
   membersEmptyLabel: string
   membersEmptyHint: string
   membersClearFiltersLabel: string
+  membersEyebrow: string
+  membersDescription: string
+  membersViewAllLabel: string
+  showMembersSection: boolean
+  showMemberSearch: boolean
   siteBrandLabel: string
 }
 
@@ -64,6 +69,11 @@ const defaults: HomepageSettings = {
   membersEmptyLabel: 'No members yet.',
   membersEmptyHint: 'Try another search or clear the selected filters.',
   membersClearFiltersLabel: 'Clear filters',
+  membersEyebrow: 'THE NETWORK / PEOPLE',
+  membersDescription: 'The people behind ETH.',
+  membersViewAllLabel: 'VIEW ALL MEMBERS',
+  showMembersSection: true,
+  showMemberSearch: true,
   siteBrandLabel: 'ethereums.me',
 }
 
@@ -107,6 +117,11 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       membersEmptyLabel: typeof value.membersEmptyLabel === 'string' ? value.membersEmptyLabel.slice(0, 100) : defaults.membersEmptyLabel,
       membersEmptyHint: typeof value.membersEmptyHint === 'string' ? value.membersEmptyHint.slice(0, 120) : defaults.membersEmptyHint,
       membersClearFiltersLabel: typeof value.membersClearFiltersLabel === 'string' ? value.membersClearFiltersLabel.slice(0, 32) : defaults.membersClearFiltersLabel,
+      membersEyebrow: typeof value.membersEyebrow === 'string' ? value.membersEyebrow.slice(0, 48) : defaults.membersEyebrow,
+      membersDescription: typeof value.membersDescription === 'string' ? value.membersDescription.slice(0, 140) : defaults.membersDescription,
+      membersViewAllLabel: typeof value.membersViewAllLabel === 'string' ? value.membersViewAllLabel.slice(0, 40) : defaults.membersViewAllLabel,
+      showMembersSection: value.showMembersSection !== false,
+      showMemberSearch: value.showMemberSearch !== false,
       siteBrandLabel: typeof value.siteBrandLabel === 'string' ? value.siteBrandLabel.slice(0, 40) : defaults.siteBrandLabel,
 
     }
