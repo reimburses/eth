@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { GlobalAudioController } from './global-audio-controller'
 import type { ProfileMusic, SiteMusic } from '@/lib/music'
-const emptySettings: SiteMusic = { enabled: false, src: null, volume: 25, autoplay: false }
+const emptySettings: SiteMusic = { enabled: false, src: null, volume: 25, autoplay: false, bassBoost: 110 }
 export function SiteAudio() {
   const [config, setConfig] = useState<SiteMusic>(emptySettings)
   const [profileMusic, setProfileMusic] = useState<ProfileMusic | null>(null)
