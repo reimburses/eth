@@ -118,10 +118,9 @@ const sections: Record<string, SettingSection> = {
   ], defaults: { title: 'ETH', description: 'A place for your identity. An invite-only home for people, projects and the things they build.', image: '' } },
   settings: { title: 'Settings', description: 'Live site identity and metadata used across ETH.', fields: [
     { key: 'siteName', label: 'Site name', type: 'text', help: 'Used in page titles and platform branding.' },
-    { key: 'siteDescription', label: 'Site description', type: 'textarea', help: 'Default description used in page metadata.' },
+    { key: 'siteDescription', label: 'Site description', type: 'textarea', help: 'Fallback metadata description when Link Preview does not override it.' },
     { key: 'supportContact', label: 'Support contact', type: 'text', help: 'Email address or support URL shown to platform systems.' },
-    { key: 'defaultProfileVisibility', label: 'New profile visibility', type: 'select', options: ['draft', 'public', 'unlisted'], help: 'Visibility assigned when a profile is first created.' },
-  ], defaults: { siteName: 'ETH', siteDescription: 'A place for your identity. An invite-only home for people, projects and the things they build.', supportContact: '', defaultProfileVisibility: 'draft' } },
+  ], defaults: { siteName: 'ETH', siteDescription: 'A place for your identity. An invite-only home for people, projects and the things they build.', supportContact: '' } },
 }
 
 function OwnerTool() {
