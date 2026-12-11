@@ -21,6 +21,14 @@ export const Route = createFileRoute('/api/members')({
           // Keep the public directory available while a deployment is awaiting its settings migration.
         }
         const saved = Object.fromEntries(rows.map((row) => [row.key, row.value])) as Record<string, Record<string, unknown>>
+        const safeHex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
+        const safeString = (value: unknown, fallback: string, max: number) => typeof value === 'string' ? value.slice(0, max) : fallback
+        const safeAssetUrl = (value: unknown) => {
+          const candidate = safeString(value, '', 1000).trim()
+          return /^https:\/\//i.test(candidate) || /^\/(?!\/)/.test(candidate) ? candidate : ''
+        }
+        const boundedNumber = (value: unknown, fallback: number, min: number, max: number) =>
+          typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
         const homepage = saved.homepage ?? {}
         const useMinimalHomepageDefaults = homepage.headline === 'A private network.' || homepage.headline === 'A private corner of the internet'
         const homepageHeadline = useMinimalHomepageDefaults ? 'private group on Discord' : safeString(homepage.headline, 'private group on Discord', 100)
@@ -47,14 +55,6 @@ export const Route = createFileRoute('/api/members')({
         if (!supportContact) {
           try { const url = new URL(supportCandidate); if (url.protocol === 'https:' && !url.username && !url.password) supportContact = url.toString() } catch { /* invalid support URL */ }
         }
-        const safeHex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
-        const safeString = (value: unknown, fallback: string, max: number) => typeof value === 'string' ? value.slice(0, max) : fallback
-        const safeAssetUrl = (value: unknown) => {
-          const candidate = safeString(value, '', 1000).trim()
-          return /^https:\/\//i.test(candidate) || /^\/(?!\/)/.test(candidate) ? candidate : ''
-        }
-        const boundedNumber = (value: unknown, fallback: number, min: number, max: number) =>
-          typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
         return json({
           members,
           badgeDefinitions,
