@@ -109,9 +109,9 @@ function ExperienceStudio() {
     const offset = config.paparazziSyncOffset / 1000
     const mapped = config.paparazziSyncPoints
     const rawPoints = (mapped.length ? mapped : Array.from({ length: flashCount }, (_, n) => (n + 1) / (flashCount + 1))).slice(0, 24)
-    const flashPoints = rawPoints.filter((point, n) => n === 0 || (point - rawPoints[n - 1]) * 10 > gap)
+    const flashPoints = rawPoints
     const shakePoints = Array.from({ length: shakeCount }, (_, n) => mapped[n] ?? (n + 1) / (shakeCount + 1))
-    let audio: HTMLAudioElement | null = null, context: AudioContext | null = null, raf = 0, played = 0, fi = 0, si = 0
+    let audio: HTMLAudioElement | null = null, context: AudioContext | null = null, raf = 0, played = 0, fi = 0, si = 0, lastFlashAt = -Infinity
     const boom = () => {
       if (!context || context.state !== 'running' || config.paparazziBass <= 0) return
       const now = context.currentTime, decay = Math.max(100, config.paparazziBassDecay) / 1000
@@ -142,7 +142,7 @@ function ExperienceStudio() {
       if (!audio || audio.paused || !Number.isFinite(audio.duration) || audio.duration <= 0) return
       const time = audio.currentTime
       while (fi < flashPoints.length && time >= flashPoints[fi] * audio.duration + offset) {
-        const point = flashPoints[fi++]; flash(); if (shakePoints.some(p => Math.abs(p - point) < .012)) shake(); boom(); click()
+        const point = flashPoints[fi++], targetAt = point * audio.duration + offset; if (targetAt - lastFlashAt >= gap) { flash(); if (shakePoints.some(p => Math.abs(p - point) < .012)) shake(); boom(); click(); lastFlashAt = targetAt }
       }
       while (si < shakePoints.length && time >= shakePoints[si] * audio.duration + offset) {
         const point = shakePoints[si++]; if (!flashPoints.some(p => Math.abs(p - point) < .012)) shake()
@@ -155,7 +155,7 @@ function ExperienceStudio() {
       try { context = new AudioContext(); await context.resume() } catch { context = null }
       audio.addEventListener('ended', () => {
         played++; if (played >= totalPlays || !audio) return
-        fi = 0; si = 0; audio.currentTime = 0
+        fi = 0; si = 0; lastFlashAt = -Infinity; audio.currentTime = 0
         void audio.play().then(() => { raf = requestAnimationFrame(tick) }).catch(() => setError('Browser blocked the audio preview.'))
       })
       try { await audio.play(); raf = requestAnimationFrame(tick) } catch { setError('Your browser blocked preview audio. Interact with the page and try again.') }
