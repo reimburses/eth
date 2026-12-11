@@ -207,6 +207,7 @@ function ShareButton({ m }: { m: Member }) {
 }
 
 function Identity({ m, align = 'center' }: { m: Member; align?: 'center' | 'left' }) {
+  const [usernameCopied, setUsernameCopied] = useState(false)
   const [collectibles, setCollectibles] = useState<Array<{ slot: string; itemId: string; name: string; icon: string; rarity: string; gradient: string }>>([])
   useEffect(() => {
     let active = true
@@ -229,7 +230,7 @@ function Identity({ m, align = 'center' }: { m: Member; align?: 'center' | 'left
       <h1 className="mt-5 text-2xl font-semibold tracking-tight text-foreground" style={{ fontFamily: 'var(--profile-name-font, inherit)' }}>{m.displayName}</h1>
       {collectibles.find(item => item.slot === 'nameplate') && <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-200/20 bg-gradient-to-r from-violet-300/15 to-fuchsia-300/10 px-3 py-1 text-[10px] text-violet-100/80"><span>{collectibles.find(item => item.slot === 'nameplate')?.icon}</span>{collectibles.find(item => item.slot === 'nameplate')?.name}</span>}
       {collectibles.find(item => item.slot === 'decoration') && <span className="mt-2 text-sm" aria-label="Profile decoration">{collectibles.find(item => item.slot === 'decoration')?.icon}</span>}
-      {m.customization?.showUsername !== false && <p className="mt-0.5 font-mono text-xs text-text-3">@{m.username}</p>}
+      {m.customization?.showUsername !== false && <div className="mt-0.5 inline-flex items-center gap-1.5"><span className="font-mono text-xs text-text-3">@{m.username}</span><Tooltip><TooltipTrigger asChild><button type="button" aria-label="Copy username" onClick={() => { void copyProfileUrl('@' + m.username).then(() => { setUsernameCopied(true); toast('Username copied'); window.setTimeout(() => setUsernameCopied(false), 1400) }).catch(() => toast('Could not copy username')) }} className="inline-grid size-5 place-items-center rounded text-text-3 transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"><span className="sr-only">Copy username</span>{usernameCopied ? <Check className="size-3" /> : <Copy className="size-3" />}</button></TooltipTrigger><TooltipContent>Copy username</TooltipContent></Tooltip></div>}
       {m.customization?.showUsername !== false && m.usernameSlots && m.usernameSlots.length > 0 && <p className={cn("mt-1.5 max-w-full text-xs leading-relaxed text-text-3", center && "text-center")} aria-label="Additional usernames"><span className="mr-1">also</span>{m.usernameSlots.map((slot, index) => <span key={slot.id}>{index > 0 && <span className="text-text-3">, </span>}<Link to="/$username" params={{ username: slot.username }} className="font-mono text-text-2 transition-colors hover:text-foreground hover:underline underline-offset-4">@{slot.username}</Link></span>)}</p>}
       {m.discord && <div className={cn('mt-2 flex flex-wrap items-center gap-2 text-[11px] text-text-3', center && 'justify-center')}>
         <a href={`https://discord.com/users/${m.discord.id}`} target="_blank" rel="noopener noreferrer" className="font-mono transition hover:text-foreground">Discord · @{m.discord.username}</a>
