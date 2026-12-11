@@ -51,8 +51,6 @@ export function PlatformRuntime() {
         root.classList.toggle('eth-no-grain', appearance.grain === false)
         root.classList.toggle('eth-no-vignette', appearance.vignette === false)
 
-        const site = settings.site ?? {}
-        if (typeof site.supportContact === 'string') root.dataset.ethSupportContact = site.supportContact.trim().slice(0, 200)
         const background = settings.globalBackground ?? {}
         const legacyMode = appearance.siteBackgroundMode === 'image' ? 'image' : 'black'
         const mode = ['black', 'image', 'video'].includes(String(background.mode)) ? String(background.mode) : legacyMode
@@ -160,6 +158,7 @@ export function PlatformRuntime() {
         }
 
         const site = settings.site ?? {}
+        if (typeof site.supportContact === 'string') root.dataset.ethSupportContact = site.supportContact.trim().slice(0, 200)
         root.dataset.ethSiteName = typeof site.name === 'string' ? site.name : 'ETH'
         root.dataset.ethSupportContact = typeof site.supportContact === 'string' ? site.supportContact : ''
         const applySiteName = () => {
