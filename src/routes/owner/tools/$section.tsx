@@ -148,7 +148,18 @@ function OwnerTool() {
       return { ...data, integrationStatus: status.integrations, integrationCheckedAt: status.checkedAt }
     }
     load()
-      .then((data) => { if (!live) return; setError(''); setSaved(false); setExtra(data); if (config) { const all = data.settings as Record<string, Record<string, unknown>> | undefined; setValue({ ...config.defaults, ...(all?.[section] ?? {}) }) } })
+      .then((data) => { if (!live) return; setError(''); setSaved(false); setExtra(data); if (config) { const all = data.settings as Record<string, Record<string, unknown>> | undefined; const saved = { ...config.defaults, ...(all?.[section] ?? {}) }
+          if (section === 'settings' && saved.siteDescription === 'A place for your identity. An invite-only home for people, projects and the things they build.') saved.siteDescription = 'private group on Discord'
+          if (section === 'homepage') {
+            if (saved.headline === 'A private network.' || saved.headline === 'A private corner of the internet') saved.headline = 'private group on Discord'
+            if (saved.description === 'Invite-only profiles and projects.') saved.description = ''
+            if (saved.primaryLabel === 'Discover') { saved.primaryLabel = 'discord.gg/eths'; saved.primaryUrl = 'https://discord.gg/eths' }
+            if (saved.introFooterLabel === 'PRIVATE NETWORK / BY INVITATION' || saved.introFooterLabel === 'private group.') saved.introFooterLabel = ''
+            if (saved.membersEyebrow === 'THE NETWORK / PEOPLE') saved.membersEyebrow = ''
+            if (saved.membersDescription === 'The people behind ETH.') saved.membersDescription = ''
+            if (saved.membersLoadingText === 'Members appear as you enter the directory.') saved.membersLoadingText = 'Loading members…'
+          }
+          setValue(saved) } })
       .catch((cause: unknown) => { if (live) setError(cause instanceof Error ? cause.message : 'Could not load data.') })
       .finally(() => { if (live) setLoadedSection(section) })
     return () => { live = false }
