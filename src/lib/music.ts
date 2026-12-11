@@ -1,4 +1,4 @@
-export type SiteMusic = { enabled: boolean; src: string | null; volume: number; autoplay: boolean }
+export type SiteMusic = { enabled: boolean; src: string | null; volume: number; autoplay: boolean; bassBoost: number }
 export type ProfileMusic = { enabled: boolean; src: string | null; volume?: number }
 
 /** Profile audio has priority; global audio never mutates profile settings. */
