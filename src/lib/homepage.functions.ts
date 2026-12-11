@@ -11,6 +11,13 @@ export type HomepageSettings = {
   primaryUrl: string
   showCommunityStats: boolean
   showFeaturedMembers: boolean
+  showHeroEyebrow: boolean
+  showHeroHeadline: boolean
+  showHeroDescription: boolean
+  showPrimaryAction: boolean
+  showMemberCount: boolean
+  membersCountLabel: string
+  membersLoadingText: string
   introBrandLabel: string
   introInviteLabel: string
   introFooterLabel: string
@@ -48,6 +55,13 @@ const defaults: HomepageSettings = {
   primaryUrl: 'https://discord.gg/eths',
   showCommunityStats: false,
   showFeaturedMembers: false,
+  showHeroEyebrow: true,
+  showHeroHeadline: true,
+  showHeroDescription: true,
+  showPrimaryAction: true,
+  showMemberCount: true,
+  membersCountLabel: 'MEMBERS',
+  membersLoadingText: 'Members appear as you enter the directory.',
   introBrandLabel: 'ETH',
   introInviteLabel: 'discord.gg/eths',
   introFooterLabel: 'PRIVATE NETWORK / BY INVITATION',
@@ -96,6 +110,13 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       primaryUrl: useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryUrl : typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
       showCommunityStats: value.showCommunityStats === true,
       showFeaturedMembers: value.showFeaturedMembers === true,
+      showHeroEyebrow: value.showHeroEyebrow !== false,
+      showHeroHeadline: value.showHeroHeadline !== false,
+      showHeroDescription: value.showHeroDescription !== false,
+      showPrimaryAction: value.showPrimaryAction !== false,
+      showMemberCount: value.showMemberCount !== false,
+      membersCountLabel: typeof value.membersCountLabel === 'string' ? value.membersCountLabel.slice(0, 24) : defaults.membersCountLabel,
+      membersLoadingText: typeof value.membersLoadingText === 'string' ? value.membersLoadingText.slice(0, 120) : defaults.membersLoadingText,
       introBrandLabel: typeof value.introBrandLabel === 'string' ? value.introBrandLabel.slice(0, 32) : defaults.introBrandLabel,
       introInviteLabel: typeof value.introInviteLabel === 'string' ? value.introInviteLabel.slice(0, 80) : defaults.introInviteLabel,
       introFooterLabel: typeof value.introFooterLabel === 'string' ? value.introFooterLabel.slice(0, 80) : defaults.introFooterLabel,
