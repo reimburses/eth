@@ -227,7 +227,10 @@ export const Route = createFileRoute("/api/owner-settings")({
         try {
           const contentType = request.headers.get("content-type") ?? "";
           if (contentType.includes("multipart/form-data")) {
-            if (!(await hasOwnerPermission(actor, "media"))) return json({ error: "You do not have media permission." }, 403);
+            const form = await request.formData();
+            const purpose = String(form.get("purpose") ?? "media");
+            const uploadPermission = purpose === "cursor" ? "cursor" : purpose === "sounds" ? "sounds" : "media";
+            if (!(await hasOwnerPermission(actor, uploadPermission))) return json({ error: "You do not have permission to upload this asset." }, 403);
             const [integration] = await db
               .select({ value: platformSettings.value })
               .from(platformSettings)
@@ -238,7 +241,6 @@ export const Route = createFileRoute("/api/owner-settings")({
                 { error: "R2 media uploads are disabled in Integrations." },
                 403,
               );
-            const form = await request.formData();
             const file = form.get("file");
             const accepted = new Set([
               "image/png",
