@@ -11,7 +11,7 @@ export const Route = createFileRoute('/api/music')({
         const [integration] = await db.select({ value: platformSettings.value }).from(platformSettings).where(eq(platformSettings.key, 'integrations')).limit(1)
         const [experience] = await db.select({ value: platformSettings.value }).from(platformSettings).where(eq(platformSettings.key, 'experience')).limit(1)
         const bassBoost = typeof experience?.value.paparazziBass === 'number'
-          ? Math.max(0, Math.min(150, experience.value.paparazziBass))
+          ? Math.max(0, Math.min(200, experience.value.paparazziBass))
           : 110
         if (integration?.value.musicEnabled === false) return json({ enabled: false, src: null, volume: 0, autoplay: false, bassBoost })
         const [settings] = await db

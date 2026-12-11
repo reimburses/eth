@@ -148,16 +148,21 @@ function ExperienceStudio() {
         context = new AudioContext()
         const source = context.createMediaElementSource(audio)
         const filter = context.createBiquadFilter()
+        const sub = context.createBiquadFilter()
         const compressor = context.createDynamicsCompressor()
         filter.type = 'lowshelf'
-        filter.frequency.value = 115
-        filter.gain.value = Math.max(0, Math.min(9, (config.paparazziBass / 100) * 6))
+        filter.frequency.value = 90
+        filter.gain.value = Math.max(0, Math.min(14, (config.paparazziBass / 200) * 14))
+        sub.type = 'peaking'
+        sub.frequency.value = 34
+        sub.Q.value = 0.9
+        sub.gain.value = Math.max(0, Math.min(7, (config.paparazziBass / 200) * 7))
         compressor.threshold.value = -8
         compressor.knee.value = 12
         compressor.ratio.value = 4
         compressor.attack.value = 0.003
         compressor.release.value = 0.18
-        source.connect(filter); filter.connect(compressor); compressor.connect(context.destination)
+        source.connect(filter); filter.connect(sub); sub.connect(compressor); compressor.connect(context.destination)
         await context.resume()
       } catch { context = null }
       audio.addEventListener('ended', () => {
@@ -236,8 +241,8 @@ function ExperienceStudio() {
             {range('paparazziFlashDuration','Flash pulse duration',100,700,'ms')}
             {range('paparazziFlashSpacing','Minimum flash spacing',80,1000,'ms')}
             {range('paparazziSyncOffset','Audio sync offset',-250,250,'ms')}
-            {range('paparazziBass','Music bass depth',0,150,'%')}
-            <p className="-mt-1 mb-3 text-[11px] leading-relaxed text-white/40">Deepens the actual global music and Paparazzi soundtrack. It boosts the song itself, not an extra bass sound. 100% is a strong boost; 0% leaves the track unboosted.</p>
+            {range('paparazziBass','Deep bass + sub-bass',0,200,'%')}
+            <p className="-mt-1 mb-3 text-[11px] leading-relaxed text-white/40">Adds weight to the actual song, including a dedicated deep-sub-bass band. 100% is strong; 200% is maximum impact. Use a lower setting if the mix starts sounding distorted.</p>
             {range('paparazziShutter','Shutter click layer',0,100,'%')}
             {color('paparazziFlashColor','Flash color')}
             {range('paparazziBlackness','Black overlay / darkness',0,100,'%')}
