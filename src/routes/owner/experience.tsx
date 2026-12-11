@@ -8,12 +8,12 @@ export const Route = createFileRoute('/owner/experience')({ component: Experienc
 
 type Config = {
   serverPfpUrl: string; discordInviteUrl: string;
-  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
+  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziGlobalRepeats: number; paparazziSyncPoints: number[]; paparazziShake: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
   ambient: boolean; fog: boolean; vignette: boolean; grain: boolean; portalEnabled: boolean; portalShape: string; portalColor: string;
   parallax: number; scrollZoom: number; montageUrl: string; glitch: boolean; scanlines: boolean; chromatic: boolean; respectReducedMotion: boolean;
   studioHeading: string; studioIntroText: string; previewEyebrow: string; previewHeadline: string; previewDescription: string; previewAction: string; previewTopLeft: string; previewTopRight: string; previewFooterLeft: string; previewFooterRight: string
 }
-const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
+const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziSyncPoints: [], paparazziShake: 82, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
 type Tab = 'atmosphere' | 'portal' | 'motion' | 'paparazzi' | 'finish' | 'type' | 'branding'
 function ExperienceStudio() {
   const [config, setConfig] = useState<Config>(defaults)
@@ -24,6 +24,7 @@ function ExperienceStudio() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [uploadingAudio, setUploadingAudio] = useState(false)
+  const [syncingAudio, setSyncingAudio] = useState(false)
   const previewFlashRef = useRef<HTMLDivElement>(null)
   const previewStageRef = useRef<HTMLDivElement>(null)
   const previewLettersRef = useRef<HTMLDivElement>(null)
@@ -65,6 +66,37 @@ function ExperienceStudio() {
       setNotice('Paparazzi audio uploaded. Publish to make it live.')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Audio upload failed.') }
     finally { setUploadingAudio(false) }
+  }
+  async function syncPaparazziAudio() {
+    if (!config.paparazziAudioUrl) { setError('Upload your MP3 first.'); return }
+    setSyncingAudio(true); setError(''); setNotice('')
+    try {
+      const response = await fetch(config.paparazziAudioUrl)
+      if (!response.ok) throw new Error('Could not read the uploaded audio.')
+      const context = new AudioContext()
+      try {
+        const decoded = await context.decodeAudioData(await response.arrayBuffer())
+        const channel = decoded.getChannelData(0)
+        const hop = Math.max(128, Math.floor(decoded.sampleRate * 0.008))
+        const size = Math.max(256, Math.floor(decoded.sampleRate * 0.016))
+        const energy: number[] = []
+        for (let start = 0; start + size < channel.length; start += hop) {
+          let sum = 0
+          for (let j = start; j < start + size; j += 4) sum += channel[j] * channel[j]
+          energy.push(Math.sqrt(sum / (size / 4)))
+        }
+        const peaks: { at: number; strength: number }[] = []
+        for (let i = 3; i < energy.length - 2; i++) {
+          const rise = energy[i] - energy[i - 3]
+          if (rise > 0.012 && rise >= energy[i + 1] - energy[i - 2] && (!peaks.length || i * hop / decoded.sampleRate - peaks[peaks.length - 1].at > 0.14)) peaks.push({ at: i * hop / decoded.sampleRate, strength: rise })
+        }
+        if (!peaks.length) throw new Error('No clear sound hits detected. Try a sharper shutter or percussion recording.')
+        const selected = peaks.sort((x, y) => y.strength - x.strength).slice(0, Math.max(1, Math.min(24, config.paparazziFlashCount))).sort((x, y) => x.at - y.at)
+        update('paparazziSyncPoints', selected.map(hit => hit.at / decoded.duration))
+        setNotice('Audio analyzed. Sound-hit sync map created. Publish to apply it.')
+      } finally { await context.close() }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Audio analysis failed.') }
+    finally { setSyncingAudio(false) }
   }
   function previewPaparazzi() {
     const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
@@ -186,6 +218,10 @@ function ExperienceStudio() {
             </div>
             {range('paparazziVolume','Audio volume',0,100,'%')}
             {range('paparazziRepeats','Audio repeats',1,12,'×')}
+            {range('paparazziGlobalRepeats','Repeat the entire camera sequence',1,8,'×')}
+            {range('paparazziShake','ETH letter shake strength',0,100,'%')}
+            <button type="button" onClick={() => void syncPaparazziAudio()} disabled={syncingAudio || !config.paparazziAudioUrl} className="mt-3 h-9 rounded-lg border border-white/15 px-3 text-xs disabled:opacity-40">{syncingAudio ? 'Analyzing audio…' : '✦ AI Sync audio & flashes'}</button>
+            <p className="mt-2 text-[11px] text-white/40">{config.paparazziSyncPoints.length ? config.paparazziSyncPoints.length + ' sound hits mapped' : 'No sync map yet'}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={previewPaparazzi} className="h-9 rounded-lg bg-white px-3 text-xs font-semibold text-black">▶ Preview paparazzi burst</button>
               <button type="button" onClick={() => { update('paparazziFlashCount',5); update('paparazziFlashIntensity',92); update('paparazziFlashColor','#F4F7FF'); update('paparazziBlackness',48); update('paparazziPunch',82); update('paparazziVolume',75); update('paparazziRepeats',1) }} className="h-9 rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">Reset camera settings</button>
