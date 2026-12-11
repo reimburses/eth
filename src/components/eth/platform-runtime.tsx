@@ -3,8 +3,8 @@ import { useEffect } from 'react'
 type RuntimeSettings = {
   appearance?: { accent?: string; surface?: string; density?: string; grain?: boolean; vignette?: boolean; siteBackgroundMode?: string; siteBackgroundImage?: string; siteBackgroundBlur?: number; siteBackgroundOpacity?: number; siteBackgroundShade?: number; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }; globalBackground?: { mode?: string; imageUrl?: string; mobileImageUrl?: string; videoUrl?: string; position?: string; size?: string; blur?: number; visibility?: number; darkness?: number; brightness?: number; saturation?: number; scale?: number; tint?: string; tintStrength?: number; vignette?: boolean; grain?: boolean; fixed?: boolean; parallax?: number; scrollZoom?: number; showOnIntro?: boolean; showOnOwner?: boolean; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }
   effects?: { defaultEffect?: string; allowProfileEffects?: boolean; transitions?: boolean }
-  cursor?: { defaultCursor?: string; allowCustomCursor?: boolean; allowTrails?: boolean }
-  sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number }
+  cursor?: { defaultCursor?: string; allowCustomCursor?: boolean; allowTrails?: boolean; imageUrl?: string; enabled?: boolean; size?: number; hotspotX?: number; hotspotY?: number; fallback?: string }
+  sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number; clickEnabled?: boolean; hoverEnabled?: boolean; clickUrl?: string; hoverUrl?: string; clickVolume?: number; hoverVolume?: number }
   integrations?: { discordEnabled?: boolean; presenceEnabled?: boolean; musicEnabled?: boolean; mediaEnabled?: boolean }
   site?: { name?: string; supportContact?: string }
   experience?: {
@@ -21,6 +21,7 @@ export function PlatformRuntime() {
     let active = true
     const refreshExperience = () => window.location.reload()
     window.addEventListener('eth:experience-settings', refreshExperience)
+    window.addEventListener('eth:owner-settings-published', refreshExperience)
     fetch('/api/members?settings=1', { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Platform settings unavailable')
@@ -131,8 +132,33 @@ export function PlatformRuntime() {
         root.dataset.ethDefaultCursor = ['default', 'crosshair', 'glow'].includes(String(cursor.defaultCursor)) ? String(cursor.defaultCursor) : 'default'
         root.dataset.ethCustomCursor = cursor.allowCustomCursor === false ? 'false' : 'true'
         root.dataset.ethCursorTrails = cursor.allowTrails === false ? 'false' : 'true'
+        document.getElementById('eth-global-cursor-style')?.remove()
+        const cursorImageUrl = safeUrl(cursor.imageUrl)
+        if (cursor.enabled === true && cursorImageUrl) {
+          const cursorImage = new Image()
+          cursorImage.onload = () => {
+            if (!active) return
+            const size = Math.max(16, Math.min(128, Number(cursor.size ?? 40)))
+            const canvas = document.createElement('canvas')
+            canvas.width = size; canvas.height = size
+            const context = canvas.getContext('2d')
+            if (!context) return
+            context.drawImage(cursorImage, 0, 0, size, size)
+            const hotspotX = Math.max(0, Math.min(size - 1, Number(cursor.hotspotX ?? 4)))
+            const hotspotY = Math.max(0, Math.min(size - 1, Number(cursor.hotspotY ?? 4)))
+            const fallback = ['auto', 'pointer', 'crosshair'].includes(String(cursor.fallback)) ? String(cursor.fallback) : 'auto'
+            let imageData: string
+            try { imageData = canvas.toDataURL('image/png') } catch { return }
+            const style = document.createElement('style')
+            style.id = 'eth-global-cursor-style'
+            style.textContent = 'html, body, body * { cursor: url("' + imageData + '") ' + hotspotX + ' ' + hotspotY + ', ' + fallback + ' !important; }'
+            document.head.append(style)
+          }
+          cursorImage.src = cursorImageUrl
+        }
 
         const site = settings.site ?? {}
+        if (typeof site.supportContact === 'string') root.dataset.ethSupportContact = site.supportContact.trim().slice(0, 200)
         root.dataset.ethSiteName = typeof site.name === 'string' ? site.name : 'ETH'
         root.dataset.ethSupportContact = typeof site.supportContact === 'string' ? site.supportContact : ''
         const applySiteName = () => {
@@ -162,9 +188,41 @@ export function PlatformRuntime() {
         const montageUrl = typeof experience.montageUrl === 'string' ? experience.montageUrl : ''
         root.dataset.ethSounds = sounds.enabled === false ? 'false' : 'true'
         root.dataset.ethSoundVolume = String(Math.max(0, Math.min(100, Number(sounds.defaultVolume ?? 35))) / 100)
-        root.dataset.ethClickSounds = sounds.allowClickSounds === false ? 'false' : 'true'
-        root.dataset.ethHoverSounds = sounds.allowHoverSounds === false ? 'false' : 'true'
+        root.dataset.ethClickSounds = sounds.clickEnabled === false ? 'false' : 'true'
+        root.dataset.ethHoverSounds = sounds.hoverEnabled === false ? 'false' : 'true'
         root.dataset.ethSoundCooldown = String(Math.max(0, Math.min(5000, Number(sounds.cooldownMs ?? 180))))
+        const clickSoundUrl = safeUrl(sounds.clickUrl)
+        const hoverSoundUrl = safeUrl(sounds.hoverUrl)
+        root.dataset.ethGlobalClickAudio = sounds.enabled !== false && sounds.clickEnabled !== false && clickSoundUrl ? 'true' : 'false'
+        root.dataset.ethGlobalHoverAudio = sounds.enabled !== false && sounds.hoverEnabled !== false && hoverSoundUrl ? 'true' : 'false'
+        const lastGlobalSoundAt = { click: 0, hover: 0 }
+        const playGlobalSound = (kind: 'click' | 'hover', url: string, volume: number) => {
+          if (sounds.enabled === false || !url || volume <= 0) return
+          const now = Date.now()
+          if (now - lastGlobalSoundAt[kind] < Math.max(0, Number(sounds.cooldownMs ?? 180))) return
+          lastGlobalSoundAt[kind] = now
+          const audio = new Audio(url)
+          audio.volume = Math.max(0, Math.min(1, Number(sounds.defaultVolume ?? 35) / 100 * volume / 100))
+          void audio.play().catch(() => undefined)
+        }
+        const soundTargets = 'a, button, [role="button"], input[type="button"], input[type="submit"], summary, [data-eth-sound]'
+        const onGlobalClick = (event: Event) => {
+          if (sounds.clickEnabled === false) return
+          if (event.target instanceof Element && event.target.closest(soundTargets)) playGlobalSound('click', clickSoundUrl, Number(sounds.clickVolume ?? 100))
+        }
+        const onGlobalHover = (event: PointerEvent) => {
+          if (sounds.hoverEnabled === false || !hoverSoundUrl) return
+          if (!(event.target instanceof Element)) return
+          const target = event.target.closest(soundTargets)
+          if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return
+          playGlobalSound('hover', hoverSoundUrl, Number(sounds.hoverVolume ?? 65))
+        }
+        document.addEventListener('click', onGlobalClick, true)
+        document.addEventListener('pointerover', onGlobalHover, true)
+        window.addEventListener('pagehide', () => {
+          document.removeEventListener('click', onGlobalClick, true)
+          document.removeEventListener('pointerover', onGlobalHover, true)
+        }, { once: true })
         if (experience.enabled === true) {
           let atmosphere = document.getElementById('eth-experience-atmosphere')
           if (!atmosphere) {
@@ -220,6 +278,7 @@ export function PlatformRuntime() {
     return () => {
       active = false
       window.removeEventListener('eth:experience-settings', refreshExperience)
+      window.removeEventListener('eth:owner-settings-published', refreshExperience)
     }
   }, [])
   return null

@@ -9,16 +9,19 @@ export type HomepageSettings = {
   description: string
   primaryLabel: string
   primaryUrl: string
-  showCommunityStats: boolean
-  showFeaturedMembers: boolean
+  showHeroEyebrow: boolean
+  showHeroHeadline: boolean
+  showHeroDescription: boolean
+  showPrimaryAction: boolean
+  showMemberCount: boolean
+  membersCountLabel: string
+  membersLoadingText: string
   introBrandLabel: string
   introInviteLabel: string
   introFooterLabel: string
   navMembersLabel: string
   navDiscordLabel: string
   navSignInLabel: string
-  footerTermsLabel: string
-  footerPrivacyLabel: string
   membersTitle: string
   membersSearchPlaceholder: string
   membersBadgeLabel: string
@@ -32,6 +35,11 @@ export type HomepageSettings = {
   membersEmptyLabel: string
   membersEmptyHint: string
   membersClearFiltersLabel: string
+  membersEyebrow: string
+  membersDescription: string
+  membersViewAllLabel: string
+  showMembersSection: boolean
+  showMemberSearch: boolean
   siteBrandLabel: string
 }
 
@@ -41,16 +49,19 @@ const defaults: HomepageSettings = {
   description: '',
   primaryLabel: 'discord.gg/eths',
   primaryUrl: 'https://discord.gg/eths',
-  showCommunityStats: false,
-  showFeaturedMembers: false,
+  showHeroEyebrow: true,
+  showHeroHeadline: true,
+  showHeroDescription: true,
+  showPrimaryAction: true,
+  showMemberCount: true,
+  membersCountLabel: 'MEMBERS',
+  membersLoadingText: 'Loading members…',
   introBrandLabel: 'ETH',
   introInviteLabel: 'discord.gg/eths',
-  introFooterLabel: 'PRIVATE NETWORK / BY INVITATION',
+  introFooterLabel: '',
   navMembersLabel: 'Members',
   navDiscordLabel: 'Discord',
   navSignInLabel: 'Sign in',
-  footerTermsLabel: 'Terms',
-  footerPrivacyLabel: 'Privacy',
   membersTitle: 'Members',
   membersSearchPlaceholder: 'Search members',
   membersBadgeLabel: 'Badge',
@@ -64,6 +75,11 @@ const defaults: HomepageSettings = {
   membersEmptyLabel: 'No members yet.',
   membersEmptyHint: 'Try another search or clear the selected filters.',
   membersClearFiltersLabel: 'Clear filters',
+  membersEyebrow: '',
+  membersDescription: '',
+  membersViewAllLabel: 'VIEW ALL MEMBERS',
+  showMembersSection: true,
+  showMemberSearch: true,
   siteBrandLabel: 'ethereums.me',
 }
 
@@ -84,16 +100,19 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       description: (useMinimalDefaults || savedDescription === 'Invite-only profiles and projects.' ? defaults.description : savedDescription).slice(0, 240),
       primaryLabel: (useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryLabel : savedPrimaryLabel).slice(0, 32),
       primaryUrl: useMinimalDefaults || savedPrimaryLabel === 'Discover' ? defaults.primaryUrl : typeof value.primaryUrl === 'string' && (/^\/(?!\/)/.test(value.primaryUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(value.primaryUrl)) ? value.primaryUrl.slice(0, 200) : defaults.primaryUrl,
-      showCommunityStats: value.showCommunityStats === true,
-      showFeaturedMembers: value.showFeaturedMembers === true,
+      showHeroEyebrow: value.showHeroEyebrow !== false,
+      showHeroHeadline: value.showHeroHeadline !== false,
+      showHeroDescription: value.showHeroDescription !== false,
+      showPrimaryAction: value.showPrimaryAction !== false,
+      showMemberCount: value.showMemberCount !== false,
+      membersCountLabel: typeof value.membersCountLabel === 'string' ? value.membersCountLabel.slice(0, 24) : defaults.membersCountLabel,
+      membersLoadingText: typeof value.membersLoadingText === 'string' && value.membersLoadingText !== 'Members appear as you enter the directory.' ? value.membersLoadingText.slice(0, 120) : defaults.membersLoadingText,
       introBrandLabel: typeof value.introBrandLabel === 'string' ? value.introBrandLabel.slice(0, 32) : defaults.introBrandLabel,
       introInviteLabel: typeof value.introInviteLabel === 'string' ? value.introInviteLabel.slice(0, 80) : defaults.introInviteLabel,
-      introFooterLabel: typeof value.introFooterLabel === 'string' ? value.introFooterLabel.slice(0, 80) : defaults.introFooterLabel,
+      introFooterLabel: typeof value.introFooterLabel === 'string' && value.introFooterLabel !== 'PRIVATE NETWORK / BY INVITATION' && value.introFooterLabel !== 'private group.' ? value.introFooterLabel.slice(0, 80) : defaults.introFooterLabel,
       navMembersLabel: typeof value.navMembersLabel === 'string' ? value.navMembersLabel.slice(0, 32) : defaults.navMembersLabel,
       navDiscordLabel: typeof value.navDiscordLabel === 'string' ? value.navDiscordLabel.slice(0, 32) : defaults.navDiscordLabel,
       navSignInLabel: typeof value.navSignInLabel === 'string' ? value.navSignInLabel.slice(0, 32) : defaults.navSignInLabel,
-      footerTermsLabel: typeof value.footerTermsLabel === 'string' ? value.footerTermsLabel.slice(0, 32) : defaults.footerTermsLabel,
-      footerPrivacyLabel: typeof value.footerPrivacyLabel === 'string' ? value.footerPrivacyLabel.slice(0, 32) : defaults.footerPrivacyLabel,
       membersTitle: typeof value.membersTitle === 'string' ? value.membersTitle.slice(0, 40) : defaults.membersTitle,
       membersSearchPlaceholder: typeof value.membersSearchPlaceholder === 'string' ? value.membersSearchPlaceholder.slice(0, 80) : defaults.membersSearchPlaceholder,
       membersBadgeLabel: typeof value.membersBadgeLabel === 'string' ? value.membersBadgeLabel.slice(0, 32) : defaults.membersBadgeLabel,
@@ -107,6 +126,11 @@ export const getHomepageSettings = createServerFn({ method: 'GET' }).handler(asy
       membersEmptyLabel: typeof value.membersEmptyLabel === 'string' ? value.membersEmptyLabel.slice(0, 100) : defaults.membersEmptyLabel,
       membersEmptyHint: typeof value.membersEmptyHint === 'string' ? value.membersEmptyHint.slice(0, 120) : defaults.membersEmptyHint,
       membersClearFiltersLabel: typeof value.membersClearFiltersLabel === 'string' ? value.membersClearFiltersLabel.slice(0, 32) : defaults.membersClearFiltersLabel,
+      membersEyebrow: typeof value.membersEyebrow === 'string' && value.membersEyebrow !== 'THE NETWORK / PEOPLE' ? value.membersEyebrow.slice(0, 48) : defaults.membersEyebrow,
+      membersDescription: typeof value.membersDescription === 'string' && value.membersDescription !== 'The people behind ETH.' ? value.membersDescription.slice(0, 140) : defaults.membersDescription,
+      membersViewAllLabel: typeof value.membersViewAllLabel === 'string' ? value.membersViewAllLabel.slice(0, 40) : defaults.membersViewAllLabel,
+      showMembersSection: value.showMembersSection !== false,
+      showMemberSearch: value.showMemberSearch !== false,
       siteBrandLabel: typeof value.siteBrandLabel === 'string' ? value.siteBrandLabel.slice(0, 40) : defaults.siteBrandLabel,
 
     }

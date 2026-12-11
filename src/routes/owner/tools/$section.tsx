@@ -4,33 +4,32 @@ import { Check, LoaderCircle, Save } from 'lucide-react'
 
 export const Route = createFileRoute('/owner/tools/$section')({ component: OwnerTool })
 
-type Field = { key: string; label: string; type: 'text' | 'url' | 'textarea' | 'number' | 'toggle' | 'select'; help?: string; options?: string[]; min?: number; max?: number }
+type Field = { key: string; label: string; type: 'text' | 'url' | 'textarea' | 'number' | 'toggle' | 'select' | 'uploadImage' | 'uploadAudio'; help?: string; options?: string[]; min?: number; max?: number }
 type SettingSection = { title: string; description: string; fields: Field[]; defaults: Record<string, unknown> }
 
 const sections: Record<string, SettingSection> = {
-  homepage: { title: 'Homepage', description: 'Control the public ETH homepage content and featured presentation.', fields: [
+  homepage: { title: 'Homepage', description: 'Control the public homepage and member directory.', fields: [
     { key: 'eyebrow', label: 'Eyebrow', type: 'text' }, { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'description', label: 'Description', type: 'textarea' }, { key: 'primaryLabel', label: 'Primary action label', type: 'text' },
-    { key: 'primaryUrl', label: 'Primary action URL', type: 'url', help: 'Use a site path or Discord invite URL.' }, { key: 'showCommunityStats', label: 'Show community statistics', type: 'toggle' },
-    { key: 'showFeaturedMembers', label: 'Show featured members', type: 'toggle' },
+    { key: 'primaryUrl', label: 'Primary action URL', type: 'url', help: 'Use a site path or Discord invite URL.' }, { key: 'showHeroEyebrow', label: 'Show hero eyebrow', type: 'toggle' }, { key: 'showHeroHeadline', label: 'Show hero headline', type: 'toggle' },
+    { key: 'showHeroDescription', label: 'Show hero description', type: 'toggle' }, { key: 'showPrimaryAction', label: 'Show primary action', type: 'toggle' },
     { key: 'introBrandLabel', label: 'Intro brand text', type: 'text' }, { key: 'introInviteLabel', label: 'Intro invite text', type: 'text' },
     { key: 'introFooterLabel', label: 'Intro bottom text', type: 'text' },
     { key: 'navMembersLabel', label: 'Navigation: Members', type: 'text' }, { key: 'navDiscordLabel', label: 'Navigation: Discord', type: 'text' },
     { key: 'navSignInLabel', label: 'Navigation: Sign in', type: 'text' },
-    { key: 'footerTermsLabel', label: 'Footer: Terms', type: 'text' }, { key: 'footerPrivacyLabel', label: 'Footer: Privacy', type: 'text' },
     { key: 'membersTitle', label: 'Members page title', type: 'text' }, { key: 'membersSearchPlaceholder', label: 'Members search placeholder', type: 'text' },
     { key: 'membersBadgeLabel', label: 'Members badge filter label', type: 'text' }, { key: 'membersAllBadgesLabel', label: 'All badges option', type: 'text' },
     { key: 'membersSortRecentLabel', label: 'Sort: recently joined', type: 'text' }, { key: 'membersSortViewsLabel', label: 'Sort: most viewed', type: 'text' },
     { key: 'membersSortLikesLabel', label: 'Sort: most liked', type: 'text' }, { key: 'membersSortAlphaLabel', label: 'Sort: A to Z', type: 'text' },
     { key: 'membersResultsLabel', label: 'Results suffix', type: 'text' }, { key: 'membersNoMatchLabel', label: 'No matches message', type: 'text' },
     { key: 'membersEmptyLabel', label: 'Empty directory message', type: 'text' }, { key: 'membersEmptyHint', label: 'Empty directory hint', type: 'text' },
-    { key: 'membersClearFiltersLabel', label: 'Clear filters label', type: 'text' }, { key: 'siteBrandLabel', label: 'Site brand text', type: 'text' },
-  ], defaults: { eyebrow: 'ETH', headline: 'private group on Discord', description: '', primaryLabel: 'discord.gg/eths', primaryUrl: 'https://discord.gg/eths', showCommunityStats: false, showFeaturedMembers: false, introBrandLabel: 'eth', introInviteLabel: 'discord.gg/eths', introFooterLabel: 'private group.', navMembersLabel: 'Members', navDiscordLabel: 'Discord', navSignInLabel: 'Sign in', footerTermsLabel: 'Terms', footerPrivacyLabel: 'Privacy', membersTitle: 'Members', membersSearchPlaceholder: 'Search members', membersBadgeLabel: 'Badge', membersAllBadgesLabel: 'All badges', membersSortRecentLabel: 'Recently joined', membersSortViewsLabel: 'Most viewed', membersSortLikesLabel: 'Most liked', membersSortAlphaLabel: 'A to Z', membersResultsLabel: 'listed', membersNoMatchLabel: 'No members match those filters.', membersEmptyLabel: 'No members yet.', membersEmptyHint: 'Try another search or clear the selected filters.', membersClearFiltersLabel: 'Clear filters', siteBrandLabel: 'ethereums.me' } },
-  entrance: { title: 'Entrance', description: 'Tune the connection sequence shown before entering ETH.', fields: [
-    { key: 'enabled', label: 'Enable entrance sequence', type: 'toggle' }, { key: 'duration', label: 'Stage duration (ms)', type: 'number', min: 250, max: 10000 },
-    { key: 'title', label: 'Sequence title', type: 'text' }, { key: 'subtitle', label: 'Sequence subtitle', type: 'text' },
-    { key: 'skipLabel', label: 'Enter button label', type: 'text' },
-  ], defaults: { enabled: true, duration: 1200, title: 'Establishing connection', subtitle: 'A private network.', skipLabel: 'Enter ETH' } },
+    { key: 'membersClearFiltersLabel', label: 'Clear filters label', type: 'text' },
+    { key: 'membersEyebrow', label: 'Directory eyebrow', type: 'text' }, { key: 'membersDescription', label: 'Directory description', type: 'text' },
+    { key: 'membersViewAllLabel', label: 'View all members label', type: 'text' },
+    { key: 'showMembersSection', label: 'Show homepage member directory', type: 'toggle' }, { key: 'showMemberSearch', label: 'Show homepage member search', type: 'toggle' },
+    { key: 'showMemberCount', label: 'Show member count', type: 'toggle' }, { key: 'membersCountLabel', label: 'Member count label', type: 'text' }, { key: 'membersLoadingText', label: 'Directory loading text', type: 'text' },
+    { key: 'siteBrandLabel', label: 'Site brand text', type: 'text' },
+  ], defaults: { eyebrow: 'ETH', headline: 'private group on Discord', description: '', primaryLabel: 'discord.gg/eths', primaryUrl: 'https://discord.gg/eths', showHeroEyebrow: true, showHeroHeadline: true, showHeroDescription: true, showPrimaryAction: true, showMemberCount: true, membersCountLabel: 'MEMBERS', membersLoadingText: 'Loading members…', introBrandLabel: 'ETH', introInviteLabel: 'discord.gg/eths', introFooterLabel: '', navMembersLabel: 'Members', navDiscordLabel: 'Discord', navSignInLabel: 'Sign in', membersTitle: 'Members', membersSearchPlaceholder: 'Search members', membersBadgeLabel: 'Badge', membersAllBadgesLabel: 'All badges', membersSortRecentLabel: 'Recently joined', membersSortViewsLabel: 'Most viewed', membersSortLikesLabel: 'Most liked', membersSortAlphaLabel: 'A to Z', membersResultsLabel: 'listed', membersNoMatchLabel: 'No members match those filters.', membersEmptyLabel: 'No members yet.', membersEmptyHint: 'Try another search or clear the selected filters.', membersClearFiltersLabel: 'Clear filters', membersEyebrow: '', membersDescription: '', membersViewAllLabel: 'VIEW ALL MEMBERS', showMembersSection: true, showMemberSearch: true, siteBrandLabel: 'ethereums.me' } },
   appearance: { title: 'Appearance', description: 'Set the platform-wide visual defaults. Manage the site-wide background separately in Global Background.', fields: [
     { key: 'accent', label: 'Accent color', type: 'text', help: 'Hex color, for example #758DEB.' }, { key: 'surface', label: 'Surface style', type: 'select', options: ['near-black', 'soft-black', 'midnight'] },
     { key: 'density', label: 'Interface density', type: 'select', options: ['comfortable', 'compact'] }, { key: 'grain', label: 'Show subtle grain texture', type: 'toggle' },
@@ -75,15 +74,25 @@ const sections: Record<string, SettingSection> = {
     { key: 'allowProfileEffects', label: 'Allow member profile effects', type: 'toggle' },
     { key: 'transitions', label: 'Enable interface transitions', type: 'toggle' },
   ], defaults: { defaultEffect: 'none', allowProfileEffects: true, transitions: true } },
-  cursor: { title: 'Cursor', description: 'Control cursor options available in profile customization.', fields: [
-    { key: 'defaultCursor', label: 'Default cursor', type: 'select', options: ['default', 'crosshair', 'glow'] },
-    { key: 'allowCustomCursor', label: 'Allow custom cursors', type: 'toggle' }, { key: 'allowTrails', label: 'Allow cursor trails', type: 'toggle' },
-  ], defaults: { defaultCursor: 'default', allowCustomCursor: true, allowTrails: true } },
-  sounds: { title: 'Sounds', description: 'Set sound defaults and member customization limits.', fields: [
-    { key: 'enabled', label: 'Enable interface sounds', type: 'toggle' }, { key: 'defaultVolume', label: 'Default volume (0-100)', type: 'number', min: 0, max: 100 },
-    { key: 'allowClickSounds', label: 'Allow click sounds', type: 'toggle' }, { key: 'allowHoverSounds', label: 'Allow hover sounds', type: 'toggle' },
-    { key: 'cooldownMs', label: 'Sound cooldown (ms)', type: 'number', min: 0, max: 5000 },
-  ], defaults: { enabled: true, defaultVolume: 35, allowClickSounds: true, allowHoverSounds: true, cooldownMs: 180 } },
+  cursor: { title: 'Global Cursor', description: 'Set the cursor visitors see across the entire ETH website. Upload your own cursor image and tune its size and click point.', fields: [
+    { key: 'enabled', label: 'Use custom global cursor', type: 'toggle', help: 'When disabled, visitors keep their normal system cursor.' },
+    { key: 'imageUrl', label: 'Cursor image', type: 'uploadImage', help: 'Transparent PNG or WebP works best. Recommended 32–64 px; maximum 128 px.' },
+    { key: 'size', label: 'Cursor size (px)', type: 'number', min: 16, max: 128 },
+    { key: 'hotspotX', label: 'Click point X (px)', type: 'number', min: 0, max: 127 },
+    { key: 'hotspotY', label: 'Click point Y (px)', type: 'number', min: 0, max: 127 },
+    { key: 'fallback', label: 'Fallback cursor', type: 'select', options: ['auto', 'pointer', 'crosshair'] },
+  ], defaults: { enabled: false, imageUrl: '', size: 40, hotspotX: 4, hotspotY: 4, fallback: 'auto' } },
+  sounds: { title: 'Global Sounds', description: 'Upload the click and hover sounds played throughout ETH. These are global site sounds, not profile-specific settings.', fields: [
+    { key: 'enabled', label: 'Enable global interface sounds', type: 'toggle' },
+    { key: 'clickEnabled', label: 'Enable click sound', type: 'toggle' },
+    { key: 'clickUrl', label: 'Click sound MP3', type: 'uploadAudio', help: 'Played when visitors activate links, buttons, and other controls.' },
+    { key: 'clickVolume', label: 'Click volume (0–100)', type: 'number', min: 0, max: 100 },
+    { key: 'hoverEnabled', label: 'Enable hover sound', type: 'toggle' },
+    { key: 'hoverUrl', label: 'Hover sound MP3', type: 'uploadAudio', help: 'Played when visitors move onto links, buttons, and other controls.' },
+    { key: 'hoverVolume', label: 'Hover volume (0–100)', type: 'number', min: 0, max: 100 },
+    { key: 'defaultVolume', label: 'Master volume (0–100)', type: 'number', min: 0, max: 100 },
+    { key: 'cooldownMs', label: 'Minimum time between sounds (ms)', type: 'number', min: 0, max: 5000 },
+  ], defaults: { enabled: true, clickEnabled: true, clickUrl: '', clickVolume: 100, hoverEnabled: true, hoverUrl: '', hoverVolume: 65, defaultVolume: 35, cooldownMs: 180 } },
   discovery: { title: 'Discovery', description: 'Configure public discovery visibility and featured content settings.', fields: [
     { key: 'enabled', label: 'Enable discovery page', type: 'toggle' }, { key: 'showNewMembers', label: 'Show recently joined members', type: 'toggle' },
     { key: 'showFeatured', label: 'Show featured profiles', type: 'toggle' }, { key: 'showProjects', label: 'Show project spotlights', type: 'toggle' },
@@ -106,11 +115,11 @@ const sections: Record<string, SettingSection> = {
     { key: 'description', label: 'Preview description', type: 'textarea', help: 'Shown beneath the title. This replaces the current default ETH description.' },
     { key: 'image', label: 'Preview image URL', type: 'url', help: 'Paste a publicly accessible HTTPS image URL ending in .gif, .png, .jpg, .jpeg or .webp. Animated GIFs are supported. Recommended: 1200 × 630 px.' },
   ], defaults: { title: 'ETH', description: 'A place for your identity. An invite-only home for people, projects and the things they build.', image: '' } },
-  settings: { title: 'Settings', description: 'General platform controls and owner-facing operational preferences.', fields: [
-    { key: 'siteName', label: 'Site name', type: 'text' }, { key: 'maintenanceMode', label: 'Pause member sign-in and invitation redemption', type: 'toggle' },
-    { key: 'allowInvitations', label: 'Allow invitation redemption', type: 'toggle' }, { key: 'defaultProfileVisibility', label: 'Default profile visibility', type: 'select', options: ['draft', 'public', 'unlisted'] },
-    { key: 'supportContact', label: 'Support contact', type: 'text' },
-  ], defaults: { siteName: 'ETH', maintenanceMode: false, allowInvitations: true, defaultProfileVisibility: 'draft', supportContact: '' } },
+  settings: { title: 'Settings', description: 'Live site identity and metadata used across ETH.', fields: [
+    { key: 'siteName', label: 'Site name', type: 'text', help: 'Used in page titles and platform branding.' },
+    { key: 'siteDescription', label: 'Site description', type: 'textarea', help: 'Fallback metadata description when Link Preview does not override it.' },
+    { key: 'supportContact', label: 'Support contact', type: 'text', help: 'Optional email address or HTTPS support link shown in the site footer.' },
+  ], defaults: { siteName: 'ETH', siteDescription: 'private group on Discord', supportContact: '' } },
 }
 
 function OwnerTool() {
@@ -123,6 +132,7 @@ function OwnerTool() {
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
   const [extra, setExtra] = useState<Record<string, unknown> | null>(null)
+  const [uploadingField, setUploadingField] = useState<string | null>(null)
 
   useEffect(() => {
     let live = true
@@ -138,7 +148,18 @@ function OwnerTool() {
       return { ...data, integrationStatus: status.integrations, integrationCheckedAt: status.checkedAt }
     }
     load()
-      .then((data) => { if (!live) return; setError(''); setSaved(false); setExtra(data); if (config) { const all = data.settings as Record<string, Record<string, unknown>> | undefined; setValue({ ...config.defaults, ...(all?.[section] ?? {}) }) } })
+      .then((data) => { if (!live) return; setError(''); setSaved(false); setExtra(data); if (config) { const all = data.settings as Record<string, Record<string, unknown>> | undefined; const saved = { ...config.defaults, ...(all?.[section] ?? {}) }
+          if (section === 'settings' && saved.siteDescription === 'A place for your identity. An invite-only home for people, projects and the things they build.') saved.siteDescription = 'private group on Discord'
+          if (section === 'homepage') {
+            if (saved.headline === 'A private network.' || saved.headline === 'A private corner of the internet') saved.headline = 'private group on Discord'
+            if (saved.description === 'Invite-only profiles and projects.') saved.description = ''
+            if (saved.primaryLabel === 'Discover') { saved.primaryLabel = 'discord.gg/eths'; saved.primaryUrl = 'https://discord.gg/eths' }
+            if (saved.introFooterLabel === 'PRIVATE NETWORK / BY INVITATION' || saved.introFooterLabel === 'private group.') saved.introFooterLabel = ''
+            if (saved.membersEyebrow === 'THE NETWORK / PEOPLE') saved.membersEyebrow = ''
+            if (saved.membersDescription === 'The people behind ETH.') saved.membersDescription = ''
+            if (saved.membersLoadingText === 'Members appear as you enter the directory.') saved.membersLoadingText = 'Loading members…'
+          }
+          setValue(saved) } })
       .catch((cause: unknown) => { if (live) setError(cause instanceof Error ? cause.message : 'Could not load data.') })
       .finally(() => { if (live) setLoadedSection(section) })
     return () => { live = false }
@@ -146,6 +167,28 @@ function OwnerTool() {
 
   const title = config?.title ?? ({ audit: 'Audit log', analytics: 'Analytics', media: 'Media library' } as Record<string, string>)[section] ?? 'Owner tools'
   const description = config?.description ?? ({ audit: 'A record of owner actions and platform changes.', analytics: 'First-party platform metrics from the ETH database.', media: 'Manage assets stored for ETH profiles and global experiences.' } as Record<string, string>)[section] ?? 'Owner tools and platform controls.'
+  const uploadSettingAsset = async (fieldKey: string, file?: File) => {
+    if (!file) return
+    const isImage = file.type.startsWith('image/')
+    const isAudio = file.type.startsWith('audio/')
+    if ((fieldKey === 'imageUrl' && !isImage) || (fieldKey !== 'imageUrl' && !isAudio)) {
+      setError(fieldKey === 'imageUrl' ? 'Choose an image file.' : 'Choose an audio file.')
+      return
+    }
+    setUploadingField(fieldKey); setError(''); setSaved(false)
+    try {
+      const form = new FormData()
+      form.set('file', file)
+      form.set('purpose', section === 'cursor' ? 'cursor' : 'sounds')
+      const response = await fetch('/api/owner-settings', { method: 'POST', body: form })
+      const data = await response.json() as { asset?: { url?: string }; error?: string }
+      if (!response.ok || !data.asset?.url) throw new Error(data.error ?? 'Upload failed.')
+      setValue(current => ({ ...current, [fieldKey]: data.asset!.url }))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Upload failed.')
+    } finally { setUploadingField(null) }
+  }
+
   const save = async () => {
     setSaving(true); setError(''); setSaved(false)
     try {
@@ -153,6 +196,7 @@ function OwnerTool() {
       const data = await response.json() as { error?: string }
       if (!response.ok) throw new Error(data.error ?? 'Save failed.')
       setSaved(true)
+      window.dispatchEvent(new CustomEvent('eth:owner-settings-published'))
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Save failed.') }
     finally { setSaving(false) }
   }
@@ -162,7 +206,7 @@ function OwnerTool() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[.16em] text-text-3">Control / {section}</p><h1 className="mt-1 text-lg font-semibold tracking-tight">{title}</h1><p className="mt-1 max-w-2xl text-sm text-text-2">{description}</p></div>{config && <button onClick={save} disabled={saving || loading} className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-3 text-xs font-medium text-background disabled:opacity-50">{saving ? <LoaderCircle className="size-3.5 animate-spin" /> : saved ? <Check className="size-3.5" /> : <Save className="size-3.5" />}{saving ? 'Saving' : saved ? 'Saved' : 'Save changes'}</button>}</div>
     {error && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-sm text-rose-200">{error}</p>}
-    {loading ? <div className="rounded-xl border border-border p-8 text-sm text-text-3">Loading…</div> : config ? <div className="max-w-3xl divide-y divide-border rounded-xl border border-border bg-eth-bg-2">{config.fields.map((field) => <div key={field.key} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 sm:max-w-[48%]"><label htmlFor={field.key} className="text-sm font-medium">{field.label}</label>{field.help && <p className="mt-1 text-xs text-text-3">{field.help}</p>}</div><div className="w-full sm:max-w-sm">{field.type === 'toggle' ? <button id={field.key} type="button" role="switch" aria-checked={value[field.key] === true} onClick={() => setValue((current) => ({ ...current, [field.key]: current[field.key] !== true }))} className={`relative h-6 w-11 rounded-full transition-colors ${value[field.key] === true ? 'bg-[#758DEB]' : 'bg-white/15'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${value[field.key] === true ? 'left-6' : 'left-1'}`} /></button> : field.type === 'textarea' ? <textarea id={field.key} value={String(value[field.key] ?? '')} onChange={(event) => setValue((current) => ({ ...current, [field.key]: event.target.value }))} rows={3} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#758DEB]" /> : field.type === 'select' ? <select id={field.key} value={String(value[field.key] ?? '')} onChange={(event) => setValue((current) => ({ ...current, [field.key]: event.target.value }))} className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-[#758DEB]">{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input id={field.key} type={field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text'} min={field.min} max={field.max} value={String(value[field.key] ?? '')} onChange={(event) => setValue((current) => ({ ...current, [field.key]: field.type === 'number' ? Number(event.target.value) : event.target.value }))} className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-[#758DEB]" />}</div></div>)}</div> : <ToolData section={section} data={extra} />}
+    {loading ? <div className="rounded-xl border border-border p-8 text-sm text-text-3">Loading…</div> : config ? <div className="max-w-3xl divide-y divide-border rounded-xl border border-border bg-eth-bg-2">{config.fields.map((field) => <div key={field.key} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 sm:max-w-[48%]"><label htmlFor={field.key} className="text-sm font-medium">{field.label}</label>{field.help && <p className="mt-1 text-xs text-text-3">{field.help}</p>}</div><div className="w-full sm:max-w-sm">{field.type === 'uploadImage' || field.type === 'uploadAudio' ? <div className="space-y-2"><label className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border px-3 text-xs hover:bg-white/5">{uploadingField === field.key ? 'Uploading…' : field.type === 'uploadImage' ? 'Upload cursor image' : 'Upload MP3'}<input className="sr-only" type="file" accept={field.type === 'uploadImage' ? 'image/png,image/webp' : 'audio/mpeg'} disabled={uploadingField !== null} onChange={event => { void uploadSettingAsset(field.key, event.currentTarget.files?.[0]); event.currentTarget.value = '' }} /></label>{typeof value[field.key] === 'string' && String(value[field.key]).length > 0 && <div className="flex items-center gap-3 rounded-md border border-border bg-background/60 p-2">{field.type === 'uploadImage' ? <img src={String(value[field.key])} alt="Cursor preview" style={{ width: Math.max(16, Math.min(128, Number(value.size ?? 40))), height: Math.max(16, Math.min(128, Number(value.size ?? 40))) }} className="object-contain" /> : <audio controls preload="none" src={String(value[field.key])} className="h-8 min-w-0 max-w-full" />}<button type="button" onClick={() => setValue(current => ({ ...current, [field.key]: '' }))} className="text-xs text-text-3 hover:text-foreground">Remove</button></div>}</div> : field.type === 'toggle' ? <button id={field.key} type="button" role="switch" aria-checked={value[field.key] === true} onClick={() => setValue((current) => ({ ...current, [field.key]: current[field.key] !== true }))} className={`relative h-6 w-11 rounded-full transition-colors ${value[field.key] === true ? 'bg-[#758DEB]' : 'bg-white/15'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${value[field.key] === true ? 'left-6' : 'left-1'}`} /></button> : field.type === 'textarea' ? <textarea id={field.key} value={String(value[field.key] ?? '')} onChange={(event) => setValue((current) => ({ ...current, [field.key]: event.target.value }))} rows={3} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#758DEB]" /> : field.type === 'select' ? <select id={field.key} value={String(value[field.key] ?? '')} onChange={(event) => setValue((current) => ({ ...current, [field.key]: event.target.value }))} className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-[#758DEB]">{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input id={field.key} type={field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text'} min={field.min} max={field.max} value={String(value[field.key] ?? '')} onChange={(event) => setValue((current) => ({ ...current, [field.key]: field.type === 'number' ? Number(event.target.value) : event.target.value }))} className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-[#758DEB]" />}</div></div>)}</div> : <ToolData section={section} data={extra} />}
     {!loading && section === 'appearance' && <a href="/owner/tools/globalBackground" className="block max-w-3xl rounded-xl border border-white/10 bg-white/[.035] p-4 transition hover:border-white/20 hover:bg-white/[.055]"><p className="text-sm font-medium">Global Background <span className="ml-2 text-xs text-text-3">Open controls ↗</span></p><p className="mt-1 text-xs text-text-3">Image and video, blur, darkness, color, motion, mobile crop, and page visibility.</p></a>}
     {!loading && section === 'seo' && typeof value.image === 'string' && value.image.trim() && <section className="max-w-3xl rounded-xl border border-border bg-eth-bg-2 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-medium">Link preview image</h2><p className="mt-1 text-xs text-text-3">This preview updates as you edit the URL. GIF animation is visible here and may animate in supported Discord embeds.</p></div><span className="rounded-md border border-border px-2 py-1 text-[10px] text-text-3">{value.image.toLowerCase().split('?')[0].endsWith('.gif') ? 'GIF' : 'IMAGE'}</span></div><img src={value.image} alt="Discord link preview" className="mt-3 max-h-64 w-full rounded-lg border border-border bg-background object-contain" onError={(event) => { event.currentTarget.style.display = 'none' }} /></section>}
     {!loading && section === 'reactions' && <section className="max-w-3xl rounded-xl border border-border bg-eth-bg-2 p-4"><h2 className="text-sm font-medium">Recorded reactions</h2>{((extra?.reactions as { kind: string; total: number }[] | undefined) ?? []).length ? <div className="mt-3 flex flex-wrap gap-2">{(extra?.reactions as { kind: string; total: number }[]).map((item) => <span key={item.kind} className="rounded-md border border-border px-3 py-2 text-xs"><span className="capitalize">{item.kind}</span><strong className="ml-3 font-mono">{item.total.toLocaleString('en')}</strong></span>)}</div> : <p className="mt-2 text-sm text-text-3">No reactions have been recorded yet.</p>}</section>}

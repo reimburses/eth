@@ -6,6 +6,7 @@ export function SiteFooter() {
   const [node, setNode] = useState('ch-zrh-eth-038')
   const [musicTitle, setMusicTitle] = useState('')
   const [musicArtist, setMusicArtist] = useState('')
+  const [supportContact, setSupportContact] = useState('')
   const [copied, setCopied] = useState(false)
   const wordmarkRef = useRef<HTMLAnchorElement>(null)
 
@@ -15,6 +16,7 @@ export function SiteFooter() {
       setNode(root.ethFooterNode || 'ch-zrh-eth-038')
       setMusicTitle(root.ethFooterMusicTitle || '')
       setMusicArtist(root.ethFooterMusicArtist || '')
+      setSupportContact(root.ethSupportContact || '')
     }
     syncNode()
     window.addEventListener('eth:platform-settings', syncNode)
@@ -60,6 +62,7 @@ export function SiteFooter() {
           </div>
           {musicTitle && <div className="eth-invite-footer__music"><span>Music</span><span>{musicTitle}{musicArtist ? ` by ${musicArtist}` : ''}</span></div>}
           <div className="eth-invite-footer__status">
+            {supportContact && <a className="eth-invite-footer__copy" href={/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportContact) ? `mailto:${supportContact}` : /^https:\/\//i.test(supportContact) ? supportContact : undefined} target={/^https:\/\//i.test(supportContact) ? '_blank' : undefined} rel="noreferrer">Support</a>}
             <button type="button" className="eth-invite-footer__copy" onClick={() => void copyInvite()}>
               {copied ? 'Copied' : 'Copy invite link'}
             </button>

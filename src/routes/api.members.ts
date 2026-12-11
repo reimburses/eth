@@ -15,17 +15,34 @@ export const Route = createFileRoute('/api/members')({
         try {
           rows = await db.select({ key: platformSettings.key, value: platformSettings.value })
             .from(platformSettings)
-            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'globalBackground', 'entrance', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
+            .where(inArray(platformSettings.key, ['homepage', 'discovery', 'appearance', 'globalBackground', 'templates', 'effects', 'cursor', 'sounds', 'integrations', 'settings', 'arcade', 'experience']))
           badgeDefinitions = await db.select({ id: badges.id, name: badges.name, description: badges.description, color: badges.color, variant: badges.variant }).from(badges).where(eq(badges.visible, true)).orderBy(asc(badges.name))
         } catch {
           // Keep the public directory available while a deployment is awaiting its settings migration.
         }
         const saved = Object.fromEntries(rows.map((row) => [row.key, row.value])) as Record<string, Record<string, unknown>>
+        const safeHex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
+        const safeString = (value: unknown, fallback: string, max: number) => typeof value === 'string' ? value.slice(0, max) : fallback
+        const safeAssetUrl = (value: unknown) => {
+          const candidate = safeString(value, '', 1000).trim()
+          return /^https:\/\//i.test(candidate) || /^\/(?!\/)/.test(candidate) ? candidate : ''
+        }
+        const boundedNumber = (value: unknown, fallback: number, min: number, max: number) =>
+          typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
         const homepage = saved.homepage ?? {}
+        const useMinimalHomepageDefaults = homepage.headline === 'A private network.' || homepage.headline === 'A private corner of the internet'
+        const homepageHeadline = useMinimalHomepageDefaults ? 'private group on Discord' : safeString(homepage.headline, 'private group on Discord', 100)
+        const homepageDescription = useMinimalHomepageDefaults || homepage.description === 'Invite-only profiles and projects.' ? '' : safeString(homepage.description, '', 240)
+        const homepagePrimaryLabel = useMinimalHomepageDefaults || homepage.primaryLabel === 'Discover' ? 'discord.gg/eths' : safeString(homepage.primaryLabel, 'discord.gg/eths', 32)
+        const rawHomepageUrl = typeof homepage.primaryUrl === 'string' ? homepage.primaryUrl : 'https://discord.gg/eths'
+        const homepagePrimaryUrl = useMinimalHomepageDefaults || homepage.primaryLabel === 'Discover'
+          ? 'https://discord.gg/eths'
+          : /^\/(?!\/)/.test(rawHomepageUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(rawHomepageUrl)
+            ? rawHomepageUrl.slice(0, 200)
+            : 'https://discord.gg/eths'
         const discovery = saved.discovery ?? {}
         const appearance = saved.appearance ?? {}
         const globalBackground = saved.globalBackground ?? {}
-        const entrance = saved.entrance ?? {}
         const templates = saved.templates ?? {}
         const effects = saved.effects ?? {}
         const cursor = saved.cursor ?? {}
@@ -38,14 +55,6 @@ export const Route = createFileRoute('/api/members')({
         if (!supportContact) {
           try { const url = new URL(supportCandidate); if (url.protocol === 'https:' && !url.username && !url.password) supportContact = url.toString() } catch { /* invalid support URL */ }
         }
-        const safeHex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
-        const safeString = (value: unknown, fallback: string, max: number) => typeof value === 'string' ? value.slice(0, max) : fallback
-        const safeAssetUrl = (value: unknown) => {
-          const candidate = safeString(value, '', 1000).trim()
-          return /^https:\/\//i.test(candidate) || /^\/(?!\/)/.test(candidate) ? candidate : ''
-        }
-        const boundedNumber = (value: unknown, fallback: number, min: number, max: number) =>
-          typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
         return json({
           members,
           badgeDefinitions,
@@ -106,13 +115,43 @@ export const Route = createFileRoute('/api/members')({
               previewFooterRight: safeString(saved.experience?.previewFooterRight, '01 / 04', 24),
             },
             homepage: {
-              eyebrow: typeof homepage.eyebrow === 'string' ? homepage.eyebrow.slice(0, 40) : 'ETH',
-              headline: typeof homepage.headline === 'string' ? homepage.headline.slice(0, 100) : 'A private network.',
-              description: typeof homepage.description === 'string' ? homepage.description.slice(0, 240) : 'Invite-only profiles and projects.',
-              primaryLabel: typeof homepage.primaryLabel === 'string' ? homepage.primaryLabel.slice(0, 32) : 'Discover',
-              primaryUrl: typeof homepage.primaryUrl === 'string' && /^\/(?!\/)/.test(homepage.primaryUrl) ? homepage.primaryUrl.slice(0, 120) : '/discover',
-              showCommunityStats: homepage.showCommunityStats !== false,
-              showFeaturedMembers: homepage.showFeaturedMembers !== false,
+              eyebrow: safeString(homepage.eyebrow, 'ETH', 40),
+              headline: homepageHeadline,
+              description: homepageDescription,
+              primaryLabel: homepagePrimaryLabel,
+              primaryUrl: homepagePrimaryUrl,
+              showHeroEyebrow: homepage.showHeroEyebrow !== false,
+              showHeroHeadline: homepage.showHeroHeadline !== false,
+              showHeroDescription: homepage.showHeroDescription !== false,
+              showPrimaryAction: homepage.showPrimaryAction !== false,
+              showMemberCount: homepage.showMemberCount !== false,
+              membersCountLabel: safeString(homepage.membersCountLabel, 'MEMBERS', 24),
+              membersLoadingText: homepage.membersLoadingText === 'Members appear as you enter the directory.' ? 'Loading members…' : safeString(homepage.membersLoadingText, 'Loading members…', 120),
+              introBrandLabel: safeString(homepage.introBrandLabel, 'ETH', 32),
+              introInviteLabel: safeString(homepage.introInviteLabel, 'discord.gg/eths', 80),
+              introFooterLabel: ['PRIVATE NETWORK / BY INVITATION', 'private group.'].includes(String(homepage.introFooterLabel ?? '')) ? '' : safeString(homepage.introFooterLabel, '', 80),
+              navMembersLabel: safeString(homepage.navMembersLabel, 'Members', 32),
+              navDiscordLabel: safeString(homepage.navDiscordLabel, 'Discord', 32),
+              navSignInLabel: safeString(homepage.navSignInLabel, 'Sign in', 32),
+              membersTitle: safeString(homepage.membersTitle, 'Members', 40),
+              membersSearchPlaceholder: safeString(homepage.membersSearchPlaceholder, 'Search members', 80),
+              membersBadgeLabel: safeString(homepage.membersBadgeLabel, 'Badge', 32),
+              membersAllBadgesLabel: safeString(homepage.membersAllBadgesLabel, 'All badges', 32),
+              membersSortRecentLabel: safeString(homepage.membersSortRecentLabel, 'Recently joined', 32),
+              membersSortViewsLabel: safeString(homepage.membersSortViewsLabel, 'Most viewed', 32),
+              membersSortLikesLabel: safeString(homepage.membersSortLikesLabel, 'Most liked', 32),
+              membersSortAlphaLabel: safeString(homepage.membersSortAlphaLabel, 'A to Z', 32),
+              membersResultsLabel: safeString(homepage.membersResultsLabel, 'listed', 32),
+              membersNoMatchLabel: safeString(homepage.membersNoMatchLabel, 'No members match those filters.', 100),
+              membersEmptyLabel: safeString(homepage.membersEmptyLabel, 'No members yet.', 100),
+              membersEmptyHint: safeString(homepage.membersEmptyHint, 'Try another search or clear the selected filters.', 120),
+              membersClearFiltersLabel: safeString(homepage.membersClearFiltersLabel, 'Clear filters', 32),
+              membersEyebrow: homepage.membersEyebrow === 'THE NETWORK / PEOPLE' ? '' : safeString(homepage.membersEyebrow, '', 48),
+              membersDescription: homepage.membersDescription === 'The people behind ETH.' ? '' : safeString(homepage.membersDescription, '', 140),
+              membersViewAllLabel: safeString(homepage.membersViewAllLabel, 'VIEW ALL MEMBERS', 40),
+              showMembersSection: homepage.showMembersSection !== false,
+              showMemberSearch: homepage.showMemberSearch !== false,
+              siteBrandLabel: safeString(homepage.siteBrandLabel, 'ethereums.me', 40),
             },
             discovery: {
               enabled: discovery.enabled !== false,
@@ -128,13 +167,6 @@ export const Route = createFileRoute('/api/members')({
               grain: appearance.grain !== false,
               vignette: appearance.vignette !== false,
             },
-            entrance: {
-              enabled: entrance.enabled !== false,
-              duration: typeof entrance.duration === 'number' ? Math.max(250, Math.min(10000, Math.floor(entrance.duration))) : 1200,
-              title: safeString(entrance.title, 'Establishing connection', 80),
-              subtitle: safeString(entrance.subtitle, 'A private network.', 120),
-              skipLabel: safeString(entrance.skipLabel, 'Enter ETH', 24),
-            },
             templates: {
               defaultLayout: ['default', 'portfolio', 'minimal'].includes(String(templates.defaultLayout)) ? templates.defaultLayout : 'default',
               enabledLayouts: safeString(templates.enabledLayouts, 'default, portfolio, minimal', 100),
@@ -147,21 +179,33 @@ export const Route = createFileRoute('/api/members')({
               transitions: effects.transitions !== false,
             },
             cursor: {
+              enabled: cursor.enabled === true,
+              imageUrl: safeAssetUrl(cursor.imageUrl),
+              size: boundedNumber(cursor.size, 40, 16, 128),
+              hotspotX: boundedNumber(cursor.hotspotX, 4, 0, 127),
+              hotspotY: boundedNumber(cursor.hotspotY, 4, 0, 127),
+              fallback: ['auto', 'pointer', 'crosshair'].includes(String(cursor.fallback)) ? cursor.fallback : 'auto',
               defaultCursor: ['default', 'crosshair', 'glow'].includes(String(cursor.defaultCursor)) ? cursor.defaultCursor : 'default',
               allowCustomCursor: cursor.allowCustomCursor !== false,
               allowTrails: cursor.allowTrails !== false,
             },
             sounds: {
               enabled: sounds.enabled !== false,
-              defaultVolume: typeof sounds.defaultVolume === 'number' ? Math.max(0, Math.min(100, sounds.defaultVolume)) : 35,
+              defaultVolume: boundedNumber(sounds.defaultVolume, 35, 0, 100),
+              clickEnabled: sounds.clickEnabled !== false,
+              clickUrl: safeAssetUrl(sounds.clickUrl),
+              clickVolume: boundedNumber(sounds.clickVolume, 100, 0, 100),
+              hoverEnabled: sounds.hoverEnabled !== false,
+              hoverUrl: safeAssetUrl(sounds.hoverUrl),
+              hoverVolume: boundedNumber(sounds.hoverVolume, 65, 0, 100),
               allowClickSounds: sounds.allowClickSounds !== false,
               allowHoverSounds: sounds.allowHoverSounds !== false,
-              cooldownMs: typeof sounds.cooldownMs === 'number' ? Math.max(0, Math.min(5000, sounds.cooldownMs)) : 180,
+              cooldownMs: boundedNumber(sounds.cooldownMs, 180, 0, 5000),
             },
             site: {
               name: safeString(siteSettings.siteName, 'ETH', 40),
+              description: siteSettings.siteDescription === 'A place for your identity. An invite-only home for people, projects and the things they build.' ? 'private group on Discord' : safeString(siteSettings.siteDescription, 'private group on Discord', 240),
               supportContact,
-              defaultProfileVisibility: ['draft', 'public', 'unlisted'].includes(String(siteSettings.defaultProfileVisibility)) ? siteSettings.defaultProfileVisibility : 'draft',
             },
             integrations: {
               discordEnabled: integrations.discordEnabled !== false,

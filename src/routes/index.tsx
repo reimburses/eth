@@ -410,7 +410,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <EthMark className="size-4" /> {homepage.siteBrandLabel}
         </Link>
         <nav className="flex items-center gap-1 text-xs sm:gap-2 sm:text-sm" aria-label="Main">
-          {homepage.navMembersLabel && <a href="#homepage-members" className="eth-nav-link">{homepage.navMembersLabel}</a>}
+          {homepage.showMembersSection && homepage.navMembersLabel && <a href="#homepage-members" className="eth-nav-link">{homepage.navMembersLabel}</a>}
           {homepage.navDiscordLabel && <a href={discordInviteUrl} target="_blank" rel="noreferrer" className="eth-nav-link">{homepage.navDiscordLabel}</a>}
           {homepage.navSignInLabel && <Link to="/login" className="eth-button eth-button-secondary ml-1">{homepage.navSignInLabel}</Link>}
         </nav>
@@ -420,11 +420,11 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div className="eth-home-hero__main">
             <h1 id="eth-home-title" className={cn('eth-home-hero__title', visible && 'eth-rise')}>
               <EthMark />
-              {homepage.eyebrow && <span className="mr-[-0.08em]">{homepage.eyebrow}</span>}
+              {homepage.showHeroEyebrow && homepage.eyebrow && <span className="mr-[-0.08em]">{homepage.eyebrow}</span>}
             </h1>
-            {homepage.headline && <p className="eth-home-hero__headline">{homepage.headline}</p>}
-            {homepage.description && <p className="eth-home-hero__description">{homepage.description}</p>}
-            {homepage.primaryLabel && <div className="eth-home-hero__actions">
+            {homepage.showHeroHeadline && homepage.headline && <p className="eth-home-hero__headline">{homepage.headline}</p>}
+            {homepage.showHeroDescription && homepage.description && <p className="eth-home-hero__description">{homepage.description}</p>}
+            {homepage.showPrimaryAction && homepage.primaryLabel && <div className="eth-home-hero__actions">
               <a href={homepage.primaryUrl || 'https://discord.gg/eths'} target={homepage.primaryUrl?.startsWith('https://') ? '_blank' : undefined} rel={homepage.primaryUrl?.startsWith('https://') ? 'noreferrer' : undefined} className="eth-button eth-button-primary">
                 {homepage.primaryLabel} <ArrowUpRight className="size-3.5" />
               </a>
@@ -432,22 +432,22 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           </div>
         </div>
       </section>
-      <section id="homepage-members" ref={membersRef} className="eth-home-members scroll-mt-24" aria-labelledby="homepage-members-title">
+      {homepage.showMembersSection && <section id="homepage-members" ref={membersRef} className="eth-home-members scroll-mt-24" aria-labelledby="homepage-members-title">
         <div className="eth-home-members__inner">
           <div className="eth-home-members__heading">
-            <div><p className="eth-home-members__eyebrow">THE NETWORK / PEOPLE</p><h2 id="homepage-members-title">Members</h2><p className="eth-home-members__description">The people behind ETH.</p></div>
-            <span className="eth-home-members__count">{membersLoaded ? members.length : '—'} MEMBERS</span>
+            <div>{homepage.membersEyebrow && <p className="eth-home-members__eyebrow">{homepage.membersEyebrow}</p>}<h2 id="homepage-members-title">{homepage.membersTitle}</h2>{homepage.membersDescription && <p className="eth-home-members__description">{homepage.membersDescription}</p>}</div>
+            {homepage.showMemberCount && <span className="eth-home-members__count">{membersLoaded ? members.length : '—'} {homepage.membersCountLabel}</span>}
           </div>
-          {membersLoaded && members.length > 6 && <div className="mb-5"><input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Search members" aria-label="Search members" className="h-9 w-full max-w-xs rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/25" /></div>}
-          {!membersLoaded ? <div className="eth-home-members__placeholder"><span />Members appear as you enter the directory.</div> : filteredMembers.length ? (
+          {homepage.showMemberSearch && membersLoaded && <div className="mb-5"><input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder={homepage.membersSearchPlaceholder} aria-label="Search members" className="h-9 w-full max-w-xs rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/25" /></div>}
+          {!membersLoaded ? <div className="eth-home-members__placeholder"><span />{homepage.membersLoadingText}</div> : filteredMembers.length ? (
             <div className="eth-home-members__grid">
               {filteredMembers.slice(0, memberCount).map((member) => <Link key={member.id} to="/$username" params={{ username: member.username }} className="eth-home-member-card"><Avatar name={member.discord?.globalName ?? member.displayName} accent={member.accent} url={member.avatarUrl || member.discord?.avatarUrl} size="lg" /><div className="eth-home-member-card__info"><strong>{member.displayName}</strong><span>{member.username}</span><BadgeRow ids={member.badges} definitions={member.badgeDetails} max={4} compact /></div><ArrowUpRight className="eth-home-member-card__arrow size-4" /></Link>)}
             </div>
-          ) : <div className="eth-home-members__placeholder"><Users className="size-4" />{memberSearch ? 'No matching members.' : 'No members to display.'}</div>}
+          ) : <div className="eth-home-members__placeholder"><Users className="size-4" />{memberSearch ? homepage.membersNoMatchLabel : homepage.membersEmptyLabel}</div>}
           {filteredMembers.length > memberCount && <div data-members-load-more className="eth-home-members__more" />}
-          <Link to="/members" className="eth-home-members__all">VIEW ALL MEMBERS <ArrowUpRight className="size-3.5" /></Link>
+          <Link to="/members" className="eth-home-members__all">{homepage.membersViewAllLabel} <ArrowUpRight className="size-3.5" /></Link>
         </div>
-      </section>
+      </section>}
       <SiteFooter />
     </div>
   )
