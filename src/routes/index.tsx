@@ -149,24 +149,25 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const count = Math.max(1, Math.min(12, Math.round(experience.paparazziFlashCount ?? 5)))
     const intensity = Math.max(0, Math.min(1, (experience.paparazziFlashIntensity ?? 92) / 100))
     const repeats = Math.max(1, Math.min(12, Math.round(experience.paparazziRepeats ?? 1)))
+    const globalRepeats = Math.max(1, Math.min(8, Math.round(experience.paparazziGlobalRepeats ?? 1)))
+    const totalPlays = repeats * globalRepeats
     const volume = Math.max(0, Math.min(1, (experience.paparazziVolume ?? 75) / 100))
-    const punch = Math.max(0, Math.min(1, (experience.paparazziPunch ?? 82) / 100))
+    const punch = Math.max(0, Math.min(1, (experience.paparazziShake ?? experience.paparazziPunch ?? 82) / 100))
     const scheduleFlashes = (durationMs: number) => {
       const flashLayer = impactFlashRef.current
       if (!flashLayer || intensity <= 0) return
-      const spacing = count > 1 ? Math.max(0, durationMs - 150) / (count - 1) : 0
-      for (let index = 0; index < count; index++) {
-        const peak = intensity * (index % 3 === 1 ? .82 : 1)
-        flashLayer.animate([
-          { opacity: 0, offset: 0 },
-          { opacity: peak, offset: .12 },
-          { opacity: 0, offset: 1 },
-        ], {
-          duration: 150,
-          delay: 35 + index * spacing,
-          easing: 'linear',
-          fill: 'none',
-        })
+      const syncPoints = Array.isArray(experience.paparazziSyncPoints) ? experience.paparazziSyncPoints.slice(0, count) : []
+      const points = syncPoints.length ? syncPoints : Array.from({ length: count }, (_, index) => count > 1 ? index / (count - 1) : .5)
+      const cycleDuration = durationMs / totalPlays
+      for (let cycle = 0; cycle < totalPlays; cycle++) {
+        for (let index = 0; index < points.length; index++) {
+          const peak = intensity * (index % 3 === 1 ? .82 : 1)
+          flashLayer.animate([
+            { opacity: 0, offset: 0 },
+            { opacity: peak, offset: .12 },
+            { opacity: 0, offset: 1 },
+          ], { duration: 150, delay: 35 + cycle * cycleDuration + points[index] * Math.max(0, cycleDuration - 150), easing: 'linear', fill: 'none' })
+        }
       }
     }
     const playCustom = () => {
@@ -181,12 +182,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         if (!audio || flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
         flashesScheduled = true
         // Spread the configured flash count across every requested play of the uploaded clip.
-        scheduleFlashes(audio.duration * repeats * 1000)
+        scheduleFlashes(audio.duration * totalPlays * 1000)
       }
       audio.addEventListener('loadedmetadata', syncFlashesToAudio, { once: true })
       audio.addEventListener('ended', () => {
         played += 1
-        if (played < repeats && audio) { audio.currentTime = 0; void audio.play().catch(() => {}) }
+        if (played < totalPlays && audio) { audio.currentTime = 0; void audio.play().catch(() => {}) }
       })
       void audio.play().then(() => {
         syncFlashesToAudio()
@@ -258,7 +259,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       if (audio) { audio.pause(); audio.src = '' }
       if (context) void context.close()
     }
-  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch])
+  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
