@@ -190,7 +190,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
     const triggerImpact = (doFlash: boolean, doShake: boolean) => { if (doFlash) triggerFlash(); if (doShake) triggerShake(); triggerBass(); triggerShutter() }
     const startAudioSync = (element: HTMLAudioElement) => {
-      let fi = 0, si = 0
+      let fi = 0, si = 0, lastFlashAt = -Infinity
       const tick = () => {
         if (element !== audio || element.paused || !Number.isFinite(element.duration) || element.duration <= 0) return
         const time = element.currentTime
@@ -202,7 +202,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         }
         firstFrame = requestAnimationFrame(tick)
       }
-      return { tick, reset: () => { fi = 0; si = 0 } }
+      return { tick, reset: () => { fi = 0; si = 0; lastFlashAt = -Infinity } }
     }
     const playCustom = () => {
       if (!experience.paparazziAudioUrl || unlocked) return
@@ -234,10 +234,18 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       }
       }
     }
+    const syntheticTimers: number[] = []
+    const scheduleSyntheticImpacts = () => {
+      const spacing = count > 1 ? 1.27 / (count - 1) : .635
+      for (let cycle = 0; cycle < totalPlays; cycle++) for (let index = 0; index < count; index++) {
+        const at = (cycle * 1.27 + index * spacing) * 1000
+        syntheticTimers.push(window.setTimeout(() => triggerImpact(true, index < shakeCount), at))
+      }
+    }
     const unlock = () => {
       if (unlocked) return
       if (experience.paparazziAudioUrl) playCustom()
-      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleFlashes(1270 * totalPlays) }).catch(() => {}) }
+      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleSyntheticImpacts() }).catch(() => {}) }
       if (unlockHandler) {
         window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler)
       }
@@ -255,7 +263,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         try {
           if (window.AudioContext) {
             context = new AudioContext()
-            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270 * totalPlays); scheduleShakes(1270 * totalPlays) }
+            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleSyntheticImpacts() }
           }
         } catch { /* Browser audio may be unavailable. */ }
         if (!unlocked) {
@@ -270,6 +278,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame)
       if (unlockHandler) { window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler) }
       if (audio) { audio.pause(); audio.src = '' }
+      for (const timer of syntheticTimers) window.clearTimeout(timer)
       if (context) void context.close()
     }
   }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziBassDecay, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset])
