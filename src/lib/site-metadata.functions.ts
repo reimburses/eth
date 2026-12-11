@@ -4,7 +4,7 @@ import { db } from '../../db'
 import { platformSettings } from '../../db/schema'
 
 const defaultTitle = 'ETH'
-const defaultDescription = 'A place for your identity. An invite-only home for people, projects and the things they build.'
+const defaultDescription = 'private group on Discord'
 
 export const getSiteMetadata = createServerFn({ method: 'GET' }).handler(async () => {
   try {
