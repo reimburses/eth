@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import {
-  Award, BellRing, ChartColumn, Compass, Film, Image, LayoutDashboard, LayoutTemplate, Menu, MessagesSquare, ShieldCheck,
+  Award, BellRing, ChartColumn, Compass, Image, LayoutDashboard, LayoutTemplate, Menu, MessagesSquare, ShieldCheck,
   MousePointer2, Palette, Plug, Aperture, ScrollText, Settings, Sparkles, ThumbsUp, Ticket, UserRound, Users, Volume2, Home, Music2, MessageCircle,
   type LucideIcon,
 } from 'lucide-react'
@@ -31,7 +31,6 @@ const groups: { title: string; items: Item[] }[] = [
     items: [
       { label: 'Experience Studio', icon: Aperture, href: '/owner/experience' },
       { label: 'Homepage', icon: Home, href: '/owner/tools/homepage' },
-      { label: 'Entrance', icon: Film, href: '/owner/tools/entrance' },
       { label: 'Appearance', icon: Palette, href: '/owner/tools/appearance' },
       { label: 'Global Background', icon: Image, href: '/owner/tools/globalBackground' },
       { label: 'Templates', icon: LayoutTemplate, href: '/owner/tools/templates' },
@@ -78,7 +77,7 @@ function Nav({ primaryOwner, permissions }: { primaryOwner: boolean; permissions
             const permissionByLabel: Record<string, string> = {
               Dashboard: 'dashboard', Members: 'members', 'Discord identities': 'discord', Profiles: 'profiles',
               Invitations: 'invitations', Badges: 'badges', 'Experience Studio': 'experience', Homepage: 'homepage',
-              Entrance: 'entrance', Appearance: 'appearance', 'Global Background': 'globalBackground', Templates: 'templates',
+              Appearance: 'appearance', 'Global Background': 'globalBackground', Templates: 'templates',
               Effects: 'effects', Cursor: 'cursor', Sounds: 'sounds', 'Global music': 'music', Discovery: 'discovery',
               Comments: 'comments', Reactions: 'reactions', Arcade: 'arcade', 'Reports & moderation': 'moderation',
               'Member appeals': 'appeals', Announcements: 'announcements', Media: 'media', Analytics: 'analytics',
