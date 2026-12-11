@@ -35,10 +35,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [members, setMembers] = useState<Member[]>([])
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [memberCount, setMemberCount] = useState(6)
+  const [memberSearch, setMemberSearch] = useState('')
   const [introProgress, setIntroProgress] = useState(0)
   const impactLettersRef = useRef<HTMLDivElement>(null)
   const impactFlashRef = useRef<HTMLDivElement>(null)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const filteredMembers = members.filter((member) => `${member.displayName} ${member.username} ${member.title ?? ''}`.toLowerCase().includes(memberSearch.trim().toLowerCase()))
   const impactEnabled = experience.enabled === true
     && experience.portalEnabled !== false
     && experience.firstVisitImpact
@@ -130,13 +132,13 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
 
   useEffect(() => {
     const target = membersRef.current?.querySelector('[data-members-load-more]')
-    if (!target || memberCount >= members.length) return
+    if (!target || memberCount >= filteredMembers.length) return
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setMemberCount((count) => Math.min(count + 6, members.length))
+      if (entry.isIntersecting) setMemberCount((count) => Math.min(count + 6, filteredMembers.length))
     }, { rootMargin: '260px 0px', threshold: 0 })
     observer.observe(target)
     return () => observer.disconnect()
-  }, [memberCount, members.length])
+  }, [memberCount, filteredMembers.length])
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -436,12 +438,13 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
             <div><p className="eth-home-members__eyebrow">THE NETWORK / PEOPLE</p><h2 id="homepage-members-title">Members</h2><p className="eth-home-members__description">The people behind ETH.</p></div>
             <span className="eth-home-members__count">{membersLoaded ? members.length : '—'} MEMBERS</span>
           </div>
-          {!membersLoaded ? <div className="eth-home-members__placeholder"><span />Members appear as you enter the directory.</div> : members.length ? (
+          {membersLoaded && members.length > 6 && <div className="mb-5"><input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Search members" aria-label="Search members" className="h-9 w-full max-w-xs rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/25" /></div>}
+          {!membersLoaded ? <div className="eth-home-members__placeholder"><span />Members appear as you enter the directory.</div> : filteredMembers.length ? (
             <div className="eth-home-members__grid">
-              {members.slice(0, memberCount).map((member) => <Link key={member.id} to="/$username" params={{ username: member.username }} className="eth-home-member-card"><Avatar name={member.discord?.globalName ?? member.displayName} accent={member.accent} url={member.avatarUrl || member.discord?.avatarUrl} size="lg" /><div className="eth-home-member-card__info"><strong>{member.displayName}</strong><span>{member.username}</span><BadgeRow ids={member.badges} definitions={member.badgeDetails} max={4} compact /></div><ArrowUpRight className="eth-home-member-card__arrow size-4" /></Link>)}
+              {filteredMembers.slice(0, memberCount).map((member) => <Link key={member.id} to="/$username" params={{ username: member.username }} className="eth-home-member-card"><Avatar name={member.discord?.globalName ?? member.displayName} accent={member.accent} url={member.avatarUrl || member.discord?.avatarUrl} size="lg" /><div className="eth-home-member-card__info"><strong>{member.displayName}</strong><span>{member.username}</span><BadgeRow ids={member.badges} definitions={member.badgeDetails} max={4} compact /></div><ArrowUpRight className="eth-home-member-card__arrow size-4" /></Link>)}
             </div>
-          ) : <div className="eth-home-members__placeholder"><Users className="size-4" />No members to display.</div>}
-          {members.length > memberCount && <div data-members-load-more className="eth-home-members__more" />}
+          ) : <div className="eth-home-members__placeholder"><Users className="size-4" />{memberSearch ? 'No matching members.' : 'No members to display.'}</div>}
+          {filteredMembers.length > memberCount && <div data-members-load-more className="eth-home-members__more" />}
           <Link to="/members" className="eth-home-members__all">VIEW ALL MEMBERS <ArrowUpRight className="size-3.5" /></Link>
         </div>
       </section>
