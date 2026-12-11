@@ -152,9 +152,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const easedProgress = rawProgress * rawProgress * (3 - 2 * rawProgress)
   // On a visitor's first pass, front-load the camera travel so the intro
   // feels like one deliberate impact instead of a slow, linear zoom.
-  const revealProgress = experience.firstVisitImpact
-    ? 1 - Math.pow(1 - easedProgress, 2.35)
-    : easedProgress
+  // Skip scroll-driven zoom/clip transitions when the visitor requests reduced motion.
+  const revealProgress = experience.respectReducedMotion && prefersReducedMotion
+    ? 1
+    : experience.firstVisitImpact
+      ? 1 - Math.pow(1 - easedProgress, 2.35)
+      : easedProgress
 
   // Configurable Paparazzi arrival with custom audio and camera controls.
   useEffect(() => {
