@@ -21,7 +21,7 @@ export function PlatformRuntime() {
     let active = true
     const refreshExperience = () => window.location.reload()
     window.addEventListener('eth:experience-settings', refreshExperience)
-    window.addEventListener('eth:platform-settings', refreshExperience)
+    window.addEventListener('eth:owner-settings-published', refreshExperience)
     fetch('/api/members?settings=1', { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Platform settings unavailable')
@@ -281,7 +281,7 @@ export function PlatformRuntime() {
     return () => {
       active = false
       window.removeEventListener('eth:experience-settings', refreshExperience)
-      window.removeEventListener('eth:platform-settings', refreshExperience)
+      window.removeEventListener('eth:owner-settings-published', refreshExperience)
     }
   }, [])
   return null
