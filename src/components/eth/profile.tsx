@@ -596,6 +596,8 @@ export function ProfileView({ m }: { m: Member }) {
   const playSound = (kind: 'click' | 'hover') => {
     const runtime = document.documentElement.dataset
     if (runtime.ethSounds === 'false') return
+    if (kind === 'click' && runtime.ethGlobalClickAudio === 'true') return
+    if (kind === 'hover' && runtime.ethGlobalHoverAudio === 'true') return
     if (kind === 'hover' && (!customization.hoverSound || runtime.ethHoverSounds === 'false')) return
     if (kind === 'click' && (customization.clickSound === 'off' || runtime.ethClickSounds === 'false')) return
     const nowMs = Date.now()
