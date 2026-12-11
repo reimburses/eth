@@ -175,7 +175,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       const letters = impactLettersRef.current
       if (!letters || experience.mode !== 'letter' || punch <= 0) return
       const syncPoints = Array.isArray(experience.paparazziSyncPoints) ? experience.paparazziSyncPoints.slice(0, shakeCount) : []
-      const points = syncPoints.length ? syncPoints : Array.from({ length: shakeCount }, (_, index) => (index + 1) / (shakeCount + 1))
+      const points = Array.from({ length: shakeCount }, (_, index) => syncPoints[index] ?? (index + 1) / (shakeCount + 1))
       const cycleDuration = durationMs / totalPlays
       for (let cycle = 0; cycle < totalPlays; cycle++) for (const point of points) {
         letters.animate([
