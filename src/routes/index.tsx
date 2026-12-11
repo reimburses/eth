@@ -151,17 +151,46 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const repeats = Math.max(1, Math.min(12, Math.round(experience.paparazziRepeats ?? 1)))
     const volume = Math.max(0, Math.min(1, (experience.paparazziVolume ?? 75) / 100))
     const punch = Math.max(0, Math.min(1, (experience.paparazziPunch ?? 82) / 100))
+    const scheduleFlashes = (durationMs: number) => {
+      const flashLayer = impactFlashRef.current
+      if (!flashLayer || intensity <= 0) return
+      const spacing = count > 1 ? Math.max(0, durationMs - 150) / (count - 1) : 0
+      for (let index = 0; index < count; index++) {
+        const peak = intensity * (index % 3 === 1 ? .82 : 1)
+        flashLayer.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: peak, offset: .12 },
+          { opacity: 0, offset: 1 },
+        ], {
+          duration: 150,
+          delay: 35 + index * spacing,
+          easing: 'linear',
+          fill: 'none',
+        })
+      }
+    }
     const playCustom = () => {
       if (!experience.paparazziAudioUrl || unlocked) return
       unlocked = true
       audio = new Audio(experience.paparazziAudioUrl)
+      audio.preload = 'auto'
       audio.volume = volume
       let played = 0
+      let flashesScheduled = false
+      const syncFlashesToAudio = () => {
+        if (!audio || flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+        flashesScheduled = true
+        // Spread the configured flash count across every requested play of the uploaded clip.
+        scheduleFlashes(audio.duration * repeats * 1000)
+      }
+      audio.addEventListener('loadedmetadata', syncFlashesToAudio, { once: true })
       audio.addEventListener('ended', () => {
         played += 1
         if (played < repeats && audio) { audio.currentTime = 0; void audio.play().catch(() => {}) }
       })
-      void audio.play().catch(() => { unlocked = false })
+      void audio.play().then(() => {
+        syncFlashesToAudio()
+      }).catch(() => { unlocked = false })
     }
     const playSynthetic = (ctx: AudioContext) => {
       const start = ctx.currentTime + 0.015
@@ -181,7 +210,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const unlock = () => {
       if (unlocked) return
       if (experience.paparazziAudioUrl) playCustom()
-      else if (context) { unlocked = true; void context.resume().then(() => playSynthetic(context!)).catch(() => {}) }
+      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleFlashes(1270) }).catch(() => {}) }
       if (unlockHandler) {
         window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler)
       }
@@ -193,33 +222,13 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         const shake = punch
         impactLettersRef.current?.animate([
           { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-          { transform: `translate3d(0,${-Math.round(10 + shake * 18)}px,0) rotate(-.45deg) scale(${1 + shake * .035})`, offset: .12 },
-          { transform: `translate3d(${Math.round(8 + shake * 17)}px,${Math.round(3 + shake * 8)}px,0) rotate(.62deg) scale(${1 + shake * .055})`, offset: .23 },
-          { transform: `translate3d(-${Math.round(8 + shake * 15)}px,-${Math.round(2 + shake * 7)}px,0) rotate(-.52deg) scale(${1 + shake * .035})`, offset: .35 },
-          { transform: `translate3d(${Math.round(4 + shake * 10)}px,0,0) rotate(.32deg) scale(${1 + shake * .02})`, offset: .49 },
-          { transform: `translate3d(-${Math.round(3 + shake * 7)}px,${Math.round(2 + shake * 4)}px,0) rotate(-.2deg) scale(${1 + shake * .012})`, offset: .64 },
+          { transform: `translate3d(0,${-Math.round(16 + shake * 34)}px,0) rotate(-.85deg) scale(${1 + shake * .055})`, offset: .12 },
+          { transform: `translate3d(${Math.round(14 + shake * 30)}px,${Math.round(5 + shake * 12)}px,0) rotate(1.05deg) scale(${1 + shake * .075})`, offset: .23 },
+          { transform: `translate3d(-${Math.round(13 + shake * 28)}px,-${Math.round(4 + shake * 10)}px,0) rotate(-.9deg) scale(${1 + shake * .055})`, offset: .35 },
+          { transform: `translate3d(${Math.round(7 + shake * 18)}px,0,0) rotate(.55deg) scale(${1 + shake * .035})`, offset: .49 },
+          { transform: `translate3d(-${Math.round(5 + shake * 13)}px,${Math.round(3 + shake * 8)}px,0) rotate(-.38deg) scale(${1 + shake * .025})`, offset: .64 },
           { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
         ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
-      }
-      const flashLayer = impactFlashRef.current
-      if (flashLayer && intensity > 0) {
-        // Run each flash as its own short, explicit opacity pulse. A single
-        // stepped timeline was inconsistent across browsers and could render
-        // as a barely visible flicker instead of a full-frame camera flash.
-        const spacing = count > 1 ? 1480 / (count - 1) : 0
-        for (let index = 0; index < count; index++) {
-          const peak = intensity * (index % 3 === 1 ? .82 : 1)
-          flashLayer.animate([
-            { opacity: 0, offset: 0 },
-            { opacity: peak, offset: .12 },
-            { opacity: 0, offset: 1 },
-          ], {
-            duration: 150,
-            delay: 110 + index * spacing,
-            easing: 'linear',
-            fill: 'none',
-          })
-        }
       }
       if (experience.paparazziAudioUrl) {
         playCustom()
@@ -232,7 +241,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         try {
           if (window.AudioContext) {
             context = new AudioContext()
-            if (context.state === 'running') { unlocked = true; playSynthetic(context) }
+            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270) }
           }
         } catch { /* Browser audio may be unavailable. */ }
         if (!unlocked) {
