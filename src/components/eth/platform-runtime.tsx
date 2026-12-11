@@ -193,8 +193,8 @@ export function PlatformRuntime() {
         root.dataset.ethSoundCooldown = String(Math.max(0, Math.min(5000, Number(sounds.cooldownMs ?? 180))))
         const clickSoundUrl = safeUrl(sounds.clickUrl)
         const hoverSoundUrl = safeUrl(sounds.hoverUrl)
-        root.dataset.ethGlobalClickAudio = clickSoundUrl ? 'true' : 'false'
-        root.dataset.ethGlobalHoverAudio = hoverSoundUrl ? 'true' : 'false'
+        root.dataset.ethGlobalClickAudio = sounds.enabled !== false && sounds.clickEnabled !== false && clickSoundUrl ? 'true' : 'false'
+        root.dataset.ethGlobalHoverAudio = sounds.enabled !== false && sounds.hoverEnabled !== false && hoverSoundUrl ? 'true' : 'false'
         const lastGlobalSoundAt = { click: 0, hover: 0 }
         const playGlobalSound = (kind: 'click' | 'hover', url: string, volume: number) => {
           if (sounds.enabled === false || !url || volume <= 0) return
