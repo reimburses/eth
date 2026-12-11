@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import {
-  Award, BellRing, ChartColumn, Compass, Film, Image, LayoutDashboard, LayoutTemplate, Menu, MessagesSquare, ShieldCheck,
-  MousePointer2, Palette, Plug, Aperture, ScrollText, Settings, Sparkles, ThumbsUp, Ticket, UserRound, Users, Volume2, Home, Music2, MessageCircle,
-  type LucideIcon,
+  Aperture, Award, LayoutDashboard, Menu, MessageCircle, Music2, ShieldCheck, Ticket, UserRound, Users,
+  BellRing, Sparkles, type LucideIcon,
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Wordmark } from '@/components/eth/logo'
@@ -15,38 +14,27 @@ export const Route = createFileRoute('/owner')({
 
 type Item = { label: string; icon: LucideIcon; to?: '/owner' | '/owner/members' | '/owner/profiles' | '/owner/music' | '/owner/discord' | '/owner/admins' | '/owner/invitations' | '/owner/badges' | '/owner/arcade' | '/owner/community' | '/owner/appeals'; href?: string }
 const groups: { title: string; items: Item[] }[] = [
-  { title: 'Overview', items: [{ label: 'Dashboard', icon: LayoutDashboard, to: '/owner' }] },
   {
-    title: 'People',
+    title: 'Manage',
     items: [
+      { label: 'Dashboard', icon: LayoutDashboard, to: '/owner' },
       { label: 'Members', icon: Users, to: '/owner/members' },
-      { label: 'Discord identities', icon: MessageCircle, to: '/owner/discord' },
       { label: 'Profiles', icon: UserRound, to: '/owner/profiles' },
+      { label: 'Discord identities', icon: MessageCircle, to: '/owner/discord' },
       { label: 'Invitations', icon: Ticket, to: '/owner/invitations' },
       { label: 'Badges', icon: Award, to: '/owner/badges' },
     ],
   },
   {
-    title: 'Design studio',
+    title: 'Studio',
     items: [
       { label: 'Experience Studio', icon: Aperture, href: '/owner/experience' },
-      { label: 'Homepage', icon: Home, href: '/owner/tools/homepage' },
-      { label: 'Entrance', icon: Film, href: '/owner/tools/entrance' },
-      { label: 'Appearance', icon: Palette, href: '/owner/tools/appearance' },
-      { label: 'Global Background', icon: Image, href: '/owner/tools/globalBackground' },
-      { label: 'Templates', icon: LayoutTemplate, href: '/owner/tools/templates' },
-      { label: 'Effects', icon: Sparkles, href: '/owner/tools/effects' },
-      { label: 'Cursor', icon: MousePointer2, href: '/owner/tools/cursor' },
-      { label: 'Sounds', icon: Volume2, href: '/owner/tools/sounds' },
       { label: 'Global music', icon: Music2, to: '/owner/music' },
     ],
   },
   {
     title: 'Community',
     items: [
-      { label: 'Discovery', icon: Compass, href: '/owner/tools/discovery' },
-      { label: 'Comments', icon: MessagesSquare, href: '/owner/tools/comments' },
-      { label: 'Reactions', icon: ThumbsUp, href: '/owner/tools/reactions' },
       { label: 'Arcade', icon: Sparkles, to: '/owner/arcade' },
       { label: 'Reports & moderation', icon: ShieldCheck, to: '/owner/community' },
       { label: 'Member appeals', icon: ShieldCheck, to: '/owner/appeals' },
@@ -54,16 +42,8 @@ const groups: { title: string; items: Item[] }[] = [
     ],
   },
   {
-    title: 'System',
-    items: [
-      { label: 'Media', icon: Image, href: '/owner/tools/media' },
-      { label: 'Analytics', icon: ChartColumn, href: '/owner/tools/analytics' },
-      { label: 'Integration editor', icon: Plug, href: '/owner/tools/integrations' },
-      { label: 'Audit log', icon: ScrollText, href: '/owner/tools/audit' },
-      { label: 'Admin access', icon: ShieldCheck, to: '/owner/admins' },
-      { label: 'Link preview', icon: Image, href: '/owner/tools/seo' },
-      { label: 'Settings', icon: Settings, href: '/owner/tools/settings' },
-    ],
+    title: 'Access',
+    items: [{ label: 'Admin access', icon: ShieldCheck, to: '/owner/admins' }],
   },
 ]
 
@@ -76,13 +56,9 @@ function Nav({ primaryOwner, permissions }: { primaryOwner: boolean; permissions
           <ul>
             {g.items.filter((item) => {
             const permissionByLabel: Record<string, string> = {
-              Dashboard: 'dashboard', Members: 'members', 'Discord identities': 'discord', Profiles: 'profiles',
-              Invitations: 'invitations', Badges: 'badges', 'Experience Studio': 'experience', Homepage: 'homepage', Entrance: 'entrance', Appearance: 'appearance', 'Global Background': 'globalBackground',
-              Templates: 'templates', Effects: 'effects', Cursor: 'cursor', Sounds: 'sounds', 'Global music': 'music',
-              Discovery: 'discovery', Comments: 'comments', Reactions: 'reactions', Arcade: 'arcade',
-              'Reports & moderation': 'moderation', 'Member appeals': 'appeals', Announcements: 'announcements',
-              Media: 'media', Analytics: 'analytics', 'Integration editor': 'integrations', 'Audit log': 'audit',
-              'Link preview': 'seo', Settings: 'settings',
+              Dashboard: 'dashboard', Members: 'members', Profiles: 'profiles', 'Discord identities': 'discord',
+              Invitations: 'invitations', Badges: 'badges', 'Experience Studio': 'experience', 'Global music': 'music',
+              Arcade: 'arcade', 'Reports & moderation': 'moderation', 'Member appeals': 'appeals', Announcements: 'announcements',
             }
             const required = permissionByLabel[item.label]
             return (item.to !== '/owner/admins' || primaryOwner) && (!required || primaryOwner || permissions.includes(required))
