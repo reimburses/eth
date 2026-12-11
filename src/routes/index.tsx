@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Users } from 'lucide-react'
 import { EthMark } from '@/components/eth/logo'
 import { LetterDive } from '@/components/eth/letter-dive'
@@ -33,7 +33,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [impactScreenVisible, setImpactScreenVisible] = useState(false)
   const membersRef = useRef<HTMLElement>(null)
   const [members, setMembers] = useState<Member[]>([])
-  const [membersLoaded, setMembersLoaded] = useState(false)
+  const [membersStatus, setMembersStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle')
+  const membersLoaded = membersStatus === 'loaded'
   const [memberCount, setMemberCount] = useState(6)
   const [memberSearch, setMemberSearch] = useState('')
   const [introProgress, setIntroProgress] = useState(0)
@@ -114,21 +115,36 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
   }, [experience.enabled, experience.portalEnabled])
 
+  const loadMembers = useCallback(async () => {
+    setMembersStatus('loading')
+    try {
+      const response = await fetch('/api/members', { cache: 'no-store', headers: { Accept: 'application/json' } })
+      if (!response.ok) throw new Error('Could not load members')
+      const data = await response.json() as { members?: Member[] }
+      if (!Array.isArray(data.members)) throw new Error('Invalid member response')
+      setMembers(data.members)
+      setMemberCount(6)
+      setMembersStatus('loaded')
+    } catch {
+      setMembersStatus('error')
+    }
+  }, [])
+
   useEffect(() => {
     const section = membersRef.current
-    if (!section || membersLoaded) return
+    if (!section || membersStatus !== 'idle') return
+    if (typeof IntersectionObserver === 'undefined') {
+      void loadMembers()
+      return
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
-      setMembersLoaded(true)
       observer.disconnect()
-      fetch('/api/members', { cache: 'no-store' })
-        .then((response) => { if (!response.ok) throw new Error('Could not load members'); return response.json() as Promise<{ members: Member[] }> })
-        .then((data) => setMembers(data.members))
-        .catch(() => setMembers([]))
+      void loadMembers()
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.05 })
     observer.observe(section)
     return () => observer.disconnect()
-  }, [membersLoaded])
+  }, [membersStatus, loadMembers])
 
   useEffect(() => {
     const target = membersRef.current?.querySelector('[data-members-load-more]')
@@ -438,14 +454,31 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
             <div>{homepage.membersEyebrow && <p className="eth-home-members__eyebrow">{homepage.membersEyebrow}</p>}<h2 id="homepage-members-title">{homepage.membersTitle}</h2>{homepage.membersDescription && <p className="eth-home-members__description">{homepage.membersDescription}</p>}</div>
             {homepage.showMemberCount && <span className="eth-home-members__count">{membersLoaded ? members.length : '—'} {homepage.membersCountLabel}</span>}
           </div>
-          {homepage.showMemberSearch && membersLoaded && <div className="mb-5"><input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder={homepage.membersSearchPlaceholder} aria-label="Search members" className="h-9 w-full max-w-xs rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/25" /></div>}
-          {!membersLoaded ? <div className="eth-home-members__placeholder"><span />{homepage.membersLoadingText}</div> : filteredMembers.length ? (
+          {homepage.showMemberSearch && membersLoaded && <div className="mb-5 flex flex-wrap items-center gap-3">
+            <input type="search" value={memberSearch} onChange={(event) => { setMemberSearch(event.target.value); setMemberCount(6) }} placeholder={homepage.membersSearchPlaceholder} aria-label="Search members" className="h-9 w-full max-w-xs rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/25" />
+            {memberSearch && <button type="button" onClick={() => setMemberSearch('')} className="text-xs text-white/50 transition hover:text-white" aria-label="Clear member search">Clear search</button>}
+          </div>}
+          {membersStatus === 'error' ? (
+            <div className="eth-home-members__placeholder" role="alert">
+              <span />Could not load members.
+              <button type="button" onClick={() => { void loadMembers() }} className="ml-2 border-b border-white/35 pb-0.5 text-white/75 transition hover:text-white">Try again</button>
+            </div>
+          ) : membersStatus !== 'loaded' ? (
+            <div className="eth-home-members__placeholder" role="status" aria-live="polite"><span />{homepage.membersLoadingText}</div>
+          ) : filteredMembers.length ? (
             <div className="eth-home-members__grid">
               {filteredMembers.slice(0, memberCount).map((member) => <Link key={member.id} to="/$username" params={{ username: member.username }} className="eth-home-member-card"><Avatar name={member.discord?.globalName ?? member.displayName} accent={member.accent} url={member.avatarUrl || member.discord?.avatarUrl} size="lg" /><div className="eth-home-member-card__info"><strong>{member.displayName}</strong><span>{member.username}</span><BadgeRow ids={member.badges} definitions={member.badgeDetails} max={4} compact /></div><ArrowUpRight className="eth-home-member-card__arrow size-4" /></Link>)}
             </div>
-          ) : <div className="eth-home-members__placeholder"><Users className="size-4" />{memberSearch ? homepage.membersNoMatchLabel : homepage.membersEmptyLabel}</div>}
-          {filteredMembers.length > memberCount && <div data-members-load-more className="eth-home-members__more" />}
-          <Link to="/members" className="eth-home-members__all">{homepage.membersViewAllLabel} <ArrowUpRight className="size-3.5" /></Link>
+          ) : (
+            <div className="eth-home-members__placeholder">
+              <Users className="size-4" />
+              <span>{memberSearch ? homepage.membersNoMatchLabel : homepage.membersEmptyLabel}</span>
+              {!memberSearch && <span className="normal-case tracking-normal">{homepage.membersEmptyHint}</span>}
+              {memberSearch && <button type="button" onClick={() => setMemberSearch('')} className="ml-2 border-b border-white/35 pb-0.5 text-white/75 transition hover:text-white">Clear search</button>}
+            </div>
+          )}
+          {membersLoaded && filteredMembers.length > memberCount && <div data-members-load-more className="eth-home-members__more" />}
+          {membersLoaded && members.length > 0 && <Link to="/members" className="eth-home-members__all">{homepage.membersViewAllLabel} <ArrowUpRight className="size-3.5" /></Link>}
         </div>
       </section>}
       <SiteFooter />
