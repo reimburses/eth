@@ -153,6 +153,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const totalPlays = repeats * globalRepeats
     const volume = Math.max(0, Math.min(1, (experience.paparazziVolume ?? 75) / 100))
     const punch = Math.max(0, Math.min(1, (experience.paparazziShake ?? experience.paparazziPunch ?? 82) / 100))
+    const shakeCount = Math.max(1, Math.min(12, Math.round(experience.paparazziShakeCount ?? 3)))
     const scheduleFlashes = (durationMs: number) => {
       const flashLayer = impactFlashRef.current
       if (!flashLayer || intensity <= 0) return
@@ -170,6 +171,22 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         }
       }
     }
+    const scheduleShakes = (durationMs: number) => {
+      const letters = impactLettersRef.current
+      if (!letters || experience.mode !== 'letter' || punch <= 0) return
+      const syncPoints = Array.isArray(experience.paparazziSyncPoints) ? experience.paparazziSyncPoints.slice(0, shakeCount) : []
+      const points = Array.from({ length: shakeCount }, (_, index) => syncPoints[index] ?? (index + 1) / (shakeCount + 1))
+      const cycleDuration = durationMs / totalPlays
+      for (let cycle = 0; cycle < totalPlays; cycle++) for (const point of points) {
+        letters.animate([
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+          { transform: `translate3d(0,${-Math.round(8 + punch * 28)}px,0) rotate(-.7deg) scale(${1 + punch * .06})`, offset: .2 },
+          { transform: `translate3d(${Math.round(8 + punch * 24)}px,${Math.round(3 + punch * 9)}px,0) rotate(.85deg) scale(${1 + punch * .08})`, offset: .42 },
+          { transform: `translate3d(-${Math.round(7 + punch * 22)}px,-${Math.round(3 + punch * 8)}px,0) rotate(-.65deg) scale(${1 + punch * .04})`, offset: .68 },
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+        ], { duration: 300, delay: 35 + cycle * cycleDuration + point * Math.max(0, cycleDuration - 300), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+      }
+    }
     const playCustom = () => {
       if (!experience.paparazziAudioUrl || unlocked) return
       unlocked = true
@@ -183,6 +200,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         flashesScheduled = true
         // Spread the configured flash count across every requested play of the uploaded clip.
         scheduleFlashes(audio.duration * totalPlays * 1000)
+        scheduleShakes(audio.duration * totalPlays * 1000)
       }
       audio.addEventListener('loadedmetadata', syncFlashesToAudio, { once: true })
       audio.addEventListener('ended', () => {
@@ -219,20 +237,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       }
     }
     firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(() => {
-      // Shake only the oversized ETH letter artwork. The intro background,
-      // header chrome, flash layer, and the rest of the site stay locked in place.
-      if (experience.mode === 'letter') {
-        const shake = punch
-        impactLettersRef.current?.animate([
-          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-          { transform: `translate3d(0,${-Math.round(16 + shake * 34)}px,0) rotate(-.85deg) scale(${1 + shake * .055})`, offset: .12 },
-          { transform: `translate3d(${Math.round(14 + shake * 30)}px,${Math.round(5 + shake * 12)}px,0) rotate(1.05deg) scale(${1 + shake * .075})`, offset: .23 },
-          { transform: `translate3d(-${Math.round(13 + shake * 28)}px,-${Math.round(4 + shake * 10)}px,0) rotate(-.9deg) scale(${1 + shake * .055})`, offset: .35 },
-          { transform: `translate3d(${Math.round(7 + shake * 18)}px,0,0) rotate(.55deg) scale(${1 + shake * .035})`, offset: .49 },
-          { transform: `translate3d(-${Math.round(5 + shake * 13)}px,${Math.round(3 + shake * 8)}px,0) rotate(-.38deg) scale(${1 + shake * .025})`, offset: .64 },
-          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-        ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
-      }
+      // Letter-only shakes are scheduled from the same audio hit map as the flashes.
       if (experience.paparazziAudioUrl) {
         playCustom()
         // Keep a one-time gesture fallback in case autoplay is rejected asynchronously.
@@ -244,7 +249,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         try {
           if (window.AudioContext) {
             context = new AudioContext()
-            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270 * totalPlays) }
+            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270 * totalPlays); scheduleShakes(1270 * totalPlays) }
           }
         } catch { /* Browser audio may be unavailable. */ }
         if (!unlocked) {
@@ -261,7 +266,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       if (audio) { audio.pause(); audio.src = '' }
       if (context) void context.close()
     }
-  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake])
+  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'

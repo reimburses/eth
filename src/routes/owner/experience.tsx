@@ -8,12 +8,12 @@ export const Route = createFileRoute('/owner/experience')({ component: Experienc
 
 type Config = {
   serverPfpUrl: string; discordInviteUrl: string;
-  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziGlobalRepeats: number; paparazziSyncPoints: number[]; paparazziShake: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
+  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziGlobalRepeats: number; paparazziSyncPoints: number[]; paparazziShake: number; paparazziShakeCount: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
   ambient: boolean; fog: boolean; vignette: boolean; grain: boolean; portalEnabled: boolean; portalShape: string; portalColor: string;
   parallax: number; scrollZoom: number; montageUrl: string; glitch: boolean; scanlines: boolean; chromatic: boolean; respectReducedMotion: boolean;
   studioHeading: string; studioIntroText: string; previewEyebrow: string; previewHeadline: string; previewDescription: string; previewAction: string; previewTopLeft: string; previewTopRight: string; previewFooterLeft: string; previewFooterRight: string
 }
-const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziSyncPoints: [], paparazziShake: 82, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
+const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziSyncPoints: [], paparazziShake: 82, paparazziShakeCount: 3, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
 type Tab = 'atmosphere' | 'portal' | 'motion' | 'paparazzi' | 'finish' | 'type' | 'branding'
 function ExperienceStudio() {
   const [config, setConfig] = useState<Config>(defaults)
@@ -91,9 +91,9 @@ function ExperienceStudio() {
           if (rise > 0.012 && rise >= energy[i + 1] - energy[i - 2] && (!peaks.length || i * hop / decoded.sampleRate - peaks[peaks.length - 1].at > 0.14)) peaks.push({ at: i * hop / decoded.sampleRate, strength: rise })
         }
         if (!peaks.length) throw new Error('No clear sound hits detected. Try a sharper shutter or percussion recording.')
-        const selected = peaks.sort((x, y) => y.strength - x.strength).slice(0, Math.max(1, Math.min(24, config.paparazziFlashCount))).sort((x, y) => x.at - y.at)
+        const selected = peaks.sort((x, y) => y.strength - x.strength).slice(0, Math.max(1, Math.min(24, Math.max(config.paparazziFlashCount, config.paparazziShakeCount)))).sort((x, y) => x.at - y.at)
         update('paparazziSyncPoints', selected.map(hit => hit.at / decoded.duration))
-        setNotice('Audio analyzed. Sound-hit sync map created. Publish to apply it.')
+        setNotice('Audio analyzed. Sound-hit sync map created for flashes and letter shakes. Publish to apply it.')
       } finally { await context.close() }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Audio analysis failed.') }
     finally { setSyncingAudio(false) }
@@ -116,15 +116,21 @@ function ExperienceStudio() {
         ], { duration: 150, delay: 35 + cycle * cycleDuration + points[index] * Math.max(0, cycleDuration - 150), easing: 'linear', fill: 'none' })
       }
     }
-    if (config.mode === 'letter') {
-      previewLettersRef.current?.animate([
-        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-        { transform: `translate3d(0,-34px,0) rotate(-.85deg) scale(${1 + (config.paparazziShake / 100) * .1})`, offset: .16 },
-        { transform: `translate3d(28px,10px,0) rotate(1.05deg) scale(${1 + (config.paparazziShake / 100) * .12})`, offset: .3 },
-        { transform: 'translate3d(-26px,-8px,0) rotate(-.9deg) scale(1.07)', offset: .46 },
-        { transform: 'translate3d(15px,0,0) rotate(.55deg) scale(1.04)', offset: .65 },
-        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-      ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
+    const pulseShakes = (durationMs: number) => {
+      const node = previewLettersRef.current
+      const strength = Math.max(0, Math.min(1, config.paparazziShake / 100))
+      if (!node || config.mode !== 'letter' || strength <= 0) return
+      const points = Array.from({ length: config.paparazziShakeCount }, (_, index) => config.paparazziSyncPoints[index] ?? (index + 1) / (config.paparazziShakeCount + 1))
+      const cycleDuration = durationMs / totalPlays
+      for (let cycle = 0; cycle < totalPlays; cycle++) for (const point of points) {
+        node.animate([
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+          { transform: `translate3d(0,${-Math.round(8 + strength * 28)}px,0) rotate(-.7deg) scale(${1 + strength * .06})`, offset: .2 },
+          { transform: `translate3d(${Math.round(8 + strength * 24)}px,${Math.round(3 + strength * 9)}px,0) rotate(.85deg) scale(${1 + strength * .08})`, offset: .42 },
+          { transform: `translate3d(-${Math.round(7 + strength * 22)}px,-${Math.round(3 + strength * 8)}px,0) rotate(-.65deg) scale(${1 + strength * .04})`, offset: .68 },
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+        ], { duration: 300, delay: 35 + cycle * cycleDuration + point * Math.max(0, cycleDuration - 300), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+      }
     }
     if (config.paparazziAudioUrl) {
       const audio = new Audio(config.paparazziAudioUrl)
@@ -136,12 +142,14 @@ function ExperienceStudio() {
         if (flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
         flashesScheduled = true
         pulseFlashes(audio.duration * totalPlays * 1000)
+        pulseShakes(audio.duration * totalPlays * 1000)
       }
       audio.addEventListener('loadedmetadata', syncFlashes, { once: true })
-      audio.addEventListener('ended', () => { played++; if (played < repeats) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
+      audio.addEventListener('ended', () => { played++; if (played < totalPlays) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
       void audio.play().then(syncFlashes).catch(() => setError('Your browser blocked preview audio. Press play again to allow it.'))
     } else {
       pulseFlashes(1270 * totalPlays)
+      pulseShakes(1270 * totalPlays)
     }
   }
   const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition, config.mode])
@@ -222,11 +230,12 @@ function ExperienceStudio() {
             {range('paparazziRepeats','Audio repeats',1,12,'×')}
             {range('paparazziGlobalRepeats','Repeat the entire camera sequence',1,8,'×')}
             {range('paparazziShake','ETH letter shake strength',0,100,'%')}
-            <button type="button" onClick={() => void syncPaparazziAudio()} disabled={syncingAudio || !config.paparazziAudioUrl} className="mt-3 h-9 rounded-lg border border-white/15 px-3 text-xs disabled:opacity-40">{syncingAudio ? 'Analyzing audio…' : '✦ AI Sync audio & flashes'}</button>
-            <p className="mt-2 text-[11px] text-white/40">{config.paparazziSyncPoints.length ? config.paparazziSyncPoints.length + ' sound hits mapped' : 'No sync map yet'}</p>
+            {range('paparazziShakeCount','Number of synced ETH letter shakes',1,12)}
+            <button type="button" onClick={() => void syncPaparazziAudio()} disabled={syncingAudio || !config.paparazziAudioUrl} className="mt-3 h-9 rounded-lg border border-white/15 px-3 text-xs disabled:opacity-40">{syncingAudio ? 'Analyzing audio…' : '✦ AI Sync audio, flashes & shakes'}</button>
+            <p className="mt-2 text-[11px] text-white/40">{config.paparazziSyncPoints.length ? config.paparazziSyncPoints.length + ' sound hits mapped for flashes and shakes' : 'No sync map yet'}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={previewPaparazzi} className="h-9 rounded-lg bg-white px-3 text-xs font-semibold text-black">▶ Preview paparazzi burst</button>
-              <button type="button" onClick={() => { update('paparazziFlashCount',5); update('paparazziFlashIntensity',92); update('paparazziFlashColor','#F4F7FF'); update('paparazziBlackness',48); update('paparazziPunch',82); update('paparazziVolume',75); update('paparazziRepeats',1) }} className="h-9 rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">Reset camera settings</button>
+              <button type="button" onClick={() => { update('paparazziFlashCount',5); update('paparazziFlashIntensity',92); update('paparazziFlashColor','#F4F7FF'); update('paparazziBlackness',48); update('paparazziPunch',82); update('paparazziVolume',75); update('paparazziRepeats',1); update('paparazziShakeCount',3) }} className="h-9 rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">Reset camera settings</button>
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-white/35">MP3 and common audio formats up to 25 MB. Audio may wait for the visitor's first interaction if their browser blocks autoplay.</p>
           </div>}

@@ -128,6 +128,7 @@ export type ExperienceSettings = {
   paparazziRepeats: number
   paparazziGlobalRepeats: number
   paparazziShake: number
+  paparazziShakeCount: number
   paparazziSyncPoints: number[]
   paparazziFlashCount: number
   paparazziFlashIntensity: number
@@ -181,7 +182,7 @@ export type ExperienceSettings = {
 
 const experienceDefaults: ExperienceSettings = {
   serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths',
-  enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziShake: 82, paparazziSyncPoints: [], paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziShake: 82, paparazziShakeCount: 3, paparazziSyncPoints: [], paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -216,6 +217,7 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       paparazziRepeats: number('paparazziRepeats', 1, 12),
       paparazziGlobalRepeats: number('paparazziGlobalRepeats', 1, 8),
       paparazziShake: number('paparazziShake', 0, 100),
+      paparazziShakeCount: number('paparazziShakeCount', 1, 12),
       paparazziSyncPoints: Array.isArray(value.paparazziSyncPoints) ? value.paparazziSyncPoints.filter((point: unknown) => typeof point === 'number' && Number.isFinite(point) && point >= 0 && point <= 1).slice(0, 24) : [],
       paparazziFlashCount: number('paparazziFlashCount', 1, 12),
       paparazziFlashIntensity: number('paparazziFlashIntensity', 0, 100),
