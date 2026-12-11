@@ -146,7 +146,7 @@ export const Route = createFileRoute('/api/members')({
               membersEmptyLabel: safeString(homepage.membersEmptyLabel, 'No members yet.', 100),
               membersEmptyHint: safeString(homepage.membersEmptyHint, 'Try another search or clear the selected filters.', 120),
               membersClearFiltersLabel: safeString(homepage.membersClearFiltersLabel, 'Clear filters', 32),
-              membersEyebrow: safeString(homepage.membersEyebrow, 'THE NETWORK / PEOPLE', 48),
+              membersEyebrow: safeString(homepage.membersEyebrow, '', 48),
               membersDescription: safeString(homepage.membersDescription, '', 140),
               membersViewAllLabel: safeString(homepage.membersViewAllLabel, 'VIEW ALL MEMBERS', 40),
               showMembersSection: homepage.showMembersSection !== false,
