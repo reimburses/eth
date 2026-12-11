@@ -229,8 +229,9 @@ function ExperienceStudio() {
             {range('paparazziFlashDuration','Flash pulse duration',100,700,'ms')}
             {range('paparazziFlashSpacing','Minimum flash spacing',80,1000,'ms')}
             {range('paparazziSyncOffset','Audio sync offset',-250,250,'ms')}
-            {range('paparazziBass','Bass impact boost',0,150,'%')}
-            {range('paparazziBassDecay','Bass tail / decay',100,800,'ms')}
+            {range('paparazziBass','Music + impact bass depth',0,150,'%')}
+            <p className="-mt-1 mb-3 text-[11px] leading-relaxed text-white/40">Makes the actual global music hit deeper, including kicks and low bass. Also controls the Paparazzi impact bass. 100% is a strong boost; 0% leaves the song unboosted.</p>
+            {range('paparazziBassDecay','Paparazzi impact tail / decay',100,800,'ms')}
             {range('paparazziShutter','Shutter click layer',0,100,'%')}
             {color('paparazziFlashColor','Flash color')}
             {range('paparazziBlackness','Black overlay / darkness',0,100,'%')}
