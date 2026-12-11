@@ -190,7 +190,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
     const triggerImpact = (doFlash: boolean, doShake: boolean) => { if (doFlash) triggerFlash(); if (doShake) triggerShake(); triggerBass(); triggerShutter() }
     const startAudioSync = (element: HTMLAudioElement) => {
-      let fi = 0, si = 0, lastFlashAt = -Infinity
+      let fi = 0, si = 0
       const tick = () => {
         if (element !== audio || element.paused || !Number.isFinite(element.duration) || element.duration <= 0) return
         const time = element.currentTime
@@ -202,7 +202,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         }
         firstFrame = requestAnimationFrame(tick)
       }
-      return { tick, reset: () => { fi = 0; si = 0; lastFlashAt = -Infinity } }
+      return { tick, reset: () => { fi = 0; si = 0 } }
     }
     const playCustom = () => {
       if (!experience.paparazziAudioUrl || unlocked) return
@@ -288,7 +288,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       for (const timer of syntheticTimers) window.clearTimeout(timer)
       if (context) void context.close()
     }
-  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziBassDecay, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset])
+  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziBassDecay, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset, experience.mode])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
