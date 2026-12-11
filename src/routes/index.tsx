@@ -435,7 +435,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       {homepage.showMembersSection && <section id="homepage-members" ref={membersRef} className="eth-home-members scroll-mt-24" aria-labelledby="homepage-members-title">
         <div className="eth-home-members__inner">
           <div className="eth-home-members__heading">
-            <div><p className="eth-home-members__eyebrow">{homepage.membersEyebrow}</p><h2 id="homepage-members-title">{homepage.membersTitle}</h2><p className="eth-home-members__description">{homepage.membersDescription}</p></div>
+            <div>{homepage.membersEyebrow && <p className="eth-home-members__eyebrow">{homepage.membersEyebrow}</p>}<h2 id="homepage-members-title">{homepage.membersTitle}</h2>{homepage.membersDescription && <p className="eth-home-members__description">{homepage.membersDescription}</p>}</div>
             {homepage.showMemberCount && <span className="eth-home-members__count">{membersLoaded ? members.length : '—'} {homepage.membersCountLabel}</span>}
           </div>
           {homepage.showMemberSearch && membersLoaded && <div className="mb-5"><input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder={homepage.membersSearchPlaceholder} aria-label="Search members" className="h-9 w-full max-w-xs rounded-md border border-white/10 bg-white/[0.03] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/25" /></div>}
