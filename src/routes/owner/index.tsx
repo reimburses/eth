@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowUpRight, Search, Users, UserRound, ShieldCheck, Megaphone } from 'lucide-react'
+import { ArrowUpRight, Search } from 'lucide-react'
 import { Avatar } from '@/components/eth/avatar'
 
 export const Route = createFileRoute('/owner/')({ component: Dashboard })
@@ -77,7 +77,6 @@ function Dashboard() {
       <header>
         <p className="text-xs text-text-3">ETH control</p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-text-2">The important things, all in one place.</p>
       </header>
 
       {error && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-sm text-rose-200">{error}</p>}
@@ -122,44 +121,16 @@ function Dashboard() {
                 {matchingMembers.length === 0 && <p className="px-2 py-4 text-xs text-text-3">No members found. Try another name.</p>}
               </div>
             )}
-            <p className="mt-2 text-[11px] text-text-3">Search member names and usernames, then open their profile directly.</p>
           </>
         ) : (
           <p className="mt-2 text-xs text-text-3">Member search is not included in your admin access. Use the member tools if you have permission.</p>
         )}
       </section>
 
-      <section>
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold">Go to a tool</h2>
-            <p className="mt-1 text-xs text-text-3">Four useful places to manage ETH.</p>
-          </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { title: 'Members', description: 'Find accounts and manage access.', href: '/owner/members', icon: Users },
-            { title: 'Profiles', description: 'Edit a member’s public page.', href: '/owner/profiles', icon: UserRound },
-            { title: 'Reports', description: 'Review problems reported by members.', href: '/owner/community', icon: ShieldCheck },
-            { title: 'Announcements', description: 'Post updates for everyone.', href: '/owner/announcements', icon: Megaphone },
-          ].map((item) => (
-            <Link key={item.href} to={item.href as never} className="group rounded-xl border border-border bg-eth-bg-2 p-4 transition-colors hover:border-white/20 hover:bg-white/[.035]">
-              <div className="flex items-center justify-between gap-3">
-                <item.icon className="size-4 text-text-3" aria-hidden="true" />
-                <ArrowUpRight className="size-3.5 text-text-3 transition group-hover:text-foreground" aria-hidden="true" />
-              </div>
-              <p className="mt-3 text-sm font-semibold">{item.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-text-3">{item.description}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="overflow-hidden rounded-xl border border-border bg-eth-bg-2">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div>
             <h2 className="text-sm font-semibold">New members</h2>
-            <p className="mt-0.5 text-xs text-text-3">The latest people to join ETH.</p>
           </div>
           <Link to="/owner/members" className="text-xs text-text-2 hover:text-foreground">See all <ArrowUpRight className="ml-1 inline size-3" /></Link>
         </div>
