@@ -147,7 +147,7 @@ export function PlatformRuntime() {
             const hotspotX = Math.max(0, Math.min(size - 1, Number(cursor.hotspotX ?? 4)))
             const hotspotY = Math.max(0, Math.min(size - 1, Number(cursor.hotspotY ?? 4)))
             const fallback = ['auto', 'pointer', 'crosshair'].includes(String(cursor.fallback)) ? String(cursor.fallback) : 'auto'
-            let imageData = ''
+            let imageData: string
             try { imageData = canvas.toDataURL('image/png') } catch { return }
             const style = document.createElement('style')
             style.id = 'eth-global-cursor-style'
