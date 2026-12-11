@@ -196,8 +196,9 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const playSynthetic = (ctx: AudioContext) => {
       const start = ctx.currentTime + 0.015
       const spacing = count > 1 ? 1.27 / (count - 1) : 0
+      for (let cycle = 0; cycle < totalPlays; cycle++) {
       for (let index = 0; index < count; index++) {
-        const at = start + index * spacing
+        const at = start + cycle * 1.27 + index * spacing
         const osc = ctx.createOscillator(), gain = ctx.createGain()
         const low = ctx.createOscillator(), lowGain = ctx.createGain()
         osc.type = 'square'; osc.frequency.setValueAtTime(1850 - (index % 5) * 95, at); osc.frequency.exponentialRampToValueAtTime(720, at + .055)
@@ -207,11 +208,12 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         osc.connect(gain); gain.connect(ctx.destination); low.connect(lowGain); lowGain.connect(ctx.destination)
         osc.start(at); osc.stop(at + .08); low.start(at); low.stop(at + .12)
       }
+      }
     }
     const unlock = () => {
       if (unlocked) return
       if (experience.paparazziAudioUrl) playCustom()
-      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleFlashes(1270) }).catch(() => {}) }
+      else if (context) { unlocked = true; void context.resume().then(() => { playSynthetic(context!); scheduleFlashes(1270 * totalPlays) }).catch(() => {}) }
       if (unlockHandler) {
         window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler)
       }
@@ -242,7 +244,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         try {
           if (window.AudioContext) {
             context = new AudioContext()
-            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270) }
+            if (context.state === 'running') { unlocked = true; playSynthetic(context); scheduleFlashes(1270 * totalPlays) }
           }
         } catch { /* Browser audio may be unavailable. */ }
         if (!unlocked) {
