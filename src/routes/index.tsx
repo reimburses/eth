@@ -29,6 +29,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [homepage] = useState<HomepageSettings>(initialHomepage)
   const [experience] = useState<ExperienceSettings>(initialExperience)
   const introRef = useRef<HTMLElement>(null)
+  const impactScreenRef = useRef<HTMLDivElement>(null)
+  const [impactScreenVisible, setImpactScreenVisible] = useState(false)
   const membersRef = useRef<HTMLElement>(null)
   const [members, setMembers] = useState<Member[]>([])
   const [membersLoaded, setMembersLoaded] = useState(false)
@@ -93,6 +95,23 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     }
   }, [experience.enabled, experience.portalEnabled, experience.scrollLength])
 
+
+  // Track the actual sticky intro screen, not the taller scroll container.
+  // The intro remains visible throughout its configured scroll journey, then
+  // becomes non-intersecting as soon as the visitor leaves the Paparazzi screen.
+  useEffect(() => {
+    const screen = impactScreenRef.current
+    if (!screen || !experience.enabled || experience.portalEnabled === false) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setImpactScreenVisible(entry.isIntersecting && entry.intersectionRatio > 0.01)
+    }, { threshold: [0, 0.01] })
+    observer.observe(screen)
+    return () => {
+      observer.disconnect()
+      setImpactScreenVisible(false)
+    }
+  }, [experience.enabled, experience.portalEnabled])
+
   useEffect(() => {
     const section = membersRef.current
     if (!section || membersLoaded) return
@@ -139,13 +158,15 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
 
   // Configurable Paparazzi arrival with custom audio and camera controls.
   useEffect(() => {
-    if (!impactEnabled) return
+    if (!impactEnabled || !impactScreenVisible) return
     let firstFrame = 0
     let secondFrame = 0
     let unlocked = false
     let unlockHandler: (() => void) | null = null
     let audio: HTMLAudioElement | null = null
     let context: AudioContext | null = null
+    const activeAnimations = new Set<Animation>()
+    const activeOscillators = new Set<OscillatorNode>()
     const count = Math.max(1, Math.min(12, Math.round(experience.paparazziFlashCount ?? 5)))
     const intensity = Math.max(0, Math.min(1, (experience.paparazziFlashIntensity ?? 92) / 100))
     const repeats = Math.max(1, Math.min(12, Math.round(experience.paparazziRepeats ?? 1)))
@@ -161,23 +182,29 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const rawFlashPoints = Array.isArray(experience.paparazziSyncPoints) && experience.paparazziSyncPoints.length ? experience.paparazziSyncPoints.slice(0, count) : Array.from({ length: count }, (_, n) => count > 1 ? n / (count - 1) : .5)
     const flashPoints = rawFlashPoints.filter((point, n) => n === 0 || (point - rawFlashPoints[n - 1]) * 10 > flashGap)
     const shakePoints = Array.from({ length: shakeCount }, (_, n) => experience.paparazziSyncPoints?.[n] ?? (n + 1) / (shakeCount + 1))
-    const triggerFlash = () => impactFlashRef.current?.animate([{ opacity: 0 }, { opacity: intensity, offset: .16 }, { opacity: intensity * .42, offset: .42 }, { opacity: 0 }], { duration: flashDuration, easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+    const trackAnimation = (animation: Animation | undefined) => {
+      if (!animation) return
+      activeAnimations.add(animation)
+      animation.onfinish = () => activeAnimations.delete(animation)
+      animation.oncancel = () => activeAnimations.delete(animation)
+    }
+    const triggerFlash = () => trackAnimation(impactFlashRef.current?.animate([{ opacity: 0 }, { opacity: intensity, offset: .16 }, { opacity: intensity * .42, offset: .42 }, { opacity: 0 }], { duration: flashDuration, easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' }))
     const triggerShake = () => {
       if (experience.mode !== 'letter' || punch <= 0) return
-      impactLettersRef.current?.animate([
+      trackAnimation(impactLettersRef.current?.animate([
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
         { transform: `translate3d(0,${-Math.round(8 + punch * 28)}px,0) rotate(-.7deg) scale(${1 + punch * .06})`, offset: .2 },
         { transform: `translate3d(${Math.round(8 + punch * 24)}px,${Math.round(3 + punch * 9)}px,0) rotate(.85deg) scale(${1 + punch * .08})`, offset: .42 },
         { transform: `translate3d(-${Math.round(7 + punch * 22)}px,-${Math.round(3 + punch * 8)}px,0) rotate(-.65deg) scale(${1 + punch * .04})`, offset: .68 },
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-      ], { duration: Math.max(220, flashDuration), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+      ], { duration: Math.max(220, flashDuration), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' }))
     }
     const triggerShutter = () => {
       if (!context || context.state !== 'running' || shutterAmount <= 0) return
       const now = context.currentTime, osc = context.createOscillator(), gain = context.createGain()
       osc.type = 'triangle'; osc.frequency.setValueAtTime(1900, now); osc.frequency.exponentialRampToValueAtTime(720, now + .035)
       gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.055 * shutterAmount, now + .002); gain.gain.exponentialRampToValueAtTime(.0001, now + .045)
-      osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + .05)
+      osc.connect(gain); gain.connect(context.destination); activeOscillators.add(osc); osc.addEventListener('ended', () => activeOscillators.delete(osc), { once: true }); osc.start(now); osc.stop(now + .05)
     }
     const triggerImpact = (doFlash: boolean, doShake: boolean) => { if (doFlash) triggerFlash(); if (doShake) triggerShake(); triggerShutter() }
     const startAudioSync = (element: HTMLAudioElement) => {
@@ -233,7 +260,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         osc.type = 'triangle'; osc.frequency.setValueAtTime(1450 - (index % 5) * 70, at); osc.frequency.exponentialRampToValueAtTime(620, at + .045)
         gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume * shutterAmount, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
         osc.connect(gain); gain.connect(ctx.destination)
-        osc.start(at); osc.stop(at + .06)
+        activeOscillators.add(osc); osc.addEventListener('ended', () => activeOscillators.delete(osc), { once: true }); osc.start(at); osc.stop(at + .06)
       }
       }
     }
@@ -287,11 +314,16 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     return () => {
       cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame)
       if (unlockHandler) { window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler) }
-      if (audio) { audio.pause(); audio.src = '' }
+      if (audio) { audio.pause(); audio.currentTime = 0; audio.removeAttribute('src'); audio.load() }
+      for (const animation of activeAnimations) animation.cancel()
+      activeAnimations.clear()
+      for (const oscillator of activeOscillators) { try { oscillator.stop() } catch { /* Already stopped. */ } }
+      activeOscillators.clear()
+      if (impactFlashRef.current) impactFlashRef.current.style.opacity = '0'
       for (const timer of syntheticTimers) window.clearTimeout(timer)
       if (context) void context.close()
     }
-  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset, experience.mode])
+  }, [impactEnabled, impactScreenVisible, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset, experience.mode])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
@@ -329,7 +361,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     <div className={cn('eth-home-main min-h-svh text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className={cn("relative isolate bg-black", experience.mode === 'letter' && "eth-letter-dive-intro")} style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
-          <div className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
+          <div ref={impactScreenRef} className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
                 {letterBackground && <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${letterHandoff * 0.35}px) brightness(${experience.backgroundBrightness / 100}) saturate(.96)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} /> }
