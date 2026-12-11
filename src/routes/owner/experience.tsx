@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Aperture, Eye, RotateCcw, Save, Sparkles } from 'lucide-react'
 import { LetterDive } from '@/components/eth/letter-dive'
@@ -8,13 +8,13 @@ export const Route = createFileRoute('/owner/experience')({ component: Experienc
 
 type Config = {
   serverPfpUrl: string; discordInviteUrl: string;
-  enabled: boolean; firstVisitImpact: boolean; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
+  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
   ambient: boolean; fog: boolean; vignette: boolean; grain: boolean; portalEnabled: boolean; portalShape: string; portalColor: string;
   parallax: number; scrollZoom: number; montageUrl: string; glitch: boolean; scanlines: boolean; chromatic: boolean; respectReducedMotion: boolean;
   studioHeading: string; studioIntroText: string; previewEyebrow: string; previewHeadline: string; previewDescription: string; previewAction: string; previewTopLeft: string; previewTopRight: string; previewFooterLeft: string; previewFooterRight: string
 }
-const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
-type Tab = 'atmosphere' | 'portal' | 'motion' | 'finish' | 'type' | 'branding'
+const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
+type Tab = 'atmosphere' | 'portal' | 'motion' | 'paparazzi' | 'finish' | 'type' | 'branding'
 function ExperienceStudio() {
   const [config, setConfig] = useState<Config>(defaults)
   const [tab, setTab] = useState<Tab>('atmosphere')
@@ -23,6 +23,9 @@ function ExperienceStudio() {
   const [dirty, setDirty] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [uploadingAudio, setUploadingAudio] = useState(false)
+  const previewFlashRef = useRef<HTMLDivElement>(null)
+  const previewStageRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     fetch('/api/owner-settings?section=experience', { cache: 'no-store' }).then(async r => {
       const data = await r.json() as { settings?: { experience?: Partial<Config> }; error?: string }
@@ -46,6 +49,45 @@ function ExperienceStudio() {
       window.dispatchEvent(new CustomEvent('eth:experience-settings'))
     } catch (e) { setError(e instanceof Error ? e.message : 'Save failed.') } finally { setSaving(false) }
   }
+  async function uploadPaparazziAudio(file?: File) {
+    if (!file) return
+    if (!file.type.startsWith('audio/')) { setError('Choose an audio file.'); return }
+    setUploadingAudio(true); setError('')
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      const response = await fetch('/api/owner-settings', { method: 'POST', body: form })
+      const data = await response.json() as { asset?: { url?: string; fileName?: string }; error?: string }
+      if (!response.ok || !data.asset?.url) throw new Error(data.error ?? 'Audio upload failed.')
+      update('paparazziAudioUrl', data.asset.url)
+      update('paparazziAudioName', data.asset.fileName ?? file.name)
+      setNotice('Paparazzi audio uploaded. Publish to make it live.')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Audio upload failed.') }
+    finally { setUploadingAudio(false) }
+  }
+  function previewPaparazzi() {
+    const stage = previewStageRef.current
+    stage?.animate([{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: 'translate3d(0,30px,0) scale(1.08)', offset: .2 }, { transform: 'translate3d(0,-6px,0) scale(.99)', offset: .42 }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
+    const node = previewFlashRef.current
+    if (node) {
+      const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
+      const frames: Keyframe[] = [{ opacity: 0, offset: 0 }]
+      for (let index = 0; index < count; index++) {
+        const at = 0.08 + (index / Math.max(1, count)) * 0.78
+        frames.push({ opacity: Math.max(0.01, config.paparazziFlashIntensity / 100), offset: at })
+        frames.push({ opacity: 0, offset: Math.min(0.99, at + 0.035) })
+      }
+      frames.push({ opacity: 0, offset: 1 })
+      node.animate(frames, { duration: 2200, easing: 'steps(1,end)' })
+    }
+    if (config.paparazziAudioUrl) {
+      const audio = new Audio(config.paparazziAudioUrl)
+      audio.volume = Math.max(0, Math.min(1, config.paparazziVolume / 100))
+      let played = 0
+      audio.addEventListener('ended', () => { played++; if (played < config.paparazziRepeats) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
+      void audio.play().catch(() => setError('Your browser blocked preview audio. Press play again to allow it.'))
+    }
+  }
   const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition, config.mode])
   const patternPreview = config.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%)'
@@ -58,7 +100,7 @@ function ExperienceStudio() {
           : config.backgroundPattern === 'grid'
             ? 'linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px)'
             : 'none'
-  const tabs: { id: Tab; label: string }[] = [{ id: 'atmosphere', label: 'Atmosphere' }, { id: 'portal', label: 'Portal & layers' }, { id: 'motion', label: 'Motion' }, { id: 'finish', label: 'Finishing' }, { id: 'type', label: 'Typography & text' }, { id: 'branding', label: 'Branding' }]
+  const tabs: { id: Tab; label: string }[] = [{ id: 'atmosphere', label: 'Atmosphere' }, { id: 'portal', label: 'Portal & layers' }, { id: 'motion', label: 'Motion' }, { id: 'paparazzi', label: 'Paparazzi' }, { id: 'finish', label: 'Finishing' }, { id: 'type', label: 'Typography & text' }, { id: 'branding', label: 'Branding' }]
   const choice = (key: keyof Config, label: string, options: { value: string; label: string }[]) => <label className="block border-b border-white/[.06] py-3 text-sm">{label}<select value={String(config[key])} onChange={e => update(key, e.currentTarget.value as never)} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-black px-3 text-sm">{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
   const toggle = (key: keyof Config, label: string, help: string) => <label className="flex items-start justify-between gap-4 border-b border-white/[.06] py-3"><span><span className="block text-sm">{label}</span><span className="mt-1 block text-xs text-white/40">{help}</span></span><input type="checkbox" checked={Boolean(config[key])} onChange={e => update(key, e.currentTarget.checked as never)} className="mt-1 size-4 accent-white" /></label>
   const range = (key: keyof Config, label: string, min: number, max: number, unit = '') => <label className="block border-b border-white/[.06] py-3"><span className="flex items-center justify-between gap-3 text-sm"><span>{label}</span><span className="font-mono text-xs text-white/50">{String(config[key])}{unit}</span></span><input className="mt-3 w-full accent-white" type="range" min={min} max={max} value={Number(config[key])} onChange={e => update(key, Number(e.currentTarget.value) as never)} /></label>
@@ -70,7 +112,9 @@ function ExperienceStudio() {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]">
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#080808]">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3"><span className="flex items-center gap-2 text-xs font-medium"><Eye className="size-3.5 text-white/50" /> Live preview</span><span className="text-[10px] uppercase tracking-widest text-white/35">ETH / experience</span></div>
-        <div className={`relative isolate ${config.mode === "letter" ? "aspect-square min-h-[520px] p-0" : "aspect-video min-h-[390px] p-5 sm:p-8"} overflow-hidden`} style={previewStyle}>
+        <div ref={previewStageRef} className={`relative isolate ${config.mode === "letter" ? "aspect-square min-h-[520px] p-0" : "aspect-video min-h-[390px] p-5 sm:p-8"} overflow-hidden`} style={previewStyle}>
+          <div className="pointer-events-none absolute inset-0 z-20 bg-black" style={{ opacity: config.paparazziBlackness / 100 }} aria-hidden="true" />
+          <div ref={previewFlashRef} className="pointer-events-none absolute inset-0 z-30 opacity-0 mix-blend-screen" style={{ background: config.paparazziFlashColor }} aria-hidden="true" />
           <div className="pointer-events-none absolute inset-0" style={{ opacity: config.backgroundOpacity / 100, filter: 'brightness(' + config.backgroundBrightness / 100 + ')', background: 'radial-gradient(ellipse at 50% 10%, #a6b2ce55, transparent 60%),linear-gradient(120deg,#08090d,#11131a,#020203)', transform: 'scale(' + config.backgroundScale / 100 + ')' }} />
           {config.mode !== 'letter' && config.fog && <div className="pointer-events-none absolute -inset-20 opacity-30 blur-3xl" style={{ background: 'radial-gradient(ellipse at 25% 55%,#aab4c522,transparent 45%),radial-gradient(ellipse at 70% 35%,#7e899f22,transparent 40%)' }} />}
           {config.mode !== 'letter' && config.ambient && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 22%,rgba(180,205,230,.18),transparent 58%)' }} />}
@@ -100,6 +144,32 @@ function ExperienceStudio() {
           {tab === 'atmosphere' && <div>{color('backgroundColor','Base atmosphere color')}{text('backgroundImage','Background image / texture URL','https://… or /api/music/asset-id')}{text('backgroundPosition','Image position','center center')}{range('backgroundScale','Background scale',100,160,'%')}{range('backgroundOpacity','Image / atmosphere intensity',0,100,'%')}{range('backgroundBrightness','Image brightness',10,100,'%')}{choice('backgroundPattern','Atmosphere pattern',[{value:'none',label:'None'},{value:'clouds',label:'Cloud formations'},{value:'aurora',label:'Aurora ribbons'},{value:'stars',label:'Star field'},{value:'topographic',label:'Topographic contours'},{value:'grid',label:'Fine grid'}])}{range('patternOpacity','Pattern visibility',0,100,'%')}{range('patternScale','Pattern scale',50,200,'%')}{toggle('patternMotion','Animate atmosphere pattern','Slow ambient movement. Automatically disabled for reduced motion.')}{toggle('ambient','Ambient light','Layered light bloom behind page content.')}{toggle('fog','Fog and cloud atmosphere','Soft, slow-moving haze layers.')}{toggle('vignette','Cinematic vignette','Darkens the outer edges.')}{toggle('grain','Film grain','Subtle animated texture.')}</div>}
           {tab === 'portal' && <div>{choice('mode','Intro experience',[{value:'classic',label:'Classic portal reveal'},{value:'letter',label:'3D ETH letter dive'}])}{config.mode === 'letter' && <div className="mb-4 rounded-xl border border-white/10 bg-black/40 p-3"><p className="text-xs font-medium">ETH letter reveal</p><p className="mt-1 text-xs leading-relaxed text-white/45">Your selected background appears inside the letters. The camera travels through the T. Its machined sidewalls stay visible as you approach, then clear out of frame as you pass through into the full background.</p>{range('letterZoom','Camera travel depth',12,32,'×')}{range('letterDepth','3D wall depth',24,180,' px')}{range('letterFocusX','Zoom target · horizontal',35,80,'%')}{range('letterFocusY','Zoom target · vertical',30,70,'%')}</div>}{config.mode !== 'letter' && toggle('portalEnabled','Organic portal reveal','Use a custom ETH silhouette reveal, not the reference site’s exact shape.')}{<label className="block border-b border-white/[.06] py-3 text-sm">Portal silhouette<select value={config.portalShape} onChange={e => update('portalShape',e.currentTarget.value)} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-black px-3 text-sm"><option value="organic">ETH organic silhouette</option><option value="diamond">Angular diamond</option><option value="circle">Soft circular aperture</option></select></label>}{color('portalColor','Portal depth color')}{text('montageUrl','Secondary atmosphere image URL','Optional second background image URL')}</div>}
           {tab === 'motion' && <div>{toggle('firstVisitImpact','First-visit impact','Give the intro a faster, beat-like slam and a short bass hit on a visitor’s first visit only.')}{range('parallax','Atmospheric parallax strength',0,100,'%')}{range('scrollZoom','Scroll zoom response',0,100,'%')}{range('scrollLength','Scroll journey length',160,480,'svh')}{toggle('showProgress','Show scroll percentage','Display the live progress counter.')}{toggle('respectReducedMotion','Respect reduced-motion preferences','Disable animated atmosphere and reveal transitions for visitors who request less motion.')}</div>}
+          {tab === 'paparazzi' && <div>
+            <div className="mb-4 rounded-xl border border-white/10 bg-black/40 p-3">
+              <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-medium">Paparazzi arrival</p><p className="mt-1 text-xs text-white/40">A camera slam, rapid flash pops and your own shutter sound on the homepage intro.</p></div><input type="checkbox" checked={config.paparazziEnabled} onChange={e => update('paparazziEnabled', e.currentTarget.checked)} className="size-4 accent-white" /></div>
+            </div>
+            <p className="mb-2 text-[10px] uppercase tracking-[.16em] text-white/35">Camera & flash</p>
+            {range('paparazziFlashCount','Number of flashes',1,12)}
+            {range('paparazziFlashIntensity','Flash intensity',0,100,'%')}
+            {color('paparazziFlashColor','Flash color')}
+            {range('paparazziBlackness','Black overlay / darkness',0,100,'%')}
+            {range('paparazziPunch','Camera slam strength',0,100,'%')}
+            <p className="mb-2 mt-5 text-[10px] uppercase tracking-[.16em] text-white/35">Shutter sound</p>
+            <div className="rounded-lg border border-white/10 bg-black/40 p-3">
+              <p className="truncate text-xs text-white/65">{config.paparazziAudioName || 'No custom audio uploaded'}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <label className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">{uploadingAudio ? 'Uploading…' : 'Upload MP3 / audio'}<input type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4" disabled={uploadingAudio} onChange={e => { void uploadPaparazziAudio(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} className="sr-only" /></label>
+                {config.paparazziAudioUrl && <button type="button" onClick={() => { update('paparazziAudioUrl',''); update('paparazziAudioName','') }} className="h-9 rounded-lg border border-white/10 px-3 text-xs text-white/55 hover:text-white">Remove audio</button>}
+              </div>
+            </div>
+            {range('paparazziVolume','Audio volume',0,100,'%')}
+            {range('paparazziRepeats','Audio repeats',1,12,'×')}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" onClick={previewPaparazzi} className="h-9 rounded-lg bg-white px-3 text-xs font-semibold text-black">▶ Preview paparazzi burst</button>
+              <button type="button" onClick={() => { update('paparazziFlashCount',5); update('paparazziFlashIntensity',92); update('paparazziFlashColor','#F4F7FF'); update('paparazziBlackness',48); update('paparazziPunch',82); update('paparazziVolume',75); update('paparazziRepeats',1) }} className="h-9 rounded-lg border border-white/10 px-3 text-xs hover:bg-white/5">Reset camera settings</button>
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-white/35">MP3 and common audio formats up to 25 MB. Audio may wait for the visitor's first interaction if their browser blocks autoplay.</p>
+          </div>}
           {tab === 'finish' && <div>{toggle('glitch','Micro glitch transitions','Short, restrained displacement between visual states.')}{toggle('scanlines','Scanline texture','Fine horizontal analog display lines.')}{toggle('chromatic','Chromatic edge shift','Very subtle RGB separation around the portal.')}</div>}{tab === 'branding' && <div>{text('serverPfpUrl','Server icon / profile picture URL','https://… or /api/media/…')}<p className="py-2 text-xs text-white/40">This image replaces the ETH mark in the upper-left corner of the intro. Use a square image for the cleanest crop.</p>{text('discordInviteUrl','Discord invite URL','https://discord.gg/…')}<p className="py-2 text-xs text-white/40">The upper-right link opens this invite. It updates in the live intro and the homepage Discord button.</p><div className="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 p-3">{config.serverPfpUrl ? <img src={config.serverPfpUrl} alt="Server icon preview" className="size-11 rounded-xl object-cover" /> : <div className="flex size-11 items-center justify-center rounded-xl bg-white/5"><Aperture className="size-5 text-white/50" /></div>}<div className="min-w-0"><p className="text-xs font-medium">Server icon preview</p><p className="truncate text-xs text-white/40">{config.serverPfpUrl || 'ETH default mark'}</p></div></div></div>}{tab === 'type' && <div>{text('studioHeading','Studio page heading','Experience Studio')}{text('studioIntroText','Studio page description','Describe what this experience controls')}{text('previewTopLeft','Preview top-left label')}{text('previewTopRight','Preview top-right label')}{text('previewEyebrow','Hero eyebrow')}{text('previewHeadline','Main headline')}{text('previewDescription','Supporting description')}{text('previewAction','Action label')}{text('previewFooterLeft','Bottom-left label')}{text('previewFooterRight','Bottom-right label')}{text('scrollHint','Scroll instruction','SCROLL TO ENTER')}{text('progressLabel','Progress helper text','KEEP SCROLLING')}{toggle('showTopLabels','Show top labels','Show the small top-left and top-right labels.')}{toggle('showBottomLabels','Show bottom labels','Show the footer instruction and counter.')}</div>}
         </div>}
       </section>

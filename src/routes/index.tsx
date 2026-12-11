@@ -40,6 +40,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const impactEnabled = experience.enabled === true
     && experience.portalEnabled !== false
     && experience.firstVisitImpact
+    && experience.paparazziEnabled !== false
     && (!experience.respectReducedMotion || !prefersReducedMotion)
 
   useLayoutEffect(() => {
@@ -136,122 +137,103 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     ? 1 - Math.pow(1 - easedProgress, 2.35)
     : easedProgress
 
-  // A short paparazzi-style arrival: one heavy camera punch followed by
-  // an irregular burst of real camera-like flashes and shutter clicks.
+  // Configurable Paparazzi arrival with custom audio and camera controls.
   useEffect(() => {
     if (!impactEnabled) return
-
     let firstFrame = 0
     let secondFrame = 0
-    let audioContext: AudioContext | null = null
-    let audioUnlocked = false
+    let unlocked = false
     let unlockHandler: (() => void) | null = null
-
-    const playShutterBurst = (context: AudioContext) => {
-      const startAt = context.currentTime + 0.015
-      ;[0, 0.19, 0.53, 0.91, 1.27].forEach((delay, index) => {
-        const at = startAt + delay
-        const click = context.createOscillator()
-        const clickGain = context.createGain()
-        const body = context.createOscillator()
-        const bodyGain = context.createGain()
-        click.type = 'square'
-        click.frequency.setValueAtTime(1850 - index * 95, at)
-        click.frequency.exponentialRampToValueAtTime(720, at + 0.055)
-        clickGain.gain.setValueAtTime(0.0001, at)
-        clickGain.gain.exponentialRampToValueAtTime(0.045, at + 0.003)
-        clickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.075)
-        body.type = 'triangle'
-        body.frequency.setValueAtTime(118, at)
-        body.frequency.exponentialRampToValueAtTime(58, at + 0.085)
-        bodyGain.gain.setValueAtTime(0.0001, at)
-        bodyGain.gain.exponentialRampToValueAtTime(0.085, at + 0.006)
-        bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.11)
-        click.connect(clickGain)
-        clickGain.connect(context.destination)
-        body.connect(bodyGain)
-        bodyGain.connect(context.destination)
-        click.start(at)
-        click.stop(at + 0.08)
-        body.start(at)
-        body.stop(at + 0.12)
+    let audio: HTMLAudioElement | null = null
+    let context: AudioContext | null = null
+    const count = Math.max(1, Math.min(12, Math.round(experience.paparazziFlashCount ?? 5)))
+    const intensity = Math.max(0, Math.min(1, (experience.paparazziFlashIntensity ?? 92) / 100))
+    const repeats = Math.max(1, Math.min(12, Math.round(experience.paparazziRepeats ?? 1)))
+    const volume = Math.max(0, Math.min(1, (experience.paparazziVolume ?? 75) / 100))
+    const punch = Math.max(0, Math.min(1, (experience.paparazziPunch ?? 82) / 100))
+    const playCustom = () => {
+      if (!experience.paparazziAudioUrl || unlocked) return
+      unlocked = true
+      audio = new Audio(experience.paparazziAudioUrl)
+      audio.volume = volume
+      let played = 0
+      audio.addEventListener('ended', () => {
+        played += 1
+        if (played < repeats && audio) { audio.currentTime = 0; void audio.play().catch(() => {}) }
       })
+      void audio.play().catch(() => { unlocked = false })
     }
-
-    const unlockAudio = () => {
-      if (audioUnlocked || !audioContext) return
-      audioUnlocked = true
-      void audioContext.resume().then(() => playShutterBurst(audioContext!)).catch(() => {})
-      if (unlockHandler) {
-        window.removeEventListener('pointerdown', unlockHandler)
-        window.removeEventListener('keydown', unlockHandler)
-        window.removeEventListener('touchstart', unlockHandler)
+    const playSynthetic = (ctx: AudioContext) => {
+      const start = ctx.currentTime + 0.015
+      const spacing = count > 1 ? 1.27 / (count - 1) : 0
+      for (let index = 0; index < count; index++) {
+        const at = start + index * spacing
+        const osc = ctx.createOscillator(), gain = ctx.createGain()
+        const low = ctx.createOscillator(), lowGain = ctx.createGain()
+        osc.type = 'square'; osc.frequency.setValueAtTime(1850 - (index % 5) * 95, at); osc.frequency.exponentialRampToValueAtTime(720, at + .055)
+        gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
+        low.type = 'triangle'; low.frequency.setValueAtTime(118, at); low.frequency.exponentialRampToValueAtTime(58, at + .085)
+        lowGain.gain.setValueAtTime(.0001, at); lowGain.gain.exponentialRampToValueAtTime(.085 * volume, at + .006); lowGain.gain.exponentialRampToValueAtTime(.0001, at + .11)
+        osc.connect(gain); gain.connect(ctx.destination); low.connect(lowGain); lowGain.connect(ctx.destination)
+        osc.start(at); osc.stop(at + .08); low.start(at); low.stop(at + .12)
       }
     }
-
-    firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => {
-        impactLayerRef.current?.animate([
-          { transform: 'translate3d(0,0,0) scale(1)' },
-          { transform: 'translate3d(0,34px,0) scale(1.09)', offset: 0.19 },
-          { transform: 'translate3d(0,-8px,0) scale(.985)', offset: 0.36 },
-          { transform: 'translate3d(0,2px,0) scale(1.012)', offset: 0.49 },
-          { transform: 'translate3d(-2px,0,0) scale(1.006)', offset: 0.62 },
-          { transform: 'translate3d(2px,-1px,0) scale(1.009)', offset: 0.76 },
-          { transform: 'translate3d(0,0,0) scale(1)' },
-        ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
-
-        impactFlashRef.current?.animate([
-          { opacity: 0, offset: 0 },
-          { opacity: 0, offset: 0.07 },
-          { opacity: 0.96, offset: 0.09 },
-          { opacity: 0.02, offset: 0.12 },
-          { opacity: 0, offset: 0.18 },
-          { opacity: 0.76, offset: 0.22 },
-          { opacity: 0.015, offset: 0.25 },
-          { opacity: 0, offset: 0.31 },
-          { opacity: 0.92, offset: 0.39 },
-          { opacity: 0.035, offset: 0.42 },
-          { opacity: 0, offset: 0.49 },
-          { opacity: 0.7, offset: 0.57 },
-          { opacity: 0.015, offset: 0.6 },
-          { opacity: 0, offset: 0.68 },
-          { opacity: 0.88, offset: 0.79 },
-          { opacity: 0, offset: 0.84 },
-          { opacity: 0, offset: 1 },
-        ], { duration: 1750, easing: 'steps(1, end)' })
-
+    const unlock = () => {
+      if (unlocked) return
+      if (experience.paparazziAudioUrl) playCustom()
+      else if (context) { unlocked = true; void context.resume().then(() => playSynthetic(context!)).catch(() => {}) }
+      if (unlockHandler) {
+        window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler)
+      }
+    }
+    firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(() => {
+      const scale = 1 + punch * .11
+      impactLayerRef.current?.animate([
+        { transform: 'translate3d(0,0,0) scale(1)' },
+        { transform: `translate3d(0,${Math.round(12 + punch * 26)}px,0) scale(${scale})`, offset: .19 },
+        { transform: 'translate3d(0,-8px,0) scale(.985)', offset: .36 },
+        { transform: 'translate3d(0,2px,0) scale(1.012)', offset: .49 },
+        { transform: 'translate3d(-2px,0,0) scale(1.006)', offset: .62 },
+        { transform: 'translate3d(2px,-1px,0) scale(1.009)', offset: .76 },
+        { transform: 'translate3d(0,0,0) scale(1)' },
+      ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
+      const frames: Keyframe[] = [{ opacity: 0, offset: 0 }]
+      for (let index = 0; index < count; index++) {
+        const at = .08 + (index / count) * .78
+        frames.push({ opacity: intensity * (index % 3 === 1 ? .82 : 1), offset: at })
+        frames.push({ opacity: .01, offset: Math.min(.995, at + .035) })
+      }
+      frames.push({ opacity: 0, offset: 1 })
+      impactFlashRef.current?.animate(frames, { duration: 1750, easing: 'steps(1,end)' })
+      if (experience.paparazziAudioUrl) {
+        playCustom()
+        // Keep a one-time gesture fallback in case autoplay is rejected asynchronously.
+        unlockHandler = unlock
+        window.addEventListener('pointerdown', unlockHandler, { once: true })
+        window.addEventListener('keydown', unlockHandler, { once: true })
+        window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
+      } else {
         try {
-          const AudioContextClass = window.AudioContext
-          if (AudioContextClass) {
-            audioContext = new AudioContextClass()
-            if (audioContext.state === 'running') {
-              audioUnlocked = true
-              playShutterBurst(audioContext)
-            } else {
-              unlockHandler = unlockAudio
-              window.addEventListener('pointerdown', unlockHandler, { once: true })
-              window.addEventListener('keydown', unlockHandler, { once: true })
-              window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
-            }
+          if (window.AudioContext) {
+            context = new AudioContext()
+            if (context.state === 'running') { unlocked = true; playSynthetic(context) }
           }
-        } catch {
-          // Browser audio policies can block sound until the visitor interacts.
+        } catch { /* Browser audio may be unavailable. */ }
+        if (!unlocked) {
+          unlockHandler = unlock
+          window.addEventListener('pointerdown', unlockHandler, { once: true })
+          window.addEventListener('keydown', unlockHandler, { once: true })
+          window.addEventListener('touchstart', unlockHandler, { once: true, passive: true })
         }
-      })
-    })
-
-    return () => {
-      window.cancelAnimationFrame(firstFrame)
-      window.cancelAnimationFrame(secondFrame)
-      if (unlockHandler) {
-        window.removeEventListener('pointerdown', unlockHandler)
-        window.removeEventListener('keydown', unlockHandler)
-        window.removeEventListener('touchstart', unlockHandler)
       }
-      if (audioContext) void audioContext.close()
+    }) })
+    return () => {
+      cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame)
+      if (unlockHandler) { window.removeEventListener('pointerdown', unlockHandler); window.removeEventListener('keydown', unlockHandler); window.removeEventListener('touchstart', unlockHandler) }
+      if (audio) { audio.pause(); audio.src = '' }
+      if (context) void context.close()
     }
-  }, [impactEnabled])
+  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
@@ -320,7 +302,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </div>
             )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
-            <div ref={impactFlashRef} className="eth-first-visit-impact-flash pointer-events-none absolute inset-0 z-40" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: (experience.paparazziBlackness ?? 48) / 100 }} aria-hidden="true" /><div ref={impactFlashRef} className="eth-first-visit-impact-flash pointer-events-none absolute inset-0 z-40" style={{ background: experience.paparazziFlashColor || "#F4F7FF" }} aria-hidden="true" />
             {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: exitBlur, backdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)`, WebkitBackdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)` }} />}
           </div>
         </section>

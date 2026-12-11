@@ -121,6 +121,16 @@ export type ExperienceSettings = {
   discordInviteUrl: string
   enabled: boolean
   firstVisitImpact: boolean
+  paparazziEnabled: boolean
+  paparazziAudioUrl: string
+  paparazziAudioName: string
+  paparazziVolume: number
+  paparazziRepeats: number
+  paparazziFlashCount: number
+  paparazziFlashIntensity: number
+  paparazziFlashColor: string
+  paparazziBlackness: number
+  paparazziPunch: number
   mode: string
   letterZoom: number
   letterDepth: number
@@ -168,7 +178,7 @@ export type ExperienceSettings = {
 
 const experienceDefaults: ExperienceSettings = {
   serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths',
-  enabled: false, firstVisitImpact: true, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -196,6 +206,16 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       ...experienceDefaults,
       enabled: value.enabled === true,
       firstVisitImpact: value.firstVisitImpact !== false,
+      paparazziEnabled: value.paparazziEnabled !== false,
+      paparazziAudioUrl: string('paparazziAudioUrl', 1000),
+      paparazziAudioName: string('paparazziAudioName', 160),
+      paparazziVolume: number('paparazziVolume', 0, 100),
+      paparazziRepeats: number('paparazziRepeats', 1, 12),
+      paparazziFlashCount: number('paparazziFlashCount', 1, 12),
+      paparazziFlashIntensity: number('paparazziFlashIntensity', 0, 100),
+      paparazziFlashColor: /^#[0-9a-f]{6}$/i.test(String(value.paparazziFlashColor)) ? String(value.paparazziFlashColor) : experienceDefaults.paparazziFlashColor,
+      paparazziBlackness: number('paparazziBlackness', 0, 100),
+      paparazziPunch: number('paparazziPunch', 0, 100),
       mode: value.mode === 'letter' ? 'letter' : 'classic',
       letterZoom: number('letterZoom', 12, 32),
       letterDepth: number('letterDepth', 24, 180),
