@@ -204,7 +204,7 @@ export const Route = createFileRoute('/api/members')({
             },
             site: {
               name: safeString(siteSettings.siteName, 'ETH', 40),
-              description: safeString(siteSettings.siteDescription, 'private group on Discord', 240),
+              description: siteSettings.siteDescription === 'A place for your identity. An invite-only home for people, projects and the things they build.' ? 'private group on Discord' : safeString(siteSettings.siteDescription, 'private group on Discord', 240),
               supportContact,
             },
             integrations: {
