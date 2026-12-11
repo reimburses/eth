@@ -1147,6 +1147,7 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.045em; line-height: 1.08; text-wrap: 
   background: rgba(5, 5, 6, .72);
   -webkit-backdrop-filter: blur(18px) saturate(125%);
   backdrop-filter: blur(18px) saturate(125%);
+}
 .eth-site-header__inner { min-height: 70px; }
 .eth-site-header a, .eth-site-header summary { transition: color 140ms ease, background 140ms ease; }
 .eth-site-header nav > a,
