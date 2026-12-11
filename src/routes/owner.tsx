@@ -7,7 +7,6 @@ import {
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Wordmark } from '@/components/eth/logo'
-import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/owner')({
   head: () => ({ meta: [{ title: 'Owner · ETH' }, { name: 'robots', content: 'noindex, nofollow' }] }),
@@ -133,7 +132,6 @@ function OwnerLayout() {
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-border bg-eth-bg-2 lg:flex">
         <div className="flex h-14 items-center justify-between px-4">
           <Link to="/" className="text-sm"><Wordmark /></Link>
-          <span className="rounded border border-border px-1.5 py-0.5 text-[10px] text-text-3">Control</span>
         </div>
         <div className="flex-1 overflow-y-auto px-2 py-3"><Nav primaryOwner={primaryOwner} permissions={permissions} /></div>
       </aside>
@@ -150,7 +148,6 @@ function OwnerLayout() {
             </Sheet>
             <span className="text-xs text-text-3">ethereums.me</span>
           </div>
-          <span className={cn('inline-flex items-center gap-2 rounded-full border border-[#d9a066]/30 bg-[#d9a066]/10 px-2.5 py-1 text-[11px] text-[#e3b98a]')}>Database-backed</span>
         </header>
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><Outlet /></div>
       </div>
