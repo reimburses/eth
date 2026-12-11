@@ -3,8 +3,8 @@ import { useEffect } from 'react'
 type RuntimeSettings = {
   appearance?: { accent?: string; surface?: string; density?: string; grain?: boolean; vignette?: boolean; siteBackgroundMode?: string; siteBackgroundImage?: string; siteBackgroundBlur?: number; siteBackgroundOpacity?: number; siteBackgroundShade?: number; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }; globalBackground?: { mode?: string; imageUrl?: string; mobileImageUrl?: string; videoUrl?: string; position?: string; size?: string; blur?: number; visibility?: number; darkness?: number; brightness?: number; saturation?: number; scale?: number; tint?: string; tintStrength?: number; vignette?: boolean; grain?: boolean; fixed?: boolean; parallax?: number; scrollZoom?: number; showOnIntro?: boolean; showOnOwner?: boolean; footerNodeLabel?: string; footerMusicTitle?: string; footerMusicArtist?: string }
   effects?: { defaultEffect?: string; allowProfileEffects?: boolean; transitions?: boolean }
-  cursor?: { defaultCursor?: string; allowCustomCursor?: boolean; allowTrails?: boolean }
-  sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number }
+  cursor?: { defaultCursor?: string; allowCustomCursor?: boolean; allowTrails?: boolean; imageUrl?: string; enabled?: boolean; size?: number; hotspotX?: number; hotspotY?: number; fallback?: string }
+  sounds?: { enabled?: boolean; defaultVolume?: number; allowClickSounds?: boolean; allowHoverSounds?: boolean; cooldownMs?: number; clickEnabled?: boolean; hoverEnabled?: boolean; clickUrl?: string; hoverUrl?: string; clickVolume?: number; hoverVolume?: number }
   integrations?: { discordEnabled?: boolean; presenceEnabled?: boolean; musicEnabled?: boolean; mediaEnabled?: boolean }
   site?: { name?: string; supportContact?: string }
   experience?: {
