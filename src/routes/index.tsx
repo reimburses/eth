@@ -154,8 +154,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     const volume = Math.max(0, Math.min(1, (experience.paparazziVolume ?? 75) / 100))
     const punch = Math.max(0, Math.min(1, (experience.paparazziShake ?? experience.paparazziPunch ?? 82) / 100))
     const shakeCount = Math.max(1, Math.min(12, Math.round(experience.paparazziShakeCount ?? 3)))
-    const bassAmount = Math.max(0, Math.min(1.5, (experience.paparazziBass ?? 110) / 100))
-    const bassDecay = Math.max(100, Math.min(800, experience.paparazziBassDecay ?? 280)) / 1000
     const shutterAmount = Math.max(0, Math.min(1, (experience.paparazziShutter ?? 72) / 100))
     const flashDuration = Math.max(100, Math.min(700, experience.paparazziFlashDuration ?? 280))
     const flashGap = Math.max(80, Math.min(1000, experience.paparazziFlashSpacing ?? 220)) / 1000
@@ -174,13 +172,6 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
       ], { duration: Math.max(220, flashDuration), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
     }
-    const triggerBass = () => {
-      if (!context || context.state !== 'running' || bassAmount <= 0) return
-      const now = context.currentTime, osc = context.createOscillator(), gain = context.createGain()
-      osc.type = 'sine'; osc.frequency.setValueAtTime(68, now); osc.frequency.exponentialRampToValueAtTime(34, now + bassDecay)
-      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.28 * bassAmount, now + .012); gain.gain.exponentialRampToValueAtTime(.0001, now + bassDecay)
-      osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + bassDecay + .03)
-    }
     const triggerShutter = () => {
       if (!context || context.state !== 'running' || shutterAmount <= 0) return
       const now = context.currentTime, osc = context.createOscillator(), gain = context.createGain()
@@ -188,7 +179,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.055 * shutterAmount, now + .002); gain.gain.exponentialRampToValueAtTime(.0001, now + .045)
       osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + .05)
     }
-    const triggerImpact = (doFlash: boolean, doShake: boolean) => { if (doFlash) triggerFlash(); if (doShake) triggerShake(); triggerBass(); triggerShutter() }
+    const triggerImpact = (doFlash: boolean, doShake: boolean) => { if (doFlash) triggerFlash(); if (doShake) triggerShake(); triggerShutter() }
     const startAudioSync = (element: HTMLAudioElement) => {
       let fi = 0, si = 0
       const tick = () => {
@@ -214,7 +205,22 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
         played++
         if (played < totalPlays && audio) { sync.reset(); audio.currentTime = 0; void audio.play().then(() => { firstFrame = requestAnimationFrame(sync.tick) }).catch(() => { unlocked = false }) }
       })
-      try { context = new AudioContext(); void context.resume().catch(() => {}) } catch { context = null }
+      try {
+        context = new AudioContext()
+        const source = context.createMediaElementSource(audio)
+        const filter = context.createBiquadFilter()
+        const compressor = context.createDynamicsCompressor()
+        filter.type = 'lowshelf'
+        filter.frequency.value = 115
+        filter.gain.value = Math.max(0, Math.min(9, ((experience.paparazziBass ?? 110) / 100) * 6))
+        compressor.threshold.value = -8
+        compressor.knee.value = 12
+        compressor.ratio.value = 4
+        compressor.attack.value = 0.003
+        compressor.release.value = 0.18
+        source.connect(filter); filter.connect(compressor); compressor.connect(context.destination)
+        void context.resume().catch(() => {})
+      } catch { context = null }
       void audio.play().then(() => { firstFrame = requestAnimationFrame(sync.tick) }).catch(() => { unlocked = false })
     }
     const playSynthetic = (ctx: AudioContext) => {
@@ -224,13 +230,10 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       for (let index = 0; index < count; index++) {
         const at = start + cycle * 1.27 + index * spacing
         const osc = ctx.createOscillator(), gain = ctx.createGain()
-        const low = ctx.createOscillator(), lowGain = ctx.createGain()
         osc.type = 'triangle'; osc.frequency.setValueAtTime(1450 - (index % 5) * 70, at); osc.frequency.exponentialRampToValueAtTime(620, at + .045)
         gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045 * volume * shutterAmount, at + .003); gain.gain.exponentialRampToValueAtTime(.0001, at + .075)
-        low.type = 'sine'; low.frequency.setValueAtTime(72, at); low.frequency.exponentialRampToValueAtTime(34, at + bassDecay)
-        lowGain.gain.setValueAtTime(.0001, at); lowGain.gain.exponentialRampToValueAtTime(.085 * volume * bassAmount, at + .006); lowGain.gain.exponentialRampToValueAtTime(.0001, at + bassDecay)
-        osc.connect(gain); gain.connect(ctx.destination); low.connect(lowGain); lowGain.connect(ctx.destination)
-        osc.start(at); osc.stop(at + .06); low.start(at); low.stop(at + bassDecay + .03)
+        osc.connect(gain); gain.connect(ctx.destination)
+        osc.start(at); osc.stop(at + .06)
       }
       }
     }
@@ -288,7 +291,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       for (const timer of syntheticTimers) window.clearTimeout(timer)
       if (context) void context.close()
     }
-  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziBassDecay, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset, experience.mode])
+  }, [impactEnabled, experience.paparazziAudioUrl, experience.paparazziVolume, experience.paparazziRepeats, experience.paparazziGlobalRepeats, experience.paparazziSyncPoints, experience.paparazziFlashCount, experience.paparazziFlashIntensity, experience.paparazziPunch, experience.paparazziShake, experience.paparazziShakeCount, experience.paparazziBass, experience.paparazziShutter, experience.paparazziFlashDuration, experience.paparazziFlashSpacing, experience.paparazziSyncOffset, experience.mode])
   const patternBackground = experience.backgroundPattern === 'clouds'
     ? 'radial-gradient(ellipse at 18% 28%,rgba(225,235,255,.44),transparent 24%),radial-gradient(ellipse at 76% 36%,rgba(170,194,220,.36),transparent 30%),radial-gradient(ellipse at 55% 78%,rgba(210,222,245,.24),transparent 28%),radial-gradient(ellipse at 34% 70%,rgba(125,151,180,.22),transparent 22%)'
     : experience.backgroundPattern === 'aurora'
