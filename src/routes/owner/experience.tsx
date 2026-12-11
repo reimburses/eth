@@ -120,7 +120,7 @@ function ExperienceStudio() {
       const node = previewLettersRef.current
       const strength = Math.max(0, Math.min(1, config.paparazziShake / 100))
       if (!node || config.mode !== 'letter' || strength <= 0) return
-      const points = config.paparazziSyncPoints.length ? config.paparazziSyncPoints.slice(0, config.paparazziShakeCount) : Array.from({ length: config.paparazziShakeCount }, (_, index) => (index + 1) / (config.paparazziShakeCount + 1))
+      const points = Array.from({ length: config.paparazziShakeCount }, (_, index) => config.paparazziSyncPoints[index] ?? (index + 1) / (config.paparazziShakeCount + 1))
       const cycleDuration = durationMs / totalPlays
       for (let cycle = 0; cycle < totalPlays; cycle++) for (const point of points) {
         node.animate([
