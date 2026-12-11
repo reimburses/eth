@@ -1893,6 +1893,11 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 .eth-home-member-card::after { position:absolute; z-index:0; inset:1px; border-radius:20px; background:linear-gradient(115deg,rgba(255,255,255,.055),transparent 24%,transparent 72%,rgba(255,255,255,.025)); content:""; pointer-events:none; }
 .eth-home-member-card > * { position:relative; z-index:1; }
 .eth-home-member-card:hover { transform:translateY(-5px) rotateX(1deg); border-color:rgba(255,255,255,.3); background:linear-gradient(148deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.035) 19%,transparent 38%),linear-gradient(160deg,#151515 0%,#070707 58%,#101010 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.95),0 22px 48px rgba(0,0,0,.52),0 0 24px rgba(255,255,255,.035); }
+.eth-home-member-card:focus-visible { outline:2px solid rgba(255,255,255,.82); outline-offset:4px; }
+@media(prefers-reduced-motion:reduce) {
+  .eth-home-member-card { transition:none; }
+  .eth-home-member-card:hover { transform:none; }
+}
 .eth-home-member-card > :first-child { width:76px; height:76px; box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12); }
 .eth-home-member-card__info { display:flex; width:100%; min-width:0; flex-direction:column; gap:7px; }
 .eth-home-member-card__info strong { overflow:hidden; color:#fff; font-size:clamp(19px,2vw,23px); font-weight:800; line-height:1.08; letter-spacing:-.045em; text-shadow:0 1px 0 rgba(255,255,255,.22),0 2px 8px rgba(255,255,255,.12),0 5px 18px rgba(0,0,0,.85); text-overflow:ellipsis; white-space:nowrap; }
