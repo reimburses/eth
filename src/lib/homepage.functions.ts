@@ -130,7 +130,6 @@ export type ExperienceSettings = {
   paparazziShake: number
   paparazziShakeCount: number
   paparazziBass: number
-  paparazziBassDecay: number
   paparazziShutter: number
   paparazziFlashDuration: number
   paparazziFlashSpacing: number
@@ -188,7 +187,7 @@ export type ExperienceSettings = {
 
 const experienceDefaults: ExperienceSettings = {
   serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths',
-  enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziShake: 82, paparazziShakeCount: 3, paparazziBass: 110, paparazziBassDecay: 280, paparazziShutter: 72, paparazziFlashDuration: 280, paparazziFlashSpacing: 220, paparazziSyncOffset: -25, paparazziSyncPoints: [], paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
+  enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziShake: 82, paparazziShakeCount: 3, paparazziBass: 110, paparazziShutter: 72, paparazziFlashDuration: 280, paparazziFlashSpacing: 220, paparazziSyncOffset: -25, paparazziSyncPoints: [], paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 96, letterFocusX: 50, letterFocusY: 48, portalEnabled: true, portalShape: 'organic', montageUrl: '', scanlines: false, chromatic: false, glitch: false, portalColor: '#111318',
   backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center',
   backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38,
   backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true,
@@ -225,7 +224,6 @@ export const getExperienceSettings = createServerFn({ method: 'GET' }).handler(a
       paparazziShake: number('paparazziShake', 0, 100),
       paparazziShakeCount: number('paparazziShakeCount', 1, 12),
       paparazziBass: number('paparazziBass', 0, 150),
-      paparazziBassDecay: number('paparazziBassDecay', 100, 800),
       paparazziShutter: number('paparazziShutter', 0, 100),
       paparazziFlashDuration: number('paparazziFlashDuration', 100, 700),
       paparazziFlashSpacing: number('paparazziFlashSpacing', 80, 1000),
