@@ -147,9 +147,11 @@ export function PlatformRuntime() {
             const hotspotX = Math.max(0, Math.min(size - 1, Number(cursor.hotspotX ?? 4)))
             const hotspotY = Math.max(0, Math.min(size - 1, Number(cursor.hotspotY ?? 4)))
             const fallback = ['auto', 'pointer', 'crosshair'].includes(String(cursor.fallback)) ? String(cursor.fallback) : 'auto'
+            let imageData = ''
+            try { imageData = canvas.toDataURL('image/png') } catch { return }
             const style = document.createElement('style')
             style.id = 'eth-global-cursor-style'
-            style.textContent = 'html, body, body * { cursor: url("' + canvas.toDataURL('image/png') + '") ' + hotspotX + ' ' + hotspotY + ', ' + fallback + ' !important; }'
+            style.textContent = 'html, body, body * { cursor: url("' + imageData + '") ' + hotspotX + ' ' + hotspotY + ', ' + fallback + ' !important; }'
             document.head.append(style)
           }
           cursorImage.src = cursorImageUrl
@@ -198,12 +200,12 @@ export function PlatformRuntime() {
         const hoverSoundUrl = safeUrl(sounds.hoverUrl)
         root.dataset.ethGlobalClickAudio = clickSoundUrl ? 'true' : 'false'
         root.dataset.ethGlobalHoverAudio = hoverSoundUrl ? 'true' : 'false'
-        let lastGlobalSoundAt = 0
-        const playGlobalSound = (url: string, volume: number) => {
+        const lastGlobalSoundAt = { click: 0, hover: 0 }
+        const playGlobalSound = (kind: 'click' | 'hover', url: string, volume: number) => {
           if (sounds.enabled === false || !url || volume <= 0) return
           const now = Date.now()
-          if (now - lastGlobalSoundAt < Math.max(0, Number(sounds.cooldownMs ?? 180))) return
-          lastGlobalSoundAt = now
+          if (now - lastGlobalSoundAt[kind] < Math.max(0, Number(sounds.cooldownMs ?? 180))) return
+          lastGlobalSoundAt[kind] = now
           const audio = new Audio(url)
           audio.volume = Math.max(0, Math.min(1, Number(sounds.defaultVolume ?? 35) / 100 * volume / 100))
           void audio.play().catch(() => undefined)
@@ -211,14 +213,14 @@ export function PlatformRuntime() {
         const soundTargets = 'a, button, [role="button"], input[type="button"], input[type="submit"], summary, [data-eth-sound]'
         const onGlobalClick = (event: Event) => {
           if (sounds.clickEnabled === false || sounds.allowClickSounds === false) return
-          if (event.target instanceof Element && event.target.closest(soundTargets)) playGlobalSound(clickSoundUrl, Number(sounds.clickVolume ?? 100))
+          if (event.target instanceof Element && event.target.closest(soundTargets)) playGlobalSound('click', clickSoundUrl, Number(sounds.clickVolume ?? 100))
         }
         const onGlobalHover = (event: PointerEvent) => {
           if (sounds.hoverEnabled === false || sounds.allowHoverSounds === false || !hoverSoundUrl) return
           if (!(event.target instanceof Element)) return
           const target = event.target.closest(soundTargets)
           if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return
-          playGlobalSound(hoverSoundUrl, Number(sounds.hoverVolume ?? 65))
+          playGlobalSound('hover', hoverSoundUrl, Number(sounds.hoverVolume ?? 65))
         }
         document.addEventListener('click', onGlobalClick, true)
         document.addEventListener('pointerover', onGlobalHover, true)
