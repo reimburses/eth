@@ -119,7 +119,8 @@ const sections: Record<string, SettingSection> = {
     { key: 'siteName', label: 'Site name', type: 'text', help: 'Used in page titles and platform branding.' },
     { key: 'siteDescription', label: 'Site description', type: 'textarea', help: 'Default description used in page metadata.' },
     { key: 'supportContact', label: 'Support contact', type: 'text', help: 'Email address or support URL shown to platform systems.' },
-  ], defaults: { siteName: 'ETH', siteDescription: 'A place for your identity. An invite-only home for people, projects and the things they build.', supportContact: '' } },
+    { key: 'defaultProfileVisibility', label: 'New profile visibility', type: 'select', options: ['draft', 'public', 'unlisted'], help: 'Visibility assigned when a profile is first created.' },
+  ], defaults: { siteName: 'ETH', siteDescription: 'A place for your identity. An invite-only home for people, projects and the things they build.', supportContact: '', defaultProfileVisibility: 'draft' } },
 }
 
 function OwnerTool() {
@@ -184,6 +185,7 @@ function OwnerTool() {
       const data = await response.json() as { error?: string }
       if (!response.ok) throw new Error(data.error ?? 'Save failed.')
       setSaved(true)
+      window.dispatchEvent(new CustomEvent('eth:platform-settings'))
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Save failed.') }
     finally { setSaving(false) }
   }
