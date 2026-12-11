@@ -119,8 +119,8 @@ const sections: Record<string, SettingSection> = {
   settings: { title: 'Settings', description: 'Live site identity and metadata used across ETH.', fields: [
     { key: 'siteName', label: 'Site name', type: 'text', help: 'Used in page titles and platform branding.' },
     { key: 'siteDescription', label: 'Site description', type: 'textarea', help: 'Fallback metadata description when Link Preview does not override it.' },
-    { key: 'supportContact', label: 'Support contact', type: 'text', help: 'Email address or support URL shown to platform systems.' },
-  ], defaults: { siteName: 'ETH', siteDescription: 'A place for your identity. An invite-only home for people, projects and the things they build.', supportContact: '' } },
+    { key: 'supportContact', label: 'Support contact', type: 'text', help: 'Optional email address or HTTPS support link shown in the site footer.' },
+  ], defaults: { siteName: 'ETH', siteDescription: 'private group on Discord', supportContact: '' } },
 }
 
 function OwnerTool() {
