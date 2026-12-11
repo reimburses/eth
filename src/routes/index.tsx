@@ -34,7 +34,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [memberCount, setMemberCount] = useState(6)
   const [introProgress, setIntroProgress] = useState(0)
-  const impactLayerRef = useRef<HTMLDivElement>(null)
+  const impactLettersRef = useRef<HTMLDivElement>(null)
   const impactFlashRef = useRef<HTMLDivElement>(null)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const impactEnabled = experience.enabled === true
@@ -187,16 +187,20 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
       }
     }
     firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(() => {
-      const scale = 1 + punch * .11
-      impactLayerRef.current?.animate([
-        { transform: 'translate3d(0,0,0) scale(1)' },
-        { transform: `translate3d(0,${Math.round(12 + punch * 26)}px,0) scale(${scale})`, offset: .19 },
-        { transform: 'translate3d(0,-8px,0) scale(.985)', offset: .36 },
-        { transform: 'translate3d(0,2px,0) scale(1.012)', offset: .49 },
-        { transform: 'translate3d(-2px,0,0) scale(1.006)', offset: .62 },
-        { transform: 'translate3d(2px,-1px,0) scale(1.009)', offset: .76 },
-        { transform: 'translate3d(0,0,0) scale(1)' },
-      ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
+      // Shake only the oversized ETH letter artwork. The intro background,
+      // header chrome, flash layer, and the rest of the site stay locked in place.
+      if (experience.mode === 'letter') {
+        const shake = punch
+        impactLettersRef.current?.animate([
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+          { transform: `translate3d(0,${-Math.round(10 + shake * 18)}px,0) rotate(-.45deg) scale(${1 + shake * .035})`, offset: .12 },
+          { transform: `translate3d(${Math.round(8 + shake * 17)}px,${Math.round(3 + shake * 8)}px,0) rotate(.62deg) scale(${1 + shake * .055})`, offset: .23 },
+          { transform: `translate3d(-${Math.round(8 + shake * 15)}px,-${Math.round(2 + shake * 7)}px,0) rotate(-.52deg) scale(${1 + shake * .035})`, offset: .35 },
+          { transform: `translate3d(${Math.round(4 + shake * 10)}px,0,0) rotate(.32deg) scale(${1 + shake * .02})`, offset: .49 },
+          { transform: `translate3d(-${Math.round(3 + shake * 7)}px,${Math.round(2 + shake * 4)}px,0) rotate(-.2deg) scale(${1 + shake * .012})`, offset: .64 },
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+        ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
+      }
       const flashLayer = impactFlashRef.current
       if (flashLayer && intensity > 0) {
         // Run each flash as its own short, explicit opacity pulse. A single
@@ -283,11 +287,11 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
     <div className={cn('eth-home-main min-h-svh text-white transition-opacity duration-700 motion-reduce:transition-none', visible ? 'opacity-100' : 'opacity-0')}>
       {experience.enabled === true && experience.portalEnabled !== false && (
         <section ref={introRef} className={cn("relative isolate bg-black", experience.mode === 'letter' && "eth-letter-dive-intro")} style={{ height: `${100 + experience.scrollLength}svh` }} aria-label="Scroll to enter ETH">
-          <div ref={impactLayerRef} className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
+          <div className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
                 {letterBackground && <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${letterHandoff * 0.35}px) brightness(${experience.backgroundBrightness / 100}) saturate(.96)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} /> }
-                <LetterDive background={letterBackground} brightness={experience.backgroundBrightness} progress={revealProgress} zoom={experience.letterZoom} focusX={experience.letterFocusX} focusY={experience.letterFocusY} depth={experience.letterDepth} />
+                <div ref={impactLettersRef} className="pointer-events-none absolute inset-0 z-10" style={{ transformOrigin: '50% 50%' }}><LetterDive background={letterBackground} brightness={experience.backgroundBrightness} progress={revealProgress} zoom={experience.letterZoom} focusX={experience.letterFocusX} focusY={experience.letterFocusY} depth={experience.letterDepth} /></div>
               </div>
             ) : (
               <>
