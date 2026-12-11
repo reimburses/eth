@@ -160,12 +160,6 @@ export function PlatformRuntime() {
         const site = settings.site ?? {}
         root.dataset.ethSiteName = typeof site.name === 'string' ? site.name : 'ETH'
         root.dataset.ethSupportContact = typeof site.supportContact === 'string' ? site.supportContact : ''
-        if (typeof site.description === 'string') {
-          const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-          const socialDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
-          if (description) description.content = site.description
-          if (socialDescription) socialDescription.content = site.description
-        }
         const applySiteName = () => {
           const title = document.title
           if (title === 'ETH') document.title = root.dataset.ethSiteName || 'ETH'
