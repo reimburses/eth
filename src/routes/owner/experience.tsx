@@ -26,6 +26,7 @@ function ExperienceStudio() {
   const [uploadingAudio, setUploadingAudio] = useState(false)
   const previewFlashRef = useRef<HTMLDivElement>(null)
   const previewStageRef = useRef<HTMLDivElement>(null)
+  const previewLettersRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     fetch('/api/owner-settings?section=experience', { cache: 'no-store' }).then(async r => {
       const data = await r.json() as { settings?: { experience?: Partial<Config> }; error?: string }
@@ -66,26 +67,47 @@ function ExperienceStudio() {
     finally { setUploadingAudio(false) }
   }
   function previewPaparazzi() {
-    const stage = previewStageRef.current
-    stage?.animate([{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: 'translate3d(0,30px,0) scale(1.08)', offset: .2 }, { transform: 'translate3d(0,-6px,0) scale(.99)', offset: .42 }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
-    const node = previewFlashRef.current
-    if (node) {
-      const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
-      const frames: Keyframe[] = [{ opacity: 0, offset: 0 }]
+    const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
+    const intensity = Math.max(0, Math.min(1, config.paparazziFlashIntensity / 100))
+    const repeats = Math.max(1, Math.min(12, config.paparazziRepeats))
+    const pulseFlashes = (durationMs: number) => {
+      const node = previewFlashRef.current
+      if (!node || intensity <= 0) return
+      const spacing = count > 1 ? Math.max(0, durationMs - 150) / (count - 1) : 0
       for (let index = 0; index < count; index++) {
-        const at = 0.08 + (index / Math.max(1, count)) * 0.78
-        frames.push({ opacity: Math.max(0.01, config.paparazziFlashIntensity / 100), offset: at })
-        frames.push({ opacity: 0, offset: Math.min(0.99, at + 0.035) })
+        node.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: intensity * (index % 3 === 1 ? .82 : 1), offset: .12 },
+          { opacity: 0, offset: 1 },
+        ], { duration: 150, delay: 35 + index * spacing, easing: 'linear', fill: 'none' })
       }
-      frames.push({ opacity: 0, offset: 1 })
-      node.animate(frames, { duration: 2200, easing: 'steps(1,end)' })
+    }
+    if (config.mode === 'letter') {
+      previewLettersRef.current?.animate([
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+        { transform: 'translate3d(0,-34px,0) rotate(-.85deg) scale(1.07)', offset: .16 },
+        { transform: 'translate3d(28px,10px,0) rotate(1.05deg) scale(1.09)', offset: .3 },
+        { transform: 'translate3d(-26px,-8px,0) rotate(-.9deg) scale(1.07)', offset: .46 },
+        { transform: 'translate3d(15px,0,0) rotate(.55deg) scale(1.04)', offset: .65 },
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+      ], { duration: 1750, easing: 'cubic-bezier(.16,.78,.22,1)' })
     }
     if (config.paparazziAudioUrl) {
       const audio = new Audio(config.paparazziAudioUrl)
+      audio.preload = 'auto'
       audio.volume = Math.max(0, Math.min(1, config.paparazziVolume / 100))
       let played = 0
-      audio.addEventListener('ended', () => { played++; if (played < config.paparazziRepeats) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
-      void audio.play().catch(() => setError('Your browser blocked preview audio. Press play again to allow it.'))
+      let flashesScheduled = false
+      const syncFlashes = () => {
+        if (flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+        flashesScheduled = true
+        pulseFlashes(audio.duration * repeats * 1000)
+      }
+      audio.addEventListener('loadedmetadata', syncFlashes, { once: true })
+      audio.addEventListener('ended', () => { played++; if (played < repeats) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
+      void audio.play().then(syncFlashes).catch(() => setError('Your browser blocked preview audio. Press play again to allow it.'))
+    } else {
+      pulseFlashes(1270)
     }
   }
   const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition, config.mode])
@@ -123,7 +145,7 @@ function ExperienceStudio() {
           {config.mode !== 'letter' && config.scanlines && <div className="pointer-events-none absolute inset-0" style={{ background: 'repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(255,255,255,.08) 4px)' }} />}
           {config.mode !== 'letter' && config.vignette && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.72) 100%)' }} />}
           {config.mode !== 'letter' && config.chromatic && <div className="pointer-events-none absolute inset-0 shadow-[inset_8px_0_24px_rgba(80,120,255,.08),inset_-8px_0_24px_rgba(255,80,120,.07)]" />}
-          {config.mode === 'letter' ? <LetterDive background={config.backgroundImage} brightness={config.backgroundBrightness} zoom={config.letterZoom} focusX={config.letterFocusX} focusY={config.letterFocusY} depth={config.letterDepth} preview /> : config.portalEnabled && <div className={`pointer-events-none absolute left-1/2 top-1/2 size-[270px] -translate-x-1/2 -translate-y-1/2 border border-white/20 shadow-[inset_0_0_55px_#fff2,0_0_70px_#000] sm:size-[340px] ${config.glitch ? 'eth-experience-glitch' : ''}`} style={{ background: `radial-gradient(ellipse at 50% 45%,${config.portalColor},#08090b 78%)`, clipPath: config.portalShape === 'circle' ? 'circle(48%)' : config.portalShape === 'diamond' ? 'polygon(50% 0,100% 50%,50% 100%,0 50%)' : 'polygon(18% 0,78% 3%,100% 35%,88% 76%,63% 100%,17% 89%,0 52%,7% 18%)' }}><div className="absolute inset-5 border border-white/10" /></div>}
+          {config.mode === 'letter' ? <div ref={previewLettersRef} className="pointer-events-none absolute inset-0 z-10" style={{ transformOrigin: '50% 50%' }}><LetterDive background={config.backgroundImage} brightness={config.backgroundBrightness} zoom={config.letterZoom} focusX={config.letterFocusX} focusY={config.letterFocusY} depth={config.letterDepth} preview /></div> : config.portalEnabled && <div className={`pointer-events-none absolute left-1/2 top-1/2 size-[270px] -translate-x-1/2 -translate-y-1/2 border border-white/20 shadow-[inset_0_0_55px_#fff2,0_0_70px_#000] sm:size-[340px] ${config.glitch ? 'eth-experience-glitch' : ''}`} style={{ background: `radial-gradient(ellipse at 50% 45%,${config.portalColor},#08090b 78%)`, clipPath: config.portalShape === 'circle' ? 'circle(48%)' : config.portalShape === 'diamond' ? 'polygon(50% 0,100% 50%,50% 100%,0 50%)' : 'polygon(18% 0,78% 3%,100% 35%,88% 76%,63% 100%,17% 89%,0 52%,7% 18%)' }}><div className="absolute inset-5 border border-white/10" /></div>}
           {config.mode !== 'letter' && config.backgroundPattern !== 'none' && <div className="eth-experience-pattern pointer-events-none absolute inset-0" style={{ backgroundImage: patternPreview, backgroundSize: config.backgroundPattern === 'grid' ? `${config.patternScale}px ${config.patternScale}px` : `${config.patternScale}% ${config.patternScale}%`, opacity: config.patternOpacity / 100, animation: config.patternMotion ? 'eth-experience-drift 38s ease-in-out infinite alternate' : 'none' }} />}
           {config.mode === 'letter' ? (
             <LetterDiveChrome serverPfpUrl={config.serverPfpUrl} discordInviteUrl={config.discordInviteUrl} />
