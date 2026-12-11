@@ -37,7 +37,6 @@ function rawDatabase() {
 
 const allowedKeys = new Set([
   "homepage",
-  "entrance",
   "appearance",
   "globalBackground",
   "templates",
