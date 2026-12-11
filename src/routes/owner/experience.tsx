@@ -119,8 +119,8 @@ function ExperienceStudio() {
     if (config.mode === 'letter') {
       previewLettersRef.current?.animate([
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-        { transform: 'translate3d(0,-34px,0) rotate(-.85deg) scale(${1 + (config.paparazziShake / 100) * .1})', offset: .16 },
-        { transform: 'translate3d(28px,10px,0) rotate(1.05deg) scale(${1 + (config.paparazziShake / 100) * .12})', offset: .3 },
+        { transform: `translate3d(0,-34px,0) rotate(-.85deg) scale(${1 + (config.paparazziShake / 100) * .1})`, offset: .16 },
+        { transform: `translate3d(28px,10px,0) rotate(1.05deg) scale(${1 + (config.paparazziShake / 100) * .12})`, offset: .3 },
         { transform: 'translate3d(-26px,-8px,0) rotate(-.9deg) scale(1.07)', offset: .46 },
         { transform: 'translate3d(15px,0,0) rotate(.55deg) scale(1.04)', offset: .65 },
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
