@@ -193,8 +193,8 @@ export function PlatformRuntime() {
         const montageUrl = typeof experience.montageUrl === 'string' ? experience.montageUrl : ''
         root.dataset.ethSounds = sounds.enabled === false ? 'false' : 'true'
         root.dataset.ethSoundVolume = String(Math.max(0, Math.min(100, Number(sounds.defaultVolume ?? 35))) / 100)
-        root.dataset.ethClickSounds = sounds.clickEnabled === false || sounds.allowClickSounds === false ? 'false' : 'true'
-        root.dataset.ethHoverSounds = sounds.hoverEnabled === false || sounds.allowHoverSounds === false ? 'false' : 'true'
+        root.dataset.ethClickSounds = sounds.clickEnabled === false ? 'false' : 'true'
+        root.dataset.ethHoverSounds = sounds.hoverEnabled === false ? 'false' : 'true'
         root.dataset.ethSoundCooldown = String(Math.max(0, Math.min(5000, Number(sounds.cooldownMs ?? 180))))
         const clickSoundUrl = safeUrl(sounds.clickUrl)
         const hoverSoundUrl = safeUrl(sounds.hoverUrl)
@@ -212,11 +212,11 @@ export function PlatformRuntime() {
         }
         const soundTargets = 'a, button, [role="button"], input[type="button"], input[type="submit"], summary, [data-eth-sound]'
         const onGlobalClick = (event: Event) => {
-          if (sounds.clickEnabled === false || sounds.allowClickSounds === false) return
+          if (sounds.clickEnabled === false) return
           if (event.target instanceof Element && event.target.closest(soundTargets)) playGlobalSound('click', clickSoundUrl, Number(sounds.clickVolume ?? 100))
         }
         const onGlobalHover = (event: PointerEvent) => {
-          if (sounds.hoverEnabled === false || sounds.allowHoverSounds === false || !hoverSoundUrl) return
+          if (sounds.hoverEnabled === false || !hoverSoundUrl) return
           if (!(event.target instanceof Element)) return
           const target = event.target.closest(soundTargets)
           if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return
