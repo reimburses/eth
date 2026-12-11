@@ -22,6 +22,16 @@ export const Route = createFileRoute('/api/members')({
         }
         const saved = Object.fromEntries(rows.map((row) => [row.key, row.value])) as Record<string, Record<string, unknown>>
         const homepage = saved.homepage ?? {}
+        const useMinimalHomepageDefaults = homepage.headline === 'A private network.' || homepage.headline === 'A private corner of the internet'
+        const homepageHeadline = useMinimalHomepageDefaults ? 'private group on Discord' : safeString(homepage.headline, 'private group on Discord', 100)
+        const homepageDescription = useMinimalHomepageDefaults || homepage.description === 'Invite-only profiles and projects.' ? '' : safeString(homepage.description, '', 240)
+        const homepagePrimaryLabel = useMinimalHomepageDefaults || homepage.primaryLabel === 'Discover' ? 'discord.gg/eths' : safeString(homepage.primaryLabel, 'discord.gg/eths', 32)
+        const rawHomepageUrl = typeof homepage.primaryUrl === 'string' ? homepage.primaryUrl : 'https://discord.gg/eths'
+        const homepagePrimaryUrl = useMinimalHomepageDefaults || homepage.primaryLabel === 'Discover'
+          ? 'https://discord.gg/eths'
+          : /^\/(?!\/)/.test(rawHomepageUrl) || /^https:\/\/(?:discord\.gg|discord\.com\/invite)\//i.test(rawHomepageUrl)
+            ? rawHomepageUrl.slice(0, 200)
+            : 'https://discord.gg/eths'
         const discovery = saved.discovery ?? {}
         const appearance = saved.appearance ?? {}
         const globalBackground = saved.globalBackground ?? {}
@@ -105,13 +115,47 @@ export const Route = createFileRoute('/api/members')({
               previewFooterRight: safeString(saved.experience?.previewFooterRight, '01 / 04', 24),
             },
             homepage: {
-              eyebrow: typeof homepage.eyebrow === 'string' ? homepage.eyebrow.slice(0, 40) : 'ETH',
-              headline: typeof homepage.headline === 'string' ? homepage.headline.slice(0, 100) : 'A private network.',
-              description: typeof homepage.description === 'string' ? homepage.description.slice(0, 240) : 'Invite-only profiles and projects.',
-              primaryLabel: typeof homepage.primaryLabel === 'string' ? homepage.primaryLabel.slice(0, 32) : 'Discover',
-              primaryUrl: typeof homepage.primaryUrl === 'string' && /^\/(?!\/)/.test(homepage.primaryUrl) ? homepage.primaryUrl.slice(0, 120) : '/discover',
-              showCommunityStats: homepage.showCommunityStats !== false,
-              showFeaturedMembers: homepage.showFeaturedMembers !== false,
+              eyebrow: safeString(homepage.eyebrow, 'ETH', 40),
+              headline: homepageHeadline,
+              description: homepageDescription,
+              primaryLabel: homepagePrimaryLabel,
+              primaryUrl: homepagePrimaryUrl,
+              showCommunityStats: homepage.showCommunityStats === true,
+              showFeaturedMembers: homepage.showFeaturedMembers === true,
+              showHeroEyebrow: homepage.showHeroEyebrow !== false,
+              showHeroHeadline: homepage.showHeroHeadline !== false,
+              showHeroDescription: homepage.showHeroDescription !== false,
+              showPrimaryAction: homepage.showPrimaryAction !== false,
+              showMemberCount: homepage.showMemberCount !== false,
+              membersCountLabel: safeString(homepage.membersCountLabel, 'MEMBERS', 24),
+              membersLoadingText: safeString(homepage.membersLoadingText, 'Members appear as you enter the directory.', 120),
+              introBrandLabel: safeString(homepage.introBrandLabel, 'ETH', 32),
+              introInviteLabel: safeString(homepage.introInviteLabel, 'discord.gg/eths', 80),
+              introFooterLabel: safeString(homepage.introFooterLabel, 'PRIVATE NETWORK / BY INVITATION', 80),
+              navMembersLabel: safeString(homepage.navMembersLabel, 'Members', 32),
+              navDiscordLabel: safeString(homepage.navDiscordLabel, 'Discord', 32),
+              navSignInLabel: safeString(homepage.navSignInLabel, 'Sign in', 32),
+              footerTermsLabel: safeString(homepage.footerTermsLabel, 'Terms', 32),
+              footerPrivacyLabel: safeString(homepage.footerPrivacyLabel, 'Privacy', 32),
+              membersTitle: safeString(homepage.membersTitle, 'Members', 40),
+              membersSearchPlaceholder: safeString(homepage.membersSearchPlaceholder, 'Search members', 80),
+              membersBadgeLabel: safeString(homepage.membersBadgeLabel, 'Badge', 32),
+              membersAllBadgesLabel: safeString(homepage.membersAllBadgesLabel, 'All badges', 32),
+              membersSortRecentLabel: safeString(homepage.membersSortRecentLabel, 'Recently joined', 32),
+              membersSortViewsLabel: safeString(homepage.membersSortViewsLabel, 'Most viewed', 32),
+              membersSortLikesLabel: safeString(homepage.membersSortLikesLabel, 'Most liked', 32),
+              membersSortAlphaLabel: safeString(homepage.membersSortAlphaLabel, 'A to Z', 32),
+              membersResultsLabel: safeString(homepage.membersResultsLabel, 'listed', 32),
+              membersNoMatchLabel: safeString(homepage.membersNoMatchLabel, 'No members match those filters.', 100),
+              membersEmptyLabel: safeString(homepage.membersEmptyLabel, 'No members yet.', 100),
+              membersEmptyHint: safeString(homepage.membersEmptyHint, 'Try another search or clear the selected filters.', 120),
+              membersClearFiltersLabel: safeString(homepage.membersClearFiltersLabel, 'Clear filters', 32),
+              membersEyebrow: safeString(homepage.membersEyebrow, 'THE NETWORK / PEOPLE', 48),
+              membersDescription: safeString(homepage.membersDescription, 'The people behind ETH.', 140),
+              membersViewAllLabel: safeString(homepage.membersViewAllLabel, 'VIEW ALL MEMBERS', 40),
+              showMembersSection: homepage.showMembersSection !== false,
+              showMemberSearch: homepage.showMemberSearch !== false,
+              siteBrandLabel: safeString(homepage.siteBrandLabel, 'ethereums.me', 40),
             },
             discovery: {
               enabled: discovery.enabled !== false,
