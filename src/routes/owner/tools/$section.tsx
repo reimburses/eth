@@ -185,7 +185,7 @@ function OwnerTool() {
       const data = await response.json() as { error?: string }
       if (!response.ok) throw new Error(data.error ?? 'Save failed.')
       setSaved(true)
-      window.dispatchEvent(new CustomEvent('eth:platform-settings'))
+      window.dispatchEvent(new CustomEvent('eth:owner-settings-published'))
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Save failed.') }
     finally { setSaving(false) }
   }
