@@ -8,7 +8,7 @@ type Field = { key: string; label: string; type: 'text' | 'url' | 'textarea' | '
 type SettingSection = { title: string; description: string; fields: Field[]; defaults: Record<string, unknown> }
 
 const sections: Record<string, SettingSection> = {
-  homepage: { title: 'Homepage', description: 'Control the public ETH homepage content and featured presentation.', fields: [
+  homepage: { title: 'Homepage', description: 'Control the public homepage and member directory.', fields: [
     { key: 'eyebrow', label: 'Eyebrow', type: 'text' }, { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'description', label: 'Description', type: 'textarea' }, { key: 'primaryLabel', label: 'Primary action label', type: 'text' },
     { key: 'primaryUrl', label: 'Primary action URL', type: 'url', help: 'Use a site path or Discord invite URL.' }, { key: 'showHeroEyebrow', label: 'Show hero eyebrow', type: 'toggle' }, { key: 'showHeroHeadline', label: 'Show hero headline', type: 'toggle' },
