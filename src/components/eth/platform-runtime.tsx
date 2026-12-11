@@ -131,10 +131,38 @@ export function PlatformRuntime() {
         root.dataset.ethDefaultCursor = ['default', 'crosshair', 'glow'].includes(String(cursor.defaultCursor)) ? String(cursor.defaultCursor) : 'default'
         root.dataset.ethCustomCursor = cursor.allowCustomCursor === false ? 'false' : 'true'
         root.dataset.ethCursorTrails = cursor.allowTrails === false ? 'false' : 'true'
+        document.getElementById('eth-global-cursor-style')?.remove()
+        const cursorImageUrl = safeUrl(cursor.imageUrl)
+        if (cursor.enabled === true && cursorImageUrl) {
+          const cursorImage = new Image()
+          cursorImage.onload = () => {
+            if (!active) return
+            const size = Math.max(16, Math.min(128, Number(cursor.size ?? 40)))
+            const canvas = document.createElement('canvas')
+            canvas.width = size; canvas.height = size
+            const context = canvas.getContext('2d')
+            if (!context) return
+            context.drawImage(cursorImage, 0, 0, size, size)
+            const hotspotX = Math.max(0, Math.min(size - 1, Number(cursor.hotspotX ?? 4)))
+            const hotspotY = Math.max(0, Math.min(size - 1, Number(cursor.hotspotY ?? 4)))
+            const fallback = ['auto', 'pointer', 'crosshair'].includes(String(cursor.fallback)) ? String(cursor.fallback) : 'auto'
+            const style = document.createElement('style')
+            style.id = 'eth-global-cursor-style'
+            style.textContent = 'html, body, body * { cursor: url("' + canvas.toDataURL('image/png') + '") ' + hotspotX + ' ' + hotspotY + ', ' + fallback + ' !important; }'
+            document.head.append(style)
+          }
+          cursorImage.src = cursorImageUrl
+        }
 
         const site = settings.site ?? {}
         root.dataset.ethSiteName = typeof site.name === 'string' ? site.name : 'ETH'
         root.dataset.ethSupportContact = typeof site.supportContact === 'string' ? site.supportContact : ''
+        if (typeof site.description === 'string') {
+          const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+          const socialDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
+          if (description) description.content = site.description
+          if (socialDescription) socialDescription.content = site.description
+        }
         const applySiteName = () => {
           const title = document.title
           if (title === 'ETH') document.title = root.dataset.ethSiteName || 'ETH'
@@ -162,9 +190,39 @@ export function PlatformRuntime() {
         const montageUrl = typeof experience.montageUrl === 'string' ? experience.montageUrl : ''
         root.dataset.ethSounds = sounds.enabled === false ? 'false' : 'true'
         root.dataset.ethSoundVolume = String(Math.max(0, Math.min(100, Number(sounds.defaultVolume ?? 35))) / 100)
-        root.dataset.ethClickSounds = sounds.allowClickSounds === false ? 'false' : 'true'
-        root.dataset.ethHoverSounds = sounds.allowHoverSounds === false ? 'false' : 'true'
+        root.dataset.ethClickSounds = sounds.clickEnabled === false || sounds.allowClickSounds === false ? 'false' : 'true'
+        root.dataset.ethHoverSounds = sounds.hoverEnabled === false || sounds.allowHoverSounds === false ? 'false' : 'true'
         root.dataset.ethSoundCooldown = String(Math.max(0, Math.min(5000, Number(sounds.cooldownMs ?? 180))))
+        const clickSoundUrl = safeUrl(sounds.clickUrl)
+        const hoverSoundUrl = safeUrl(sounds.hoverUrl)
+        let lastGlobalSoundAt = 0
+        const playGlobalSound = (url: string, volume: number) => {
+          if (sounds.enabled === false || !url || volume <= 0) return
+          const now = Date.now()
+          if (now - lastGlobalSoundAt < Math.max(0, Number(sounds.cooldownMs ?? 180))) return
+          lastGlobalSoundAt = now
+          const audio = new Audio(url)
+          audio.volume = Math.max(0, Math.min(1, Number(sounds.defaultVolume ?? 35) / 100 * volume / 100))
+          void audio.play().catch(() => undefined)
+        }
+        const soundTargets = 'a, button, [role="button"], input[type="button"], input[type="submit"], summary, [data-eth-sound]'
+        const onGlobalClick = (event: Event) => {
+          if (sounds.clickEnabled === false || sounds.allowClickSounds === false) return
+          if (event.target instanceof Element && event.target.closest(soundTargets)) playGlobalSound(clickSoundUrl, Number(sounds.clickVolume ?? 100))
+        }
+        const onGlobalHover = (event: PointerEvent) => {
+          if (sounds.hoverEnabled === false || sounds.allowHoverSounds === false || !hoverSoundUrl) return
+          if (!(event.target instanceof Element)) return
+          const target = event.target.closest(soundTargets)
+          if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return
+          playGlobalSound(hoverSoundUrl, Number(sounds.hoverVolume ?? 65))
+        }
+        document.addEventListener('click', onGlobalClick, true)
+        document.addEventListener('pointerover', onGlobalHover, true)
+        window.addEventListener('pagehide', () => {
+          document.removeEventListener('click', onGlobalClick, true)
+          document.removeEventListener('pointerover', onGlobalHover, true)
+        }, { once: true })
         if (experience.enabled === true) {
           let atmosphere = document.getElementById('eth-experience-atmosphere')
           if (!atmosphere) {
