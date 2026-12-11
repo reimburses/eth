@@ -8,12 +8,12 @@ export const Route = createFileRoute('/owner/experience')({ component: Experienc
 
 type Config = {
   serverPfpUrl: string; discordInviteUrl: string;
-  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziGlobalRepeats: number; paparazziSyncPoints: number[]; paparazziShake: number; paparazziShakeCount: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
+  enabled: boolean; firstVisitImpact: boolean; paparazziEnabled: boolean; paparazziAudioUrl: string; paparazziAudioName: string; paparazziVolume: number; paparazziRepeats: number; paparazziGlobalRepeats: number; paparazziSyncPoints: number[]; paparazziShake: number; paparazziShakeCount: number; paparazziBass: number; paparazziBassDecay: number; paparazziShutter: number; paparazziFlashDuration: number; paparazziFlashSpacing: number; paparazziSyncOffset: number; paparazziFlashCount: number; paparazziFlashIntensity: number; paparazziFlashColor: string; paparazziBlackness: number; paparazziPunch: number; mode: string; letterZoom: number; letterDepth: number; letterFocusX: number; letterFocusY: number; backgroundColor: string; backgroundImage: string; backgroundPosition: string; backgroundScale: number; backgroundOpacity: number; backgroundBrightness: number; backgroundPattern: string; patternOpacity: number; patternScale: number; patternMotion: boolean; scrollLength: number; showProgress: boolean; showTopLabels: boolean; showBottomLabels: boolean; scrollHint: string; progressLabel: string;
   ambient: boolean; fog: boolean; vignette: boolean; grain: boolean; portalEnabled: boolean; portalShape: string; portalColor: string;
   parallax: number; scrollZoom: number; montageUrl: string; glitch: boolean; scanlines: boolean; chromatic: boolean; respectReducedMotion: boolean;
   studioHeading: string; studioIntroText: string; previewEyebrow: string; previewHeadline: string; previewDescription: string; previewAction: string; previewTopLeft: string; previewTopRight: string; previewFooterLeft: string; previewFooterRight: string
 }
-const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziSyncPoints: [], paparazziShake: 82, paparazziShakeCount: 3, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
+const defaults: Config = { serverPfpUrl: '', discordInviteUrl: 'https://discord.gg/eths', enabled: false, firstVisitImpact: true, paparazziEnabled: true, paparazziAudioUrl: '', paparazziAudioName: '', paparazziVolume: 75, paparazziRepeats: 1, paparazziGlobalRepeats: 1, paparazziSyncPoints: [], paparazziShake: 82, paparazziShakeCount: 3, paparazziBass: 110, paparazziBassDecay: 280, paparazziShutter: 72, paparazziFlashDuration: 280, paparazziFlashSpacing: 220, paparazziSyncOffset: -25, paparazziFlashCount: 5, paparazziFlashIntensity: 92, paparazziFlashColor: '#F4F7FF', paparazziBlackness: 48, paparazziPunch: 82, mode: 'classic', letterZoom: 18, letterDepth: 48, letterFocusX: 50, letterFocusY: 48, backgroundColor: '#050505', backgroundImage: '', backgroundPosition: 'center center', backgroundScale: 110, backgroundOpacity: 42, backgroundBrightness: 38, backgroundPattern: 'clouds', patternOpacity: 32, patternScale: 100, patternMotion: true, scrollLength: 240, showProgress: true, showTopLabels: true, showBottomLabels: true, scrollHint: 'SCROLL TO ENTER', progressLabel: 'KEEP SCROLLING', ambient: true, fog: true, vignette: true, grain: true, portalEnabled: true, portalShape: 'organic', portalColor: '#111318', parallax: 34, scrollZoom: 18, montageUrl: '', glitch: false, scanlines: false, chromatic: false, respectReducedMotion: true, studioHeading: 'Experience Studio', studioIntroText: "Shape ETH's cinematic atmosphere, portal reveal, and scroll behavior. Changes preview here before you publish them.", previewEyebrow: 'A PRIVATE NETWORK', previewHeadline: 'Beyond the surface.', previewDescription: 'A cinematic space for identity, people, and the things they build.', previewAction: 'ENTER THE NETWORK', previewTopLeft: 'ETH / NETWORK', previewTopRight: 'ETH NETWORK', previewFooterLeft: 'SCROLL TO EXPLORE', previewFooterRight: '01 / 04' }
 type Tab = 'atmosphere' | 'portal' | 'motion' | 'paparazzi' | 'finish' | 'type' | 'branding'
 function ExperienceStudio() {
   const [config, setConfig] = useState<Config>(defaults)
@@ -99,58 +99,69 @@ function ExperienceStudio() {
     finally { setSyncingAudio(false) }
   }
   function previewPaparazzi() {
-    const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
+    const flashCount = Math.max(1, Math.min(12, config.paparazziFlashCount))
+    const shakeCount = Math.max(1, Math.min(12, config.paparazziShakeCount))
     const intensity = Math.max(0, Math.min(1, config.paparazziFlashIntensity / 100))
-    const repeats = Math.max(1, Math.min(12, config.paparazziRepeats))
-    const totalPlays = repeats * Math.max(1, Math.min(8, config.paparazziGlobalRepeats))
-    const pulseFlashes = (durationMs: number) => {
-      const node = previewFlashRef.current
-      if (!node || intensity <= 0) return
-      const points = config.paparazziSyncPoints.length ? config.paparazziSyncPoints.slice(0, count) : Array.from({ length: count }, (_, index) => count > 1 ? index / (count - 1) : .5)
-      const cycleDuration = durationMs / totalPlays
-      for (let cycle = 0; cycle < totalPlays; cycle++) for (let index = 0; index < points.length; index++) {
-        node.animate([
-          { opacity: 0, offset: 0 },
-          { opacity: intensity * (index % 3 === 1 ? .82 : 1), offset: .12 },
-          { opacity: 0, offset: 1 },
-        ], { duration: 150, delay: 35 + cycle * cycleDuration + points[index] * Math.max(0, cycleDuration - 150), easing: 'linear', fill: 'none' })
-      }
+    const strength = Math.max(0, Math.min(1, config.paparazziShake / 100))
+    const totalPlays = Math.max(1, config.paparazziRepeats) * Math.max(1, config.paparazziGlobalRepeats)
+    const pulseDuration = Math.max(100, config.paparazziFlashDuration)
+    const gap = Math.max(80, config.paparazziFlashSpacing) / 1000
+    const offset = config.paparazziSyncOffset / 1000
+    const mapped = config.paparazziSyncPoints
+    const rawPoints = (mapped.length ? mapped : Array.from({ length: flashCount }, (_, n) => (n + 1) / (flashCount + 1))).slice(0, 24)
+    const flashPoints = rawPoints.filter((point, n) => n === 0 || (point - rawPoints[n - 1]) * 10 > gap)
+    const shakePoints = Array.from({ length: shakeCount }, (_, n) => mapped[n] ?? (n + 1) / (shakeCount + 1))
+    let audio: HTMLAudioElement | null = null, context: AudioContext | null = null, raf = 0, played = 0, fi = 0, si = 0
+    const boom = () => {
+      if (!context || context.state !== 'running' || config.paparazziBass <= 0) return
+      const now = context.currentTime, decay = Math.max(100, config.paparazziBassDecay) / 1000
+      const osc = context.createOscillator(), gain = context.createGain()
+      osc.type = 'sine'; osc.frequency.setValueAtTime(68, now); osc.frequency.exponentialRampToValueAtTime(34, now + decay)
+      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.28 * config.paparazziBass / 100, now + .012); gain.gain.exponentialRampToValueAtTime(.0001, now + decay)
+      osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + decay + .03)
     }
-    const pulseShakes = (durationMs: number) => {
-      const node = previewLettersRef.current
-      const strength = Math.max(0, Math.min(1, config.paparazziShake / 100))
-      if (!node || config.mode !== 'letter' || strength <= 0) return
-      const points = Array.from({ length: config.paparazziShakeCount }, (_, index) => config.paparazziSyncPoints[index] ?? (index + 1) / (config.paparazziShakeCount + 1))
-      const cycleDuration = durationMs / totalPlays
-      for (let cycle = 0; cycle < totalPlays; cycle++) for (const point of points) {
-        node.animate([
-          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-          { transform: `translate3d(0,${-Math.round(8 + strength * 28)}px,0) rotate(-.7deg) scale(${1 + strength * .06})`, offset: .2 },
-          { transform: `translate3d(${Math.round(8 + strength * 24)}px,${Math.round(3 + strength * 9)}px,0) rotate(.85deg) scale(${1 + strength * .08})`, offset: .42 },
-          { transform: `translate3d(-${Math.round(7 + strength * 22)}px,-${Math.round(3 + strength * 8)}px,0) rotate(-.65deg) scale(${1 + strength * .04})`, offset: .68 },
-          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-        ], { duration: 300, delay: 35 + cycle * cycleDuration + point * Math.max(0, cycleDuration - 300), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
-      }
+    const click = () => {
+      if (!context || context.state !== 'running' || config.paparazziShutter <= 0) return
+      const now = context.currentTime, osc = context.createOscillator(), gain = context.createGain()
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(1900, now); osc.frequency.exponentialRampToValueAtTime(720, now + .035)
+      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.055 * config.paparazziShutter / 100, now + .002); gain.gain.exponentialRampToValueAtTime(.0001, now + .045)
+      osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + .05)
     }
-    if (config.paparazziAudioUrl) {
-      const audio = new Audio(config.paparazziAudioUrl)
-      audio.preload = 'auto'
-      audio.volume = Math.max(0, Math.min(1, config.paparazziVolume / 100))
-      let played = 0
-      let flashesScheduled = false
-      const syncFlashes = () => {
-        if (flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
-        flashesScheduled = true
-        pulseFlashes(audio.duration * totalPlays * 1000)
-        pulseShakes(audio.duration * totalPlays * 1000)
-      }
-      audio.addEventListener('loadedmetadata', syncFlashes, { once: true })
-      audio.addEventListener('ended', () => { played++; if (played < totalPlays) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
-      void audio.play().then(syncFlashes).catch(() => setError('Your browser blocked preview audio. Press play again to allow it.'))
-    } else {
-      pulseFlashes(1270 * totalPlays)
-      pulseShakes(1270 * totalPlays)
+    const flash = () => previewFlashRef.current?.animate([{ opacity: 0 }, { opacity: intensity, offset: .16 }, { opacity: intensity * .4, offset: .42 }, { opacity: 0 }], { duration: pulseDuration, easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
+    const shake = () => {
+      if (config.mode !== 'letter' || strength <= 0) return
+      previewLettersRef.current?.animate([
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+        { transform: `translate3d(0,${-Math.round(8 + strength * 28)}px,0) rotate(-.7deg) scale(${1 + strength * .06})`, offset: .2 },
+        { transform: `translate3d(${Math.round(8 + strength * 24)}px,${Math.round(3 + strength * 9)}px,0) rotate(.85deg) scale(${1 + strength * .08})`, offset: .42 },
+        { transform: `translate3d(-${Math.round(7 + strength * 22)}px,-${Math.round(3 + strength * 8)}px,0) rotate(-.65deg) scale(${1 + strength * .04})`, offset: .68 },
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+      ], { duration: Math.max(220, pulseDuration), easing: 'cubic-bezier(.16,.78,.22,1)', fill: 'none' })
     }
+    const tick = () => {
+      if (!audio || audio.paused || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+      const time = audio.currentTime
+      while (fi < flashPoints.length && time >= flashPoints[fi] * audio.duration + offset) {
+        const point = flashPoints[fi++]; flash(); if (shakePoints.some(p => Math.abs(p - point) < .012)) shake(); boom(); click()
+      }
+      while (si < shakePoints.length && time >= shakePoints[si] * audio.duration + offset) {
+        const point = shakePoints[si++]; if (!flashPoints.some(p => Math.abs(p - point) < .012)) shake()
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    const start = async () => {
+      if (!config.paparazziAudioUrl) { setError('Upload a soundtrack to preview synced impacts. Existing saved audio is unchanged.'); return }
+      audio = new Audio(config.paparazziAudioUrl); audio.preload = 'auto'; audio.volume = Math.max(0, Math.min(1, config.paparazziVolume / 100))
+      try { context = new AudioContext(); await context.resume() } catch { context = null }
+      audio.addEventListener('ended', () => {
+        played++; if (played >= totalPlays || !audio) return
+        fi = 0; si = 0; audio.currentTime = 0
+        void audio.play().then(() => { raf = requestAnimationFrame(tick) }).catch(() => setError('Browser blocked the audio preview.'))
+      })
+      try { await audio.play(); raf = requestAnimationFrame(tick) } catch { setError('Your browser blocked preview audio. Interact with the page and try again.') }
+    }
+    void start()
+    return () => { cancelAnimationFrame(raf); if (audio) { audio.pause(); audio.src = '' }; if (context) void context.close() }
   }
   const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition, config.mode])
   const patternPreview = config.backgroundPattern === 'clouds'
@@ -215,6 +226,12 @@ function ExperienceStudio() {
             <p className="mb-2 text-[10px] uppercase tracking-[.16em] text-white/35">Camera & flash</p>
             {range('paparazziFlashCount','Number of flashes',1,12)}
             {range('paparazziFlashIntensity','Flash intensity',0,100,'%')}
+            {range('paparazziFlashDuration','Flash pulse duration',100,700,'ms')}
+            {range('paparazziFlashSpacing','Minimum flash spacing',80,1000,'ms')}
+            {range('paparazziSyncOffset','Audio sync offset',-250,250,'ms')}
+            {range('paparazziBass','Bass impact boost',0,150,'%')}
+            {range('paparazziBassDecay','Bass tail / decay',100,800,'ms')}
+            {range('paparazziShutter','Shutter click layer',0,100,'%')}
             {color('paparazziFlashColor','Flash color')}
             {range('paparazziBlackness','Black overlay / darkness',0,100,'%')}
             {range('paparazziPunch','Camera slam strength',0,100,'%')}
