@@ -57,7 +57,7 @@ export function GlobalAudioController({ config, profileMusic }: { config: SiteMu
     const context = audioContext.current
     if (!filter || !context || context.state === 'closed') return
     // 100% adds a noticeable +6 dB below 115 Hz; 150% caps at +9 dB.
-    const bassAmount = Number.isFinite(config.bassBoost) ? config.bassBoost : 110
+    const bassAmount = Number.isFinite(config.bassBoost) ? (config.bassBoost ?? 110) : 110
     const boost = Math.max(0, Math.min(9, (bassAmount / 100) * 6))
     filter.gain.setTargetAtTime(boost, context.currentTime, 0.12)
   }, [config.bassBoost])
