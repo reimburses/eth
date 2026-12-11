@@ -259,12 +259,18 @@ function ProfileHighlights({ m }: { m: Member }) {
     let active = true
     fetch('/api/profiles/' + encodeURIComponent(m.username) + '?highlights=1', { cache: 'no-store' })
       .then(async response => response.ok ? await response.json() as { highlights?: PublicHighlight[] } : { highlights: [] })
-      .then(data => { if (active) setHighlights(data.highlights ?? []) })
+      .then(data => {
+        if (!active) return
+        setHighlights((data.highlights ?? []).flatMap(highlight => {
+          const items = highlight.items.filter(item => Boolean(item.mediaAssetId))
+          return items.length ? [{ ...highlight, items }] : []
+        }))
+      })
       .catch(() => undefined)
     return () => { active = false }
   }, [m.username, m.customization?.showHighlights])
   if (m.customization?.showHighlights === false || !highlights.length) return null
-  return <section className="mt-8"><div className="mb-3 flex items-center justify-between"><h2 className="text-[11px] font-medium uppercase tracking-[.16em] text-text-3">Story highlights</h2><span className="text-[10px] text-text-3">{highlights.length} collections</span></div><div className="flex gap-3 overflow-x-auto pb-2">{highlights.map(highlight=><a key={highlight.id} href={highlight.items[0] ? '/api/media/' + highlight.items[0].mediaAssetId : '#'} target="_blank" rel="noopener noreferrer" className="group w-20 shrink-0 text-center">{highlight.items[0]&&<span className="block rounded-full bg-gradient-to-tr from-fuchsia-500 via-orange-400 to-amber-300 p-[2px]"><img src={'/api/media/'+highlight.items[0].mediaAssetId} alt="" className="aspect-square w-full rounded-full border-2 border-black object-cover transition group-hover:scale-[1.03]"/></span>}<span className="mt-2 block truncate text-[10px] text-text-2">{highlight.title}</span><span className="block text-[9px] text-text-3">{highlight.items.length} stories</span></a>)}</div></section>
+  return <section className="mt-8"><div className="mb-3 flex items-center justify-between"><h2 className="text-[11px] font-medium uppercase tracking-[.16em] text-text-3">Story highlights</h2><span className="text-[10px] text-text-3">{highlights.length} collections</span></div><div className="flex gap-3 overflow-x-auto pb-2">{highlights.map(highlight=><a key={highlight.id} href={highlight.items[0] ? '/api/media/' + highlight.items[0].mediaAssetId : '#'} target="_blank" rel="noopener noreferrer" aria-label={`Open ${highlight.title} highlights`} className="group w-20 shrink-0 text-center"><span className="block rounded-full bg-gradient-to-tr from-fuchsia-500 via-orange-400 to-amber-300 p-[2px]"><img src={'/api/media/'+highlight.items[0].mediaAssetId} alt={`${highlight.title} highlight cover`} loading="lazy" decoding="async" className="aspect-square w-full rounded-full border-2 border-black object-cover transition group-hover:scale-[1.03]"/></span><span className="mt-2 block truncate text-[10px] text-text-2">{highlight.title}</span><span className="block text-[9px] text-text-3">{highlight.items.length} stories</span></a>)}</div></section>
 }
 
 function ProfileGallery({ m }: { m: Member }) {
