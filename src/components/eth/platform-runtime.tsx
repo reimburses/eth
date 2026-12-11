@@ -21,6 +21,7 @@ export function PlatformRuntime() {
     let active = true
     const refreshExperience = () => window.location.reload()
     window.addEventListener('eth:experience-settings', refreshExperience)
+    window.addEventListener('eth:platform-settings', refreshExperience)
     fetch('/api/members?settings=1', { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('Platform settings unavailable')
@@ -195,6 +196,8 @@ export function PlatformRuntime() {
         root.dataset.ethSoundCooldown = String(Math.max(0, Math.min(5000, Number(sounds.cooldownMs ?? 180))))
         const clickSoundUrl = safeUrl(sounds.clickUrl)
         const hoverSoundUrl = safeUrl(sounds.hoverUrl)
+        root.dataset.ethGlobalClickAudio = clickSoundUrl ? 'true' : 'false'
+        root.dataset.ethGlobalHoverAudio = hoverSoundUrl ? 'true' : 'false'
         let lastGlobalSoundAt = 0
         const playGlobalSound = (url: string, volume: number) => {
           if (sounds.enabled === false || !url || volume <= 0) return
@@ -278,6 +281,7 @@ export function PlatformRuntime() {
     return () => {
       active = false
       window.removeEventListener('eth:experience-settings', refreshExperience)
+      window.removeEventListener('eth:platform-settings', refreshExperience)
     }
   }, [])
   return null
