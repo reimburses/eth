@@ -261,9 +261,10 @@ function ProfileHighlights({ m }: { m: Member }) {
       .then(async response => response.ok ? await response.json() as { highlights?: PublicHighlight[] } : { highlights: [] })
       .then(data => {
         if (!active) return
-        setHighlights((data.highlights ?? []).filter(highlight =>
-          highlight.items.some(item => Boolean(item.mediaAssetId)),
-        ))
+        setHighlights((data.highlights ?? []).flatMap(highlight => {
+          const items = highlight.items.filter(item => Boolean(item.mediaAssetId))
+          return items.length ? [{ ...highlight, items }] : []
+        }))
       })
       .catch(() => undefined)
     return () => { active = false }
