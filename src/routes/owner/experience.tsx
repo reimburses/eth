@@ -102,23 +102,25 @@ function ExperienceStudio() {
     const count = Math.max(1, Math.min(12, config.paparazziFlashCount))
     const intensity = Math.max(0, Math.min(1, config.paparazziFlashIntensity / 100))
     const repeats = Math.max(1, Math.min(12, config.paparazziRepeats))
+    const totalPlays = repeats * Math.max(1, Math.min(8, config.paparazziGlobalRepeats))
     const pulseFlashes = (durationMs: number) => {
       const node = previewFlashRef.current
       if (!node || intensity <= 0) return
-      const spacing = count > 1 ? Math.max(0, durationMs - 150) / (count - 1) : 0
-      for (let index = 0; index < count; index++) {
+      const points = config.paparazziSyncPoints.length ? config.paparazziSyncPoints.slice(0, count) : Array.from({ length: count }, (_, index) => count > 1 ? index / (count - 1) : .5)
+      const cycleDuration = durationMs / totalPlays
+      for (let cycle = 0; cycle < totalPlays; cycle++) for (let index = 0; index < points.length; index++) {
         node.animate([
           { opacity: 0, offset: 0 },
           { opacity: intensity * (index % 3 === 1 ? .82 : 1), offset: .12 },
           { opacity: 0, offset: 1 },
-        ], { duration: 150, delay: 35 + index * spacing, easing: 'linear', fill: 'none' })
+        ], { duration: 150, delay: 35 + cycle * cycleDuration + points[index] * Math.max(0, cycleDuration - 150), easing: 'linear', fill: 'none' })
       }
     }
     if (config.mode === 'letter') {
       previewLettersRef.current?.animate([
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-        { transform: 'translate3d(0,-34px,0) rotate(-.85deg) scale(1.07)', offset: .16 },
-        { transform: 'translate3d(28px,10px,0) rotate(1.05deg) scale(1.09)', offset: .3 },
+        { transform: 'translate3d(0,-34px,0) rotate(-.85deg) scale(${1 + (config.paparazziShake / 100) * .1})', offset: .16 },
+        { transform: 'translate3d(28px,10px,0) rotate(1.05deg) scale(${1 + (config.paparazziShake / 100) * .12})', offset: .3 },
         { transform: 'translate3d(-26px,-8px,0) rotate(-.9deg) scale(1.07)', offset: .46 },
         { transform: 'translate3d(15px,0,0) rotate(.55deg) scale(1.04)', offset: .65 },
         { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
@@ -133,13 +135,13 @@ function ExperienceStudio() {
       const syncFlashes = () => {
         if (flashesScheduled || !Number.isFinite(audio.duration) || audio.duration <= 0) return
         flashesScheduled = true
-        pulseFlashes(audio.duration * repeats * 1000)
+        pulseFlashes(audio.duration * totalPlays * 1000)
       }
       audio.addEventListener('loadedmetadata', syncFlashes, { once: true })
       audio.addEventListener('ended', () => { played++; if (played < repeats) { audio.currentTime = 0; void audio.play().catch(() => {}) } })
       void audio.play().then(syncFlashes).catch(() => setError('Your browser blocked preview audio. Press play again to allow it.'))
     } else {
-      pulseFlashes(1270)
+      pulseFlashes(1270 * totalPlays)
     }
   }
   const previewStyle = useMemo(() => ({ backgroundColor: config.mode === 'letter' ? '#000000' : config.backgroundColor, backgroundImage: config.mode !== 'letter' && config.backgroundImage ? 'linear-gradient(#0006,#0006),url("' + config.backgroundImage.replace(/["\\\\]/g, '') + '")' : 'radial-gradient(ellipse at 50% 15%, #242833 0%, #08090c 45%, #000 100%)', backgroundPosition: config.backgroundPosition, backgroundSize: 'cover' as const }), [config.backgroundColor, config.backgroundImage, config.backgroundPosition, config.mode])
