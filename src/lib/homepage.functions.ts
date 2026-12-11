@@ -75,7 +75,7 @@ const defaults: HomepageSettings = {
   membersEmptyLabel: 'No members yet.',
   membersEmptyHint: 'Try another search or clear the selected filters.',
   membersClearFiltersLabel: 'Clear filters',
-  membersEyebrow: 'THE NETWORK / PEOPLE',
+  membersEyebrow: '',
   membersDescription: '',
   membersViewAllLabel: 'VIEW ALL MEMBERS',
   showMembersSection: true,
