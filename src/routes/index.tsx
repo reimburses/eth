@@ -472,8 +472,8 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           ) : (
             <div className="eth-home-members__placeholder">
               <Users className="size-4" />
-              <span>{memberSearch ? homepage.membersNoMatchLabel : homepage.membersEmptyLabel}</span>
-              {!memberSearch && <span className="normal-case tracking-normal">{homepage.membersEmptyHint}</span>}
+              <p>{memberSearch ? homepage.membersNoMatchLabel : homepage.membersEmptyLabel}</p>
+              {!memberSearch && <p className="normal-case tracking-normal">{homepage.membersEmptyHint}</p>}
               {memberSearch && <button type="button" onClick={() => setMemberSearch('')} className="ml-2 border-b border-white/35 pb-0.5 text-white/75 transition hover:text-white">Clear search</button>}
             </div>
           )}
