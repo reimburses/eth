@@ -352,8 +352,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
   // Keeping the pattern and letter SVG out of the final frame prevents the mesh-like double image.
   const letterHandoffRaw = Math.max(0, Math.min(1, (revealProgress - 0.82) / 0.18))
   const letterHandoff = letterHandoffRaw * letterHandoffRaw * (3 - 2 * letterHandoffRaw)
-  // Blur only during the middle of the handoff, then clear completely.
-  const exitBlur = Math.sin(letterHandoff * Math.PI)
+  // The background enters heavily blurred and resolves to a crisp image at the end.
   const letterBackground = experience.backgroundImage
   const configuredInvite = experience.discordInviteUrl.trim()
   const isLegacyInvite = /^https:\/\/discord\.gg\/Zgfnu3j4h\/?$/i.test(configuredInvite)
@@ -369,7 +368,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
           <div ref={impactScreenRef} className="sticky top-0 z-10 h-svh overflow-hidden bg-black">
             {experience.mode === 'letter' ? (
               <div className="absolute inset-0 overflow-hidden bg-black">
-                {letterBackground && <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${letterHandoff * 0.35}px) brightness(${experience.backgroundBrightness / 100}) saturate(.96)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} /> }
+                {letterBackground && <img src={letterBackground} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: experience.backgroundPosition || 'center center', filter: `blur(${(1 - letterHandoff) * 26}px) brightness(${experience.backgroundBrightness / 100}) saturate(.96)`, opacity: letterHandoff, transform: `scale(${1.035 - letterHandoff * .015})` }} /> }
                 <div ref={impactLettersRef} className="pointer-events-none absolute inset-0 z-10" style={{ transformOrigin: '50% 50%' }}><LetterDive background={letterBackground} brightness={experience.backgroundBrightness} progress={revealProgress} zoom={experience.letterZoom} focusX={experience.letterFocusX} focusY={experience.letterFocusY} depth={experience.letterDepth} /></div>
               </div>
             ) : (
@@ -397,8 +396,7 @@ function Main({ visible, initialHomepage, initialExperience }: { visible: boolea
               </div>
             )}
             {experience.showProgress && experience.mode !== 'letter' && <div className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-mono text-[9px] tracking-[.25em] text-white/25">{String(Math.round(revealProgress * 100)).padStart(2, '0')}% / {experience.progressLabel}</div>}
-            <div className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: (experience.paparazziBlackness ?? 48) / 100 }} aria-hidden="true" /><div ref={impactFlashRef} className="pointer-events-none absolute inset-0 z-50" style={{ backgroundColor: experience.paparazziFlashColor || "#F4F7FF", opacity: 0, willChange: 'opacity' }} aria-hidden="true" />
-            {experience.mode === 'letter' && <div className="eth-intro-exit-blur pointer-events-none absolute inset-0" aria-hidden="true" style={{ opacity: exitBlur, backdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)`, WebkitBackdropFilter: `blur(${exitBlur * 24}px) saturate(${100 + exitBlur * 8}%)` }} />}
+            <div className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: ((experience.paparazziBlackness ?? 48) / 100) * (experience.mode === 'letter' ? 1 - letterHandoff : 1) }} aria-hidden="true" /><div ref={impactFlashRef} className="pointer-events-none absolute inset-0 z-50" style={{ backgroundColor: experience.paparazziFlashColor || "#F4F7FF", opacity: 0, willChange: 'opacity' }} aria-hidden="true" />
           </div>
         </section>
       )}

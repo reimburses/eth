@@ -1800,16 +1800,6 @@ body:has(.eth-page-owner) #eth-site-atmosphere[data-show-on-owner='false'] { opa
 .eth-invite-footer__music span:first-child { color: rgba(255,255,255,.3); }
 
 
-/* The blur is confined to the intro handoff and fades fully out at completion. */
-.eth-intro-exit-blur {
-  z-index: 8;
-  background: linear-gradient(180deg, rgba(3,3,3,0) 0%, rgba(3,3,3,.035) 52%, rgba(3,3,3,.16) 100%);
-  will-change: opacity, backdrop-filter;
-}
-@media (prefers-reduced-motion: reduce) {
-  .eth-intro-exit-blur { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-}
-
 
 /* Member directory: data arrives immediately; cards settle in with a short,
    capped stagger so the directory feels intentional without holding content back. */
